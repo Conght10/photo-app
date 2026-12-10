@@ -20,7 +20,10 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 12 },
       }}
     >
-      <Tabs.Screen name="today" options={{ title: t.today, tabBarIcon: icon('◉') }} />
+      <Tabs.Screen
+        name="today"
+        options={{ title: t.today, headerShown: false, tabBarIcon: icon('◉') }}
+      />
       <Tabs.Screen name="calendar" options={{ title: t.calendar, tabBarIcon: icon('▦') }} />
       <Tabs.Screen name="clients" options={{ title: t.clients, tabBarIcon: icon('☺') }} />
       <Tabs.Screen name="settings" options={{ title: t.settings, tabBarIcon: icon('⚙') }} />

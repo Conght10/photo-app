@@ -1,6 +1,6 @@
 import { formatVnd } from '@shotbook/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { formatTimeRange } from '@/lib/datetime';
+import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { color, fontSize, radius, spacing } from '@/ui/tokens';
 import { StatusChip } from './StatusChip';
@@ -10,10 +10,13 @@ type Props = {
   onPress: () => void;
   /** Dòng phụ (vd. "Hết hạn giữ chỗ lúc 10:00") thay cho dòng gói chụp. */
   caption?: string;
+  /** Ghi kèm ngày trước giờ (dùng khi danh sách trộn nhiều ngày). */
+  showDay?: boolean;
 };
 
-export function BookingCard({ booking, onPress, caption }: Props) {
-  const time = formatTimeRange(booking.startsAt, booking.endsAt);
+export function BookingCard({ booking, onPress, caption, showDay = false }: Props) {
+  const range = formatTimeRange(booking.startsAt, booking.endsAt);
+  const time = showDay ? `${formatDayShort(toLocalDate(booking.startsAt))} · ${range}` : range;
   return (
     <Pressable
       accessibilityRole="button"

@@ -36,7 +36,7 @@ export function TodayScreen({ nowMs = Date.now() }: { nowMs?: number }) {
 
   return (
     <View style={styles.fill}>
-      <Screen>
+      <Screen safeTop>
         <Title>{s.header(formatDayShort(today))}</Title>
         {/* BR-12: cảnh báo 24h sau khi đổi tài khoản nhận cọc */}
         {bankRecentlyChanged ? (
@@ -104,6 +104,7 @@ function TodayContent({
         <BookingCard
           key={item.booking.id}
           booking={item.booking}
+          showDay
           caption={caption(item)}
           onPress={() => onOpen(item.booking)}
         />

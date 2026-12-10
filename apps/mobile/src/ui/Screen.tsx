@@ -8,9 +8,11 @@ type Props = {
   /** Nút chính cố định ở đáy, dễ bấm bằng ngón cái (docs/05 §1.1). */
   footer?: ReactNode;
   scroll?: boolean;
+  /** Màn không có header điều hướng → tự chừa tai thỏ/thanh trạng thái. */
+  safeTop?: boolean;
 };
 
-export function Screen({ children, footer, scroll = true }: Props) {
+export function Screen({ children, footer, scroll = true, safeTop = false }: Props) {
   const body = scroll ? (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       {children}
@@ -19,7 +21,10 @@ export function Screen({ children, footer, scroll = true }: Props) {
     <View style={[styles.content, styles.fill]}>{children}</View>
   );
   return (
-    <SafeAreaView style={styles.root} edges={['bottom', 'left', 'right']}>
+    <SafeAreaView
+      style={styles.root}
+      edges={safeTop ? ['top', 'bottom', 'left', 'right'] : ['bottom', 'left', 'right']}
+    >
       {body}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
