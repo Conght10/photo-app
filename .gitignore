@@ -17,3 +17,7 @@ android/
 *.keystore
 *.jks
 secrets/
+
+# generated
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,27 @@
+export const paymentStrings = {
+  holdUntil: 'Đang giữ lịch đến',
+  qrAlt: 'Mã VietQR tiền cọc',
+  saveQr: 'Nhấn giữ mã QR để lưu ảnh.',
+  bank: 'Ngân hàng',
+  account: 'Số tài khoản',
+  recipient: 'Người nhận',
+  amount: 'Số tiền',
+  content: 'Nội dung chuyển khoản',
+  copy: 'Sao chép',
+  copied: 'Đã sao chép',
+  copyFailed: 'Không sao chép được',
+  recipientWarning:
+    'Hãy kiểm tra đúng tên người nhận trong ứng dụng ngân hàng trước khi chuyển khoản.',
+  claim: 'Tôi đã chuyển khoản',
+  mock: 'Dữ liệu minh hoạ — Shotbook không giữ tiền.',
+  status: {
+    awaiting_deposit: 'Vui lòng chuyển khoản tiền cọc để giữ lịch.',
+    pending_confirmation: 'Bạn đã báo chuyển khoản. Thợ sẽ kiểm tra và xác nhận.',
+    confirmed: 'Lịch đã được xác nhận.',
+    expired: 'Hết thời gian giữ lịch. Nếu bạn đã chuyển khoản, hãy liên hệ thợ.',
+    cancelled: 'Lịch đã bị huỷ.',
+    completed: 'Cảm ơn bạn!',
+    no_show: 'Lịch đã kết thúc.',
+    awaiting_claimed: 'Bạn đã báo chuyển khoản. Thợ sẽ kiểm tra và xác nhận.',
+  },
+} as const;
