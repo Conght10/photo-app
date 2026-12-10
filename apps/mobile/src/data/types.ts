@@ -1,0 +1,85 @@
+import type { BookingStatus } from '@shotbook/shared';
+import type { ManualBookingDraft } from '@/features/booking/manual-booking-form';
+import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
+
+/** Hồ sơ thợ phía app (camelCase). Số tài khoản đầy đủ không giữ trong state, chỉ 4 số cuối. */
+export type OwnerProfile = {
+  displayName: string;
+  slug: string;
+  appUrl: string;
+  bank: { bin: string; accountLast4: string; accountName: string } | null;
+  bankChangedAt: string | null;
+  pushEnabled: boolean;
+  plan: 'free' | 'pro';
+};
+
+export type OwnerClient = { id: string; name: string; phone: string; privateNote: string | null };
+
+export type OwnerPackage = {
+  id: string;
+  name: string;
+  priceVnd: number;
+  durationMin: number;
+  depositPercent: number;
+};
+
+/** weekday 0 = CN; giờ "HH:MM" theo múi giờ của hồ sơ. */
+export type AvailabilityRule = { weekday: number; start: string; end: string };
+
+export type OwnerData = {
+  profile: OwnerProfile;
+  bookings: OwnerBooking[];
+  clients: OwnerClient[];
+  packages: OwnerPackage[];
+  availability: AvailabilityRule[];
+  /** Ngày nghỉ (LocalDate "YYYY-MM-DD"). */
+  timeOffDays: Set<string>;
+  events: BookingEvent[];
+};
+
+/** Mã lỗi của RPC (docs/04 §5) cộng lỗi mạng phía app. */
+export type RepoError =
+  | 'SLUG_UNAVAILABLE'
+  | 'REAUTH_REQUIRED'
+  | 'SLOT_TAKEN'
+  | 'INVALID_TRANSITION'
+  | 'VALIDATION'
+  | 'NOT_FOUND'
+  | 'NETWORK';
+
+export type Result<T = undefined> = { ok: true; value: T } | { ok: false; error: RepoError };
+
+/** Bản nháp đã kiểm tra ở M7; server vẫn tính lại giá từ packages (BR-01). */
+export type ManualBookingInput = ManualBookingDraft;
+
+export type FirstPackageInput = { name: string; priceVnd: number; durationMin: number };
+
+/**
+ * Mọi đọc/ghi của app thợ đi qua đây. Ghi nhạy cảm (trạng thái, tiền, slug, ngân hàng) chỉ qua RPC
+ * owner_* (CLAUDE.md §3); bảng packages/availability_rules ghi thẳng nhờ RLS chủ sở hữu.
+ */
+export interface OwnerRepository {
+  /** null = đã đăng nhập nhưng chưa có hồ sơ (chưa xong bước 1/3 của BF-01). */
+  load(): Promise<OwnerData | null>;
+  checkSlug(slug: string): Promise<Result<boolean>>;
+  completeOnboarding(input: { slug: string; displayName: string }): Promise<Result>;
+  /** Gói đầu tiên + giờ rảnh mặc định T2–T7 09:00–18:00 nếu chưa có (BF-01 bước 2/3). */
+  createFirstPackage(input: FirstPackageInput): Promise<Result>;
+  updateBank(input: { bin: string; accountNo: string; accountName: string }): Promise<Result>;
+  setBookingStatus(
+    id: string,
+    to: Exclude<BookingStatus, 'awaiting_deposit' | 'pending_confirmation' | 'expired'>,
+    extra?: { amountVnd?: number; refundVnd?: number; note?: string },
+  ): Promise<Result>;
+  createManualBooking(input: ManualBookingInput): Promise<Result<{ bookingId: string }>>;
+}
+
+/** Phiên bản điều khoản thợ đồng ý ở bước 1/3 (lưu profiles.terms_version). */
+export const TERMS_VERSION = '2026-12';
+
+/** BF-01: giờ rảnh mặc định. */
+export const DEFAULT_AVAILABILITY: AvailabilityRule[] = [1, 2, 3, 4, 5, 6].map((weekday) => ({
+  weekday,
+  start: '09:00',
+  end: '18:00',
+}));

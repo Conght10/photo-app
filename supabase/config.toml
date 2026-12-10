@@ -161,7 +161,8 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# App thợ: deep link (OAuth PKCE, ADR-018) + Expo web khi dev.
+additional_redirect_urls = ["https://127.0.0.1:3000", "shotbook://**", "exp://**", "http://localhost:8081/**", "http://localhost:8310/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -232,7 +233,8 @@ max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# docs/14 §3: OTP hết hạn 10 phút.
+otp_expiry = 600
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -243,6 +245,15 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# Email mã OTP tiếng Việt (A1). Người mới nhận "confirmation", người cũ nhận "magic_link" — cùng nội dung mã 6 số.
+[auth.email.template.confirmation]
+subject = "Mã đăng nhập Shotbook"
+content_path = "./supabase/templates/otp.html"
+
+[auth.email.template.magic_link]
+subject = "Mã đăng nhập Shotbook"
+content_path = "./supabase/templates/otp.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
@@ -321,6 +332,16 @@ max_frequency = "5s"
 # Use an external OAuth provider. The full list of providers are: `apple`, `azure`, `bitbucket`,
 # `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
 # `twitter`, `x`, `slack`, `spotify`, `workos`, `zoom`.
+# ADR-018: đăng nhập Google qua OAuth + PKCE. Bật sau khi có OAuth client (loại Web) trên Google Cloud,
+# redirect URI http://127.0.0.1:54321/auth/v1/callback. Không commit secret — chỉ qua biến môi trường.
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+
 [auth.external.apple]
 enabled = false
 client_id = ""

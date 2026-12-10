@@ -3,7 +3,8 @@ import { findBank } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { useProfile } from '@/mocks/store';
+import { auth } from '@/data/auth';
+import { ownerStore, useProfile } from '@/data/store';
 import { Banner } from '@/ui/Banner';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Screen } from '@/ui/Screen';
@@ -54,6 +55,17 @@ export function SettingsScreen() {
         />
         <ListRow label={s.security} value={s.securityValue} onPress={later} />
         <ListRow label={s.legal} onPress={later} />
+      </ListGroup>
+      <ListGroup>
+        <ListRow
+          label={s.signOut}
+          onPress={() => {
+            void auth.signOut().then(() => {
+              ownerStore.clear();
+              router.replace('/login');
+            });
+          }}
+        />
       </ListGroup>
       {/* Mục nguy hiểm tách nhóm riêng, cuối trang (docs/19 §2) */}
       <ListGroup>

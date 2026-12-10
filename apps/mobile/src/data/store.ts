@@ -1,0 +1,159 @@
+import { weekdayOf, type LocalDate } from '@shotbook/shared';
+import { useMemo, useSyncExternalStore } from 'react';
+import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
+import { appUrl, dataSource } from '@/lib/env';
+import { supabase } from '@/lib/supabase';
+import type { QueryState } from '@/lib/query-state';
+import { createMockRepository } from './mock-repository';
+import { createSupabaseRepository } from './supabase-repository';
+import type {
+  AvailabilityRule,
+  OwnerClient,
+  OwnerData,
+  OwnerPackage,
+  OwnerProfile,
+  OwnerRepository,
+  Result,
+} from './types';
+
+/**
+ * Bộ nhớ dữ liệu của app thợ: tải toàn bộ một lần, ghi qua repository rồi tải lại (nguồn sự thật
+ * là server — không tự sửa state theo kiểu lạc quan với tiền/trạng thái).
+ * Màn hình chỉ dùng các hook dưới đây; không gọi Supabase trực tiếp.
+ */
+export type StoreStatus = 'idle' | 'loading' | 'ready' | 'noProfile' | 'error';
+type State = { status: StoreStatus; data: OwnerData | null };
+
+const mock = createMockRepository();
+let repoInstance: OwnerRepository | null = null;
+const repo = (): OwnerRepository =>
+  (repoInstance ??= dataSource === 'supabase' ? createSupabaseRepository(supabase()) : mock.repo);
+
+let state: State =
+  dataSource === 'mock'
+    ? { status: 'ready', data: mock.snapshot() }
+    : { status: 'idle', data: null };
+const listeners = new Set<() => void>();
+const emit = (next: State) => {
+  state = next;
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+let inflight: Promise<StoreStatus> | null = null;
+
+async function refresh(): Promise<StoreStatus> {
+  inflight ??= (async () => {
+    if (!state.data) emit({ status: 'loading', data: null });
+    try {
+      const data = await repo().load();
+      emit(data ? { status: 'ready', data } : { status: 'noProfile', data: null });
+    } catch {
+      // Giữ dữ liệu cũ nếu có (vd. mất mạng khi làm mới) — chỉ báo lỗi khi chưa có gì để hiện.
+      emit(state.data ? { ...state, status: 'ready' } : { status: 'error', data: null });
+    }
+    return state.status;
+  })().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
+/** Ghi xong thì tải lại để màn hình thấy đúng số liệu server tính (tiền đã nhận, trạng thái...). */
+async function write<T>(run: (r: OwnerRepository) => Promise<Result<T>>): Promise<Result<T>> {
+  const result = await run(repo());
+  if (result.ok) await refresh();
+  return result;
+}
+
+export const ownerStore = {
+  getState: () => state,
+  refresh,
+  /** Đăng xuất: xoá dữ liệu của người trước khỏi bộ nhớ. */
+  clear: () =>
+    emit(
+      dataSource === 'mock'
+        ? { status: 'ready', data: mock.snapshot() }
+        : { status: 'idle', data: null },
+    ),
+  checkSlug: (slug: string) => repo().checkSlug(slug),
+  completeOnboarding: (input: Parameters<OwnerRepository['completeOnboarding']>[0]) =>
+    write((r) => r.completeOnboarding(input)),
+  createFirstPackage: (input: Parameters<OwnerRepository['createFirstPackage']>[0]) =>
+    write((r) => r.createFirstPackage(input)),
+  updateBank: (input: Parameters<OwnerRepository['updateBank']>[0]) =>
+    write((r) => r.updateBank(input)),
+  setBookingStatus: (...args: Parameters<OwnerRepository['setBookingStatus']>) =>
+    write((r) => r.setBookingStatus(...args)),
+  createManualBooking: (input: Parameters<OwnerRepository['createManualBooking']>[0]) =>
+    write((r) => r.createManualBooking(input)),
+};
+
+/** Chỉ dùng trong test (dữ liệu mẫu). */
+export const mockData = {
+  reset() {
+    mock.reset();
+    emit({ status: 'ready', data: mock.snapshot() });
+  },
+  replace(patch: Partial<OwnerData>) {
+    mock.replace(patch);
+    emit({ status: 'ready', data: mock.snapshot() });
+  },
+  patchProfile(patch: Partial<OwnerProfile>) {
+    mockData.replace({ profile: { ...mock.snapshot().profile, ...patch } });
+  },
+  snapshot: () => mock.snapshot(),
+};
+
+// ---------------------------------------------------------------- hooks
+const EMPTY_BOOKINGS: OwnerBooking[] = [];
+const EMPTY_CLIENTS: OwnerClient[] = [];
+const EMPTY_PACKAGES: OwnerPackage[] = [];
+const EMPTY_RULES: AvailabilityRule[] = [];
+const EMPTY_DAYS = new Set<string>();
+const EMPTY_EVENTS: BookingEvent[] = [];
+/** Trước khi tải xong (hiếm: cổng ở app/index.tsx đã chờ) — không hiện cảnh báo sai. */
+const PLACEHOLDER_PROFILE: OwnerProfile = {
+  displayName: '',
+  slug: '',
+  appUrl: appUrl(),
+  bank: { bin: '', accountLast4: '', accountName: '' },
+  bankChangedAt: null,
+  pushEnabled: true,
+  plan: 'free',
+};
+
+function useStore<T>(select: (s: State) => T): T {
+  return useSyncExternalStore(subscribe, () => select(state));
+}
+
+export const useStoreStatus = () => useStore((s) => s.status);
+
+export function useBookings(): QueryState<OwnerBooking[]> & { retry: () => void } {
+  const status = useStore((s) => s.status);
+  const bookings = useStore((s) => s.data?.bookings ?? EMPTY_BOOKINGS);
+  const retry = () => void refresh();
+  if (status === 'ready') return { status: 'success', data: bookings, retry };
+  if (status === 'error') return { status: 'error', retry };
+  return { status: 'loading', retry };
+}
+
+export const useProfile = () => useStore((s) => s.data?.profile ?? PLACEHOLDER_PROFILE);
+export const useClients = () => useStore((s) => s.data?.clients ?? EMPTY_CLIENTS);
+export const usePackages = () => useStore((s) => s.data?.packages ?? EMPTY_PACKAGES);
+export const useAvailability = () => useStore((s) => s.data?.availability ?? EMPTY_RULES);
+export const useTimeOffDays = () => useStore((s) => s.data?.timeOffDays ?? EMPTY_DAYS);
+export const useEvents = () => useStore((s) => s.data?.events ?? EMPTY_EVENTS);
+
+/** Ngày nghỉ = ngày trong time_off hoặc thứ không có giờ rảnh (tô xám ở M4/M7). */
+export function useIsDayOff(): (day: LocalDate) => boolean {
+  const rules = useAvailability();
+  const off = useTimeOffDays();
+  return useMemo(() => {
+    const working = new Set(rules.map((r) => r.weekday));
+    return (day: LocalDate) => off.has(day) || !working.has(weekdayOf(day));
+  }, [rules, off]);
+}

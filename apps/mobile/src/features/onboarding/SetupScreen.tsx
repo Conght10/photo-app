@@ -3,11 +3,12 @@ import { computeDepositVnd, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '@/data/auth';
+import { ownerStore } from '@/data/store';
 import { useBankForm } from '@/features/settings/BankForm';
 import { formatDuration } from '@/lib/datetime';
+import { appUrl, dataSource } from '@/lib/env';
 import { parsePositiveVnd } from '@/lib/money-input';
-import { mockTakenSlugs } from '@/mocks/data';
-import { mockStore, useProfile } from '@/mocks/store';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { Checkbox } from '@/ui/Checkbox';
@@ -17,17 +18,26 @@ import { Body, ErrorText, Title } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { commonStrings } from '@/ui/strings';
 import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
-import { checkSlug, suggestSlug } from './slug';
+import { suggestSlug } from './slug';
 import { DEFAULT_DEPOSIT_PERCENT, onboardingStrings as s } from './strings';
+import { useSlugStatus, type SlugStatus as SlugState } from './use-slug-status';
 
 const DURATIONS = ['60', '90', '120', '180'] as const;
 type Step = 1 | 2 | 3;
 
+/** BF-01 "bỏ dở giữa chừng → lần sau quay lại bước còn thiếu": đã có hồ sơ thì vào thẳng bước 2. */
+function firstStep(): Step {
+  if (dataSource === 'mock') return 1;
+  return ownerStore.getState().data ? 2 : 1;
+}
+
 export function SetupScreen() {
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<Step>(firstStep);
   const finish = () => router.replace('/share');
   if (step === 1) return <StepProfile onNext={() => setStep(2)} />;
-  if (step === 2) return <StepPackage onNext={() => setStep(3)} onBack={() => setStep(1)} />;
+  // Hồ sơ đã tạo trên server thì không quay lại bước 1 (slug đổi ở Cài đặt, có luật 30 ngày — BF-12).
+  const back = dataSource === 'mock' ? () => setStep(1) : undefined;
+  if (step === 2) return <StepPackage onNext={() => setStep(3)} onBack={back} />;
   return <StepBank onDone={finish} />;
 }
 
@@ -66,26 +76,39 @@ function StepFrame({
 }
 
 function StepProfile({ onNext }: { onNext: () => void }) {
-  const profile = useProfile();
-  const [name, setName] = useState('');
+  // Đăng nhập bằng Google → điền sẵn tên (ADR-018); thợ vẫn sửa được.
+  const fullName = useAuth().user?.fullName ?? '';
+  const [name, setName] = useState(fullName);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [slug, setSlug] = useState('');
   const [editingSlug, setEditingSlug] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; slug?: string; terms?: string }>({});
 
   const effectiveSlug = editingSlug ? slug : suggestSlug(name);
-  const slugState = effectiveSlug ? checkSlug(effectiveSlug, mockTakenSlugs) : null;
-  const host = profile.appUrl.replace(/^https?:\/\//, '');
+  const slugState = useSlugStatus(effectiveSlug);
+  const host = appUrl().replace(/^https?:\/\//, '');
 
-  const next = () => {
+  const next = async () => {
     const e: typeof errors = {};
     if (!name.trim()) e.name = s.displayNameRequired;
-    if (slugState !== 'ok') e.slug = slugState === 'taken' ? s.slugTaken : s.slugInvalid;
+    if (slugState === 'taken') e.slug = s.slugTaken;
+    else if (slugState !== 'ok' && slugState !== 'checking') e.slug = s.slugInvalid;
     if (!agreed) e.terms = s.termsRequired;
     setErrors(e);
     if (Object.keys(e).length > 0) return;
-    mockStore.updateProfile({ displayName: name.trim(), slug: effectiveSlug });
-    onNext();
+    setSaving(true);
+    setSaveError(null);
+    // RPC owner_complete_onboarding: lưu tên, slug, phiên bản điều khoản + thời điểm đồng ý.
+    const r = await ownerStore.completeOnboarding({
+      slug: effectiveSlug,
+      displayName: name.trim(),
+    });
+    setSaving(false);
+    if (r.ok) onNext();
+    else if (r.error === 'SLUG_UNAVAILABLE') setErrors({ slug: s.slugTaken });
+    else setSaveError(commonStrings.repoErrors[r.error]);
   };
 
   return (
@@ -93,7 +116,12 @@ function StepProfile({ onNext }: { onNext: () => void }) {
       step={1}
       title={s.step1Title}
       intro={s.step1Intro}
-      footer={<Button label={commonStrings.next} onPress={next} />}
+      footer={
+        <>
+          {saveError ? <ErrorText>{saveError}</ErrorText> : null}
+          <Button label={commonStrings.next} onPress={() => void next()} loading={saving} />
+        </>
+      }
     >
       <TextField
         label={s.displayName}
@@ -137,8 +165,15 @@ function StepProfile({ onNext }: { onNext: () => void }) {
   );
 }
 
-function SlugStatus({ state }: { state: 'ok' | 'invalid' | 'taken' }) {
-  const text = state === 'ok' ? s.slugAvailable : state === 'taken' ? s.slugTaken : s.slugInvalid;
+function SlugStatus({ state }: { state: SlugState }) {
+  const text =
+    state === 'ok'
+      ? s.slugAvailable
+      : state === 'taken'
+        ? s.slugTaken
+        : state === 'checking'
+          ? s.slugChecking
+          : s.slugInvalid;
   const tone = state === 'ok' ? styles.ok : state === 'taken' ? styles.bad : styles.neutral;
   return (
     <Text style={[styles.status, tone]} accessibilityLiveRegion="polite">
@@ -148,20 +183,35 @@ function SlugStatus({ state }: { state: 'ok' | 'invalid' | 'taken' }) {
   );
 }
 
-function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: (() => void) | undefined }) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>('120');
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
   const priceVnd = parsePositiveVnd(price);
 
-  const next = () => {
+  const next = async () => {
     const e: typeof errors = {};
     if (!name.trim()) e.name = s.packageNameRequired;
     if (priceVnd === null) e.price = s.priceInvalid;
     setErrors(e);
-    if (Object.keys(e).length === 0) onNext();
+    if (Object.keys(e).length > 0 || priceVnd === null) return;
+    setSaving(true);
+    setSaveError(null);
+    const r = await ownerStore.createFirstPackage({
+      name: name.trim(),
+      priceVnd,
+      durationMin: Number(duration),
+    });
+    setSaving(false);
+    if (r.ok) onNext();
+    else setSaveError(commonStrings.repoErrors[r.error]);
   };
+  const nextButton = (
+    <Button label={commonStrings.next} onPress={() => void next()} loading={saving} />
+  );
 
   return (
     <StepFrame
@@ -169,14 +219,19 @@ function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: () => voi
       title={s.step2Title}
       intro={s.step2Intro}
       footer={
-        <View style={styles.footerRow}>
-          <View style={styles.footerBack}>
-            <Button label={commonStrings.back} variant="secondary" onPress={onBack} />
-          </View>
-          <View style={styles.footerNext}>
-            <Button label={commonStrings.next} onPress={next} />
-          </View>
-        </View>
+        <>
+          {saveError ? <ErrorText>{saveError}</ErrorText> : null}
+          {onBack ? (
+            <View style={styles.footerRow}>
+              <View style={styles.footerBack}>
+                <Button label={commonStrings.back} variant="secondary" onPress={onBack} />
+              </View>
+              <View style={styles.footerNext}>{nextButton}</View>
+            </View>
+          ) : (
+            nextButton
+          )}
+        </>
       }
     >
       <TextField
@@ -215,12 +270,21 @@ function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: () => voi
 }
 
 function StepBank({ onDone }: { onDone: () => void }) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const { fields, submit } = useBankForm((v) => {
-    // Lần đầu (onboarding) không cần xác thực lại: phiên đăng nhập vừa tạo (BR-12 áp dụng khi ĐỔI).
-    mockStore.updateProfile({
-      bank: { bin: v.bin, accountLast4: v.accountNo.slice(-4), accountName: v.accountName },
-    });
-    onDone();
+    void (async () => {
+      setSaving(true);
+      setSaveError(null);
+      // owner_update_bank vẫn kiểm tra lần xác thực ≤ 10 phút (BR-12): vừa đăng nhập xong thì qua.
+      const r = await ownerStore.updateBank(v);
+      setSaving(false);
+      if (r.ok) onDone();
+      else
+        setSaveError(
+          r.error === 'REAUTH_REQUIRED' ? s.bankReauthLater : commonStrings.repoErrors[r.error],
+        );
+    })();
   });
   return (
     <StepFrame
@@ -229,7 +293,8 @@ function StepBank({ onDone }: { onDone: () => void }) {
       intro={s.step3Body}
       footer={
         <>
-          <Button label={s.finish} onPress={submit} />
+          {saveError ? <ErrorText>{saveError}</ErrorText> : null}
+          <Button label={s.finish} onPress={submit} loading={saving} />
           <Button label={s.later} variant="ghost" onPress={onDone} />
         </>
       }

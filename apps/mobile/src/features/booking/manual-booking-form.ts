@@ -43,7 +43,10 @@ export type ManualBookingValues = {
 
 export type ManualBookingDraft = {
   client: { kind: 'existing'; id: string } | { kind: 'new'; name: string; phone: string };
+  /** null = dịch vụ tuỳ chỉnh (không có trong danh sách gói). */
+  packageId: string | null;
   packageName: string;
+  durationMin: number;
   totalVnd: number;
   depositVnd: number;
   paidVnd: number;
@@ -124,7 +127,9 @@ export function validateManualBooking(
     ok: true,
     draft: {
       client,
+      packageId: v.packageId === 'custom' ? null : v.packageId,
       packageName: pkg.name,
+      durationMin: pkg.durationMin,
       totalVnd: pkg.priceVnd,
       depositVnd: computeDepositVnd(pkg.priceVnd, pkg.depositPercent),
       paidVnd,

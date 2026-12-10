@@ -1,0 +1,147 @@
+import { canTransition, computeDepositVnd } from '@shotbook/shared';
+import type { OwnerBooking } from '@/lib/booking-model';
+import {
+  mockAvailability,
+  mockBookings,
+  mockClients,
+  mockEvents,
+  mockPackages,
+  mockProfile,
+  mockTakenSlugs,
+  mockTimeOffDays,
+} from '@/mocks/data';
+import type { OwnerData, OwnerRepository, Result } from './types';
+
+/**
+ * Repository dữ liệu mẫu trong bộ nhớ (EXPO_PUBLIC_DATA_SOURCE=mock): chạy demo/test không cần Supabase.
+ * Mô phỏng đúng quy tắc chính của RPC (chuyển trạng thái hợp lệ, slug trùng) để UI xử lý lỗi giống thật.
+ */
+export function initialMockData(): OwnerData {
+  return {
+    profile: { ...mockProfile },
+    bookings: mockBookings.map((b) => ({ ...b })),
+    clients: mockClients.map((c) => ({ ...c })),
+    packages: mockPackages.map((p) => ({ ...p })),
+    availability: [...mockAvailability],
+    timeOffDays: new Set(mockTimeOffDays),
+    events: [...mockEvents],
+  };
+}
+
+const ok = { ok: true, value: undefined } as const;
+const fail = (error: Extract<Result, { ok: false }>['error']) => ({ ok: false, error }) as const;
+let seq = 0;
+const newId = (prefix: string) => `${prefix}${Date.now().toString(36)}${(seq++).toString(36)}`;
+
+export function createMockRepository(seed: () => OwnerData = initialMockData) {
+  let db = seed();
+  const patchBooking = (id: string, patch: Partial<OwnerBooking>) => {
+    db = { ...db, bookings: db.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
+  };
+
+  const repo: OwnerRepository = {
+    load: async () => db,
+    checkSlug: async (slug) =>
+      ({ ok: true, value: slug === db.profile.slug || !mockTakenSlugs.has(slug) }) as const,
+    async completeOnboarding({ slug, displayName }) {
+      if (slug !== db.profile.slug && mockTakenSlugs.has(slug)) return fail('SLUG_UNAVAILABLE');
+      db = { ...db, profile: { ...db.profile, slug, displayName } };
+      return ok;
+    },
+    async createFirstPackage(input) {
+      const pkg = { id: newId('p'), depositPercent: 30, ...input };
+      db = { ...db, packages: [...db.packages, pkg] };
+      return ok;
+    },
+    async updateBank({ bin, accountNo, accountName }) {
+      db = {
+        ...db,
+        profile: {
+          ...db.profile,
+          bank: { bin, accountLast4: accountNo.slice(-4), accountName },
+          bankChangedAt: new Date().toISOString(),
+        },
+      };
+      return ok;
+    },
+    async setBookingStatus(id, to, extra = {}) {
+      const b = db.bookings.find((x) => x.id === id);
+      if (!b) return fail('NOT_FOUND');
+      if (!canTransition(b.status, to, 'owner')) return fail('INVALID_TRANSITION');
+      const received =
+        b.status === 'awaiting_deposit' && to === 'confirmed'
+          ? (extra.amountVnd ?? b.depositVnd)
+          : to === 'completed'
+            ? (extra.amountVnd ?? 0)
+            : 0;
+      patchBooking(id, { status: to, paidVnd: b.paidVnd + received - (extra.refundVnd ?? 0) });
+      const kind = to === 'no_show' ? null : to;
+      if (kind)
+        db = {
+          ...db,
+          events: [
+            ...db.events,
+            { id: newId('e'), bookingId: id, at: new Date().toISOString(), kind },
+          ],
+        };
+      return ok;
+    },
+    async createManualBooking(d) {
+      const input = d.client;
+      let client =
+        input.kind === 'existing' ? db.clients.find((c) => c.id === input.id) : undefined;
+      if (input.kind === 'new') {
+        const { name, phone } = input;
+        client = db.clients.find((c) => c.phone === phone) ?? {
+          id: newId('c'),
+          name,
+          phone,
+          privateNote: null,
+        };
+        if (!db.clients.includes(client)) db = { ...db, clients: [...db.clients, client] };
+      }
+      if (!client) return fail('NOT_FOUND');
+      const id = newId('m');
+      const pkg = db.packages.find((p) => p.id === d.packageId);
+      const booking: OwnerBooking = {
+        id,
+        clientId: client.id,
+        clientName: client.name,
+        clientPhone: client.phone,
+        packageName: d.packageName,
+        startsAt: d.startsAt,
+        endsAt: d.endsAt,
+        location: null,
+        note: null,
+        totalVnd: d.totalVnd,
+        depositVnd:
+          d.paidVnd > 0
+            ? d.paidVnd
+            : pkg
+              ? computeDepositVnd(pkg.priceVnd, pkg.depositPercent)
+              : d.depositVnd,
+        paidVnd: d.paidVnd,
+        depositCode: 'SBMANUAL',
+        publicToken: `manual${id}`.padEnd(32, '0'),
+        status: d.paidVnd > 0 ? 'confirmed' : 'awaiting_deposit',
+        holdExpiresAt: null,
+        claimedPaidAt: null,
+      };
+      db = { ...db, bookings: [...db.bookings, booking] };
+      return { ok: true, value: { bookingId: id } };
+    },
+  };
+
+  return {
+    repo,
+    /** Chỉ dùng trong test. */
+    replace(next: Partial<OwnerData>) {
+      db = { ...db, ...next };
+    },
+    /** Chỉ dùng trong test. */
+    reset() {
+      db = seed();
+    },
+    snapshot: () => db,
+  };
+}

@@ -9,3 +9,4 @@ export * from './slots';
 export * from './schemas';
 export * from './theme';
 export * from './env';
+export type { Database, Json, Tables } from './db.types';

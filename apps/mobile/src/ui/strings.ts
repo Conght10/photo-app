@@ -22,4 +22,14 @@ export const commonStrings = {
     share: 'Chia sẻ link',
   },
   mockNotice: 'Bản xem thử — dữ liệu mẫu, chưa nối máy chủ.',
+  /** Lỗi khi ghi (RPC owner_*): nói điều gì xảy ra + làm gì tiếp (docs/19 §4). */
+  repoErrors: {
+    NETWORK: 'Chưa lưu được. Kiểm tra kết nối rồi thử lại.',
+    INVALID_TRANSITION: 'Lịch này vừa đổi trạng thái ở nơi khác. Đã tải lại, kiểm tra rồi thử lại.',
+    SLOT_TAKEN: 'Giờ này vừa có lịch khác. Chọn giờ khác nhé.',
+    VALIDATION: 'Thông tin chưa hợp lệ. Kiểm tra lại rồi lưu.',
+    NOT_FOUND: 'Không tìm thấy dữ liệu này nữa. Đã tải lại.',
+    SLUG_UNAVAILABLE: 'Link này đã có người dùng. Thử link khác.',
+    REAUTH_REQUIRED: 'Cần xác thực lại trước khi lưu thay đổi này.',
+  },
 } as const;

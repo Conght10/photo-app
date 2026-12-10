@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { QueryState } from '@/lib/use-mock-query';
+import type { QueryState } from '@/lib/query-state';
 import { Button } from './Button';
 import { Body, Strong } from './Text';
 import { commonStrings } from './strings';

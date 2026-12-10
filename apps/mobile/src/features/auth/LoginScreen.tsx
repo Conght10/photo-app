@@ -1,14 +1,19 @@
-// UI: M1 — giới thiệu & đăng ký → email → mã 6 số. docs/19: một việc mỗi màn.
+// UI: M1 — giới thiệu & đăng ký → (Google | email) → mã 6 số. docs/19: một việc mỗi màn.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { auth } from '@/data/auth';
+import { homeRoute } from '@/data/session';
+import { googleAuthEnabled } from '@/lib/env';
 import { Button } from '@/ui/Button';
 import { OtpInput } from '@/ui/OtpInput';
 import { Screen } from '@/ui/Screen';
 import { Body, ErrorText, Title } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { color, fontSize, fonts, minTouch } from '@/ui/tokens';
+import { GoogleButton, OrDivider } from './GoogleButton';
 import { IntroScreen } from './IntroScreen';
+import { authErrorText } from './otp';
 import { authStrings as s } from './strings';
 import { formatCooldown, useEmailOtp } from './use-email-otp';
 
@@ -16,12 +21,25 @@ type Mode = 'signUp' | 'signIn';
 
 export function LoginScreen() {
   const [mode, setMode] = useState<Mode | null>(null);
-  // Bản xem thử: đăng ký → thiết lập (M2), đăng nhập → Hôm nay. Khi nối Supabase quyết định theo
-  // hồ sơ đã thiết lập hay chưa — không theo nút đã bấm (cùng một luồng OTP, thông điệp trung tính).
-  const otp = useEmailOtp({
-    onVerified: () => router.replace(mode === 'signIn' ? '/today' : '/setup'),
-    autoSubmit: true,
-  });
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
+
+  // Cùng một luồng cho đăng ký/đăng nhập (thông điệp trung tính); đi đâu tiếp do hồ sơ trên server quyết định.
+  const goHome = async () => {
+    const route = await homeRoute(mode ?? 'signIn');
+    if (route) router.replace(route);
+    else setRouteError(s.loadFailed);
+  };
+  const otp = useEmailOtp({ onVerified: () => void goHome(), autoSubmit: true });
+
+  const google = async () => {
+    setGoogleBusy(true);
+    setRouteError(null);
+    const r = await auth.signInWithGoogle();
+    setGoogleBusy(false);
+    if (r.ok) await goHome();
+    else setRouteError(authErrorText(r.error));
+  };
 
   if (!mode)
     return <IntroScreen onSignUp={() => setMode('signUp')} onSignIn={() => setMode('signIn')} />;
@@ -33,6 +51,13 @@ export function LoginScreen() {
         <BackLink onPress={() => setMode(null)} />
         <Title>{signUp ? s.signUpTitle : s.signInTitle}</Title>
         <Body muted>{signUp ? s.signUpBody : s.signInBody}</Body>
+        {googleAuthEnabled ? (
+          <>
+            <GoogleButton onPress={() => void google()} loading={googleBusy} />
+            <OrDivider />
+          </>
+        ) : null}
+        {routeError ? <ErrorText>{routeError}</ErrorText> : null}
         <TextField
           label={s.email}
           value={otp.email}
@@ -44,10 +69,10 @@ export function LoginScreen() {
           autoComplete="email"
           textContentType="emailAddress"
           returnKeyType="send"
-          autoFocus
+          autoFocus={!googleAuthEnabled}
           error={otp.error}
         />
-        <Button label={s.sendCode} onPress={otp.send} />
+        <Button label={s.sendCode} onPress={otp.send} loading={otp.busy} />
         <Pressable
           accessibilityRole="button"
           onPress={() => setMode(signUp ? 'signIn' : 'signUp')}
@@ -75,7 +100,8 @@ export function LoginScreen() {
         autoFocus
       />
       {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
-      <Button label={s.verify} onPress={() => otp.verify()} />
+      {routeError ? <ErrorText>{routeError}</ErrorText> : null}
+      <Button label={s.verify} onPress={() => otp.verify()} loading={otp.busy} />
       <Button
         label={otp.cooldown > 0 ? s.resendIn(formatCooldown(otp.cooldown)) : s.resend}
         variant="ghost"

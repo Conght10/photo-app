@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { resetMockAuth } from '@/data/auth';
 import { LoginScreen } from './LoginScreen';
 import { formatCooldown } from './use-email-otp';
 
@@ -8,13 +9,17 @@ jest.mock('expo-router', () => ({
 }));
 
 beforeEach(() => jest.useFakeTimers());
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  resetMockAuth();
+});
 
 async function toCodeStep() {
   await render(<LoginScreen />);
   await fireEvent.press(screen.getByText('Dùng thử ngay'));
   await fireEvent.changeText(screen.getByLabelText('Email'), ' An@Example.com ');
   await fireEvent.press(screen.getByText('Gửi mã'));
+  await screen.findByLabelText('Mã xác thực');
 }
 
 describe('LoginScreen (M1)', () => {
@@ -42,6 +47,7 @@ describe('LoginScreen (M1)', () => {
     await toCodeStep();
     expect(screen.getByText(/đã gửi tới an@example\.com/)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '123456');
+    await act(async () => {});
     expect(router.replace).toHaveBeenCalledWith('/setup');
   });
 
@@ -49,7 +55,7 @@ describe('LoginScreen (M1)', () => {
     await toCodeStep();
     await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '000000');
     expect(
-      screen.getByText('Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.'),
+      await screen.findByText('Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.'),
     ).toBeTruthy();
     expect(screen.getByText('Gửi lại mã sau 1:00')).toBeTruthy();
     for (let i = 0; i < 60; i++)
@@ -57,6 +63,12 @@ describe('LoginScreen (M1)', () => {
         jest.advanceTimersByTime(1000);
       });
     expect(screen.getByText('Gửi lại mã')).toBeTruthy();
+  });
+
+  it('hides "Tiếp tục với Google" until Google sign-in is configured', async () => {
+    await render(<LoginScreen />);
+    await fireEvent.press(screen.getByText('Dùng thử ngay'));
+    expect(screen.queryByText('Tiếp tục với Google')).toBeNull();
   });
 
   it('formats the cooldown', () => {

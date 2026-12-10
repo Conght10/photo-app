@@ -19,7 +19,7 @@ import {
 } from '@/lib/datetime';
 import { computeNeedsAction, pickNextUp, type NeedsActionItem } from '@/lib/needs-action';
 import { summarizeToday } from '@/lib/today-summary';
-import { mockStore, useBookings, useProfile } from '@/mocks/store';
+import { ownerStore, useBookings, useProfile } from '@/data/store';
 import { Avatar } from '@/ui/Avatar';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
@@ -125,18 +125,32 @@ function TodayContent({
     void copyAndOpenZalo(b.clientPhone, message);
   };
 
+  /** Ghi qua RPC owner_set_booking_status; báo kết quả thật (không báo xong trước khi server nhận). */
+  const change = async (
+    booking: OwnerBooking,
+    to: 'confirmed' | 'completed',
+    doneText: string,
+    amountVnd?: number,
+  ) => {
+    const r = await ownerStore.setBookingStatus(
+      booking.id,
+      to,
+      amountVnd === undefined ? {} : { amountVnd },
+    );
+    if (!r.ok && r.error !== 'NETWORK') void ownerStore.refresh();
+    setNotice(r.ok ? doneText : commonStrings.repoErrors[r.error]);
+  };
+
   const act = ({ booking, reason }: NeedsActionItem) => {
     switch (reason) {
       case 'claimed':
         setConfirming(booking);
         return;
       case 'pending':
-        mockStore.updateBooking(booking.id, { status: 'confirmed' });
-        setNotice(s.done.approved(booking.clientName));
+        void change(booking, 'confirmed', s.done.approved(booking.clientName));
         return;
       case 'unfinished':
-        mockStore.updateBooking(booking.id, { status: 'completed' });
-        setNotice(s.done.completed(booking.clientName));
+        void change(booking, 'completed', s.done.completed(booking.clientName));
         return;
       case 'expiring': {
         const when = `${formatDayShort(toLocalDate(booking.startsAt))} ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
@@ -204,11 +218,12 @@ function TodayContent({
           defaultAmountVnd={confirming.depositVnd}
           onCancel={() => setConfirming(null)}
           onConfirm={(amountVnd) => {
-            mockStore.updateBooking(confirming.id, {
-              status: 'confirmed',
-              paidVnd: confirming.paidVnd + amountVnd,
-            });
-            setNotice(s.done.confirmed(confirming.clientName));
+            void change(
+              confirming,
+              'confirmed',
+              s.done.confirmed(confirming.clientName),
+              amountVnd,
+            );
             setConfirming(null);
           }}
         />

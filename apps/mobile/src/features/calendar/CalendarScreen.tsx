@@ -1,11 +1,5 @@
 // UI: M4 — bản đầu: xem theo tuần, chạm ngày để xem danh sách. Lịch tháng làm sau.
-import {
-  addDays,
-  epochToLocalDate,
-  isOccupying,
-  weekdayOf,
-  type LocalDate,
-} from '@shotbook/shared';
+import { addDays, epochToLocalDate, isOccupying, type LocalDate } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -19,8 +13,7 @@ import {
   weekdayLong,
   weekdayShort,
 } from '@/lib/datetime';
-import { mockAvailability, mockTimeOffDays } from '@/mocks/data';
-import { useBookings } from '@/mocks/store';
+import { useBookings, useIsDayOff } from '@/data/store';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
@@ -29,10 +22,9 @@ import { commonStrings } from '@/ui/strings';
 import { color, fontSize, minTouch, radius, spacing, fonts } from '@/ui/tokens';
 import { calendarStrings as s } from './strings';
 
-const WORKING_WEEKDAYS = new Set(mockAvailability.map((r) => r.weekday));
-
 export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
   const query = useBookings();
+  const isDayOff = useIsDayOff();
   const today = epochToLocalDate(nowMs, DEFAULT_TZ);
   const [selected, setSelected] = useState<LocalDate>(today);
   const monday = startOfWeek(selected);
@@ -129,10 +121,6 @@ function IconButton({
       <Text style={styles.iconGlyph}>{glyph}</Text>
     </Pressable>
   );
-}
-
-function isDayOff(day: LocalDate): boolean {
-  return mockTimeOffDays.has(day) || !WORKING_WEEKDAYS.has(weekdayOf(day));
 }
 
 function groupByDay(bookings: readonly OwnerBooking[]): Map<LocalDate, OwnerBooking[]> {

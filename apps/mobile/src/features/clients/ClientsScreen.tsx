@@ -2,8 +2,7 @@
 import { formatPhoneVn } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { mockClients } from '@/mocks/data';
-import { useBookings } from '@/mocks/store';
+import { useBookings, useClients } from '@/data/store';
 import { Avatar } from '@/ui/Avatar';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, QueryView } from '@/ui/QueryView';
@@ -17,7 +16,8 @@ import { commonStrings } from '@/ui/strings';
 export function ClientsScreen() {
   const query = useBookings();
   const [term, setTerm] = useState('');
-  const clients = useMemo(() => mockClients.filter((c) => matchClient(c, term)), [term]);
+  const all = useClients();
+  const clients = useMemo(() => all.filter((c) => matchClient(c, term)), [all, term]);
 
   return (
     <Screen inTabs>

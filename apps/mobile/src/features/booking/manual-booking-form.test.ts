@@ -29,6 +29,8 @@ describe('validateManualBooking (M7)', () => {
       ok: true,
       draft: {
         client: { kind: 'existing', id: 'c1' },
+        packageId: 'p1',
+        durationMin: 120,
         packageName: 'Chân dung',
         totalVnd: 1_500_000,
         depositVnd: 450_000,

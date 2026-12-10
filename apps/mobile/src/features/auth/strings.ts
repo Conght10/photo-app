@@ -78,5 +78,13 @@ export const authStrings = {
   changeEmail: 'Đổi email',
   reauthTitle: 'Xác thực lại',
   reauthBody:
-    'Để bảo vệ tiền cọc, bạn cần nhập mã gửi tới email trước khi đổi thông tin quan trọng.',
+    'Để bảo vệ tiền cọc, bạn cần xác thực lại (mã gửi tới email hoặc Google) trước khi đổi thông tin quan trọng.',
+  /** Theo hướng dẫn nhận diện của Google: "Tiếp tục với Google" + logo chữ G nhiều màu. */
+  continueWithGoogle: 'Tiếp tục với Google',
+  or: 'hoặc',
+  rateLimited: 'Bạn thử hơi nhiều lần. Đợi vài phút rồi thử lại.',
+  network: 'Chưa kết nối được. Kiểm tra mạng rồi thử lại.',
+  wrongAccount:
+    'Tài khoản Google vừa chọn không phải tài khoản đang dùng. Đã đăng xuất để an toàn, hãy đăng nhập lại.',
+  loadFailed: 'Chưa tải được dữ liệu tài khoản.',
 } as const;

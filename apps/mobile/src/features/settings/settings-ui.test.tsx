@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { mockStore } from '@/mocks/store';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { auth, resetMockAuth } from '@/data/auth';
+import { mockData } from '@/data/store';
 import { BankAccountScreen } from './BankAccountScreen';
 import { validateBankForm } from './BankForm';
 
@@ -7,7 +8,16 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
 }));
 
-afterEach(() => mockStore.reset());
+beforeEach(async () => {
+  // Xác thực lại cần biết người đang đăng nhập (email + id) — đăng nhập giả trước.
+  await act(async () => {
+    await auth.verifyOtp('ban@example.com', '123456');
+  });
+});
+afterEach(() => {
+  mockData.reset();
+  resetMockAuth();
+});
 
 describe('BankAccountScreen (BF-11)', () => {
   it('BR-12: hides the bank form until the owner re-authenticates', async () => {
@@ -15,16 +25,16 @@ describe('BankAccountScreen (BF-11)', () => {
     expect(screen.queryByLabelText('Số tài khoản')).toBeNull();
 
     await fireEvent.press(screen.getByText('Gửi mã'));
-    await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '000000');
+    await fireEvent.changeText(await screen.findByLabelText('Mã xác thực'), '000000');
     await fireEvent.press(screen.getByText('Xác nhận'));
     expect(
-      screen.getByText('Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.'),
+      await screen.findByText('Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.'),
     ).toBeTruthy();
     expect(screen.queryByLabelText('Số tài khoản')).toBeNull();
 
     await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '123456');
     await fireEvent.press(screen.getByText('Xác nhận'));
-    expect(screen.getByLabelText('Số tài khoản')).toBeTruthy();
+    expect(await screen.findByLabelText('Số tài khoản')).toBeTruthy();
   });
 });
 

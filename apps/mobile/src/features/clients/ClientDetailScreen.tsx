@@ -3,8 +3,7 @@ import { formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { BookingCard } from '@/features/booking/BookingCard';
 import { formatDayShort, toLocalDate } from '@/lib/datetime';
-import { mockClients } from '@/mocks/data';
-import { useBookings } from '@/mocks/store';
+import { useBookings, useClients } from '@/data/store';
 import { Card } from '@/ui/Card';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
@@ -13,7 +12,7 @@ import { clientsStrings as s } from './strings';
 
 export function ClientDetailScreen({ id }: { id: string }) {
   const query = useBookings();
-  const client = mockClients.find((c) => c.id === id);
+  const client = useClients().find((c) => c.id === id);
   if (!client) {
     return (
       <Screen>

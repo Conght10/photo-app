@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { mockBookings, mockClients } from '@/mocks/data';
-import { mockStore } from '@/mocks/store';
+import { mockData } from '@/data/store';
 import { ManualBookingScreen } from './ManualBookingScreen';
 
 jest.mock('expo-router', () => ({
@@ -15,20 +15,22 @@ if (!client || !template) throw new Error('mock data missing');
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockStore.replaceBookings([
-    {
-      ...template,
-      id: 'taken1',
-      clientName: 'Lê Minh',
-      status: 'confirmed',
-      startsAt: '2026-12-10T02:00:00.000Z',
-      endsAt: '2026-12-10T04:00:00.000Z',
-    },
-  ]);
+  mockData.replace({
+    bookings: [
+      {
+        ...template,
+        id: 'taken1',
+        clientName: 'Lê Minh',
+        status: 'confirmed',
+        startsAt: '2026-12-10T02:00:00.000Z',
+        endsAt: '2026-12-10T04:00:00.000Z',
+      },
+    ],
+  });
 });
 afterEach(() => {
   jest.useRealTimers();
-  mockStore.reset();
+  mockData.reset();
 });
 
 async function renderLoaded(nowMs = NOW) {
@@ -46,7 +48,8 @@ describe('ManualBookingScreen (M7, BF-06)', () => {
     await fireEvent.press(screen.getByText('14:00'));
     expect(screen.getByText('T5 10/12 · 14:00–16:00 · Chân dung ngoài trời')).toBeTruthy();
     await fireEvent.press(screen.getByText('Lưu lịch'));
-    const added = mockStore.getState().bookings.find((b) => b.id !== 'taken1');
+    await act(async () => {});
+    const added = mockData.snapshot().bookings.find((b) => b.id !== 'taken1');
     expect(added?.startsAt).toBe('2026-12-10T07:00:00.000Z');
     expect(added?.clientName).toBe(client.name);
   });
@@ -58,7 +61,7 @@ describe('ManualBookingScreen (M7, BF-06)', () => {
     await fireEvent.changeText(screen.getByLabelText('Giờ bắt đầu (HH:MM)'), '10:00');
     await fireEvent.press(screen.getByText('Lưu lịch'));
     expect(screen.getByText('Trùng với lịch của Lê Minh (09:00–11:00).')).toBeTruthy();
-    expect(mockStore.getState().bookings).toHaveLength(1);
+    expect(mockData.snapshot().bookings).toHaveLength(1);
   });
 
   it('prefills the received deposit with the package deposit', async () => {

@@ -1,4 +1,5 @@
 export const settingsStrings = {
+  signOut: 'Đăng xuất',
   groupBookingPage: 'Trang đặt lịch',
   groupMoney: 'Nhận tiền',
   groupApp: 'Ứng dụng',

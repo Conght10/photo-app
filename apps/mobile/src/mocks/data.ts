@@ -2,36 +2,12 @@
  * Dữ liệu GIẢ cho phát triển UI trước khi nối Supabase. Không phải dữ liệu khách thật.
  * Thời gian tạo tương đối so với lúc mở app để màn "Hôm nay" luôn có nội dung.
  */
+import type { AvailabilityRule, OwnerClient, OwnerPackage, OwnerProfile } from '@/data/types';
 import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
 
 const HOUR = 3_600_000;
 
-export type MockProfile = {
-  displayName: string;
-  slug: string;
-  appUrl: string;
-  bank: { bin: string; accountLast4: string; accountName: string } | null;
-  bankChangedAt: string | null;
-  pushEnabled: boolean;
-  plan: 'free' | 'pro';
-};
-
-export type MockClient = {
-  id: string;
-  name: string;
-  phone: string;
-  privateNote: string | null;
-};
-
-export type MockPackage = {
-  id: string;
-  name: string;
-  priceVnd: number;
-  durationMin: number;
-  depositPercent: number;
-};
-
-export const mockProfile: MockProfile = {
+export const mockProfile: OwnerProfile = {
   displayName: 'Nguyễn An',
   slug: 'nguyen-an',
   appUrl: 'https://shotbook.app',
@@ -41,7 +17,7 @@ export const mockProfile: MockProfile = {
   plan: 'free',
 };
 
-export const mockPackages: MockPackage[] = [
+export const mockPackages: OwnerPackage[] = [
   {
     id: 'p1',
     name: 'Chân dung ngoài trời',
@@ -53,7 +29,7 @@ export const mockPackages: MockPackage[] = [
   { id: 'p3', name: 'Kỷ yếu nhóm nhỏ', priceVnd: 3_000_000, durationMin: 180, depositPercent: 50 },
 ];
 
-export const mockClients: MockClient[] = [
+export const mockClients: OwnerClient[] = [
   { id: 'c1', name: 'Trần Bảo', phone: '+84912345678', privateNote: 'Thích tông ảnh ấm' },
   { id: 'c2', name: 'Lê Minh', phone: '+84987654321', privateNote: null },
   { id: 'c3', name: 'Phạm Dung', phone: '+84909123456', privateNote: null },
@@ -69,8 +45,8 @@ function at(offsetHours: number): string {
 
 function make(
   id: string,
-  client: MockClient,
-  pkg: MockPackage,
+  client: OwnerClient,
+  pkg: OwnerPackage,
   startOffsetH: number,
   over: Partial<OwnerBooking>,
 ): OwnerBooking {
@@ -97,8 +73,8 @@ function make(
   };
 }
 
-const [c1, c2, c3, c4] = mockClients as [MockClient, MockClient, MockClient, MockClient];
-const [p1, p2, p3] = mockPackages as [MockPackage, MockPackage, MockPackage];
+const [c1, c2, c3, c4] = mockClients as [OwnerClient, OwnerClient, OwnerClient, OwnerClient];
+const [p1, p2, p3] = mockPackages as [OwnerPackage, OwnerPackage, OwnerPackage];
 
 export const mockBookings: OwnerBooking[] = [
   make('k7m2q9', c1, p1, 26, {
@@ -133,9 +109,7 @@ export const mockTimeOffDays = new Set<string>();
 export const mockTakenSlugs = new Set(['admin', 'api', 'demo-photographer', 'nguyen-an']);
 
 /** Giờ rảnh mẫu (khớp seed.sql): T2–T7, 08:00–11:30 và 14:00–18:00. weekday 0 = CN. */
-export const mockAvailability: { weekday: number; start: string; end: string }[] = [
-  1, 2, 3, 4, 5, 6,
-].flatMap((weekday) => [
+export const mockAvailability: AvailabilityRule[] = [1, 2, 3, 4, 5, 6].flatMap((weekday) => [
   { weekday, start: '08:00', end: '11:30' },
   { weekday, start: '14:00', end: '18:00' },
 ]);

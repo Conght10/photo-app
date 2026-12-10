@@ -6,10 +6,13 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { auth, useAuth } from '@/data/auth';
+import { ownerStore } from '@/data/store';
 import { commonStrings } from '@/ui/strings';
 import { color, fontFiles } from '@/ui/tokens';
 
@@ -24,7 +27,22 @@ const headerChrome =
     ? { headerTransparent: true, headerBlurEffect: 'systemChromeMaterialLight' as const }
     : { headerStyle: { backgroundColor: color.surface } };
 
+/** Đọc phiên đã lưu; hết phiên/đăng xuất → xoá dữ liệu người trước khỏi bộ nhớ và về M1. */
+function useSessionWatcher() {
+  const session = useAuth();
+  const previous = useRef(session.status);
+  useEffect(() => auth.init(), []);
+  useEffect(() => {
+    if (previous.current === 'signedIn' && session.status === 'signedOut') {
+      ownerStore.clear();
+      router.replace('/login');
+    }
+    previous.current = session.status;
+  }, [session.status]);
+}
+
 export default function RootLayout() {
+  useSessionWatcher();
   const [fontsLoaded, fontError] = useFonts({
     [fontFiles.regular]: PlusJakartaSans_400Regular,
     [fontFiles.medium]: PlusJakartaSans_500Medium,
@@ -51,6 +69,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="setup" options={{ title: t.setup, headerBackVisible: false }} />
         <Stack.Screen name="booking/[id]" options={{ title: t.booking }} />
         <Stack.Screen name="booking/new" options={{ title: t.newBooking, presentation: 'modal' }} />

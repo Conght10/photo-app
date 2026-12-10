@@ -8,12 +8,14 @@ import { formatCooldown, useEmailOtp } from './use-email-otp';
 type Props = {
   /** Đã biết email (xác thực lại) → bỏ qua bước nhập email. */
   fixedEmail?: string;
+  /** BR-12: mã phải đăng nhập lại đúng người này. */
+  expectUserId?: string;
   onVerified: () => void;
 };
 
 /** Xác thực lại bằng mã OTP qua email (BR-12) — gọn, đặt trong màn khác. Đăng nhập dùng LoginScreen. */
-export function EmailOtpFlow({ fixedEmail, onVerified }: Props) {
-  const otp = useEmailOtp({ fixedEmail, onVerified });
+export function EmailOtpFlow({ fixedEmail, expectUserId, onVerified }: Props) {
+  const otp = useEmailOtp({ fixedEmail, expectUserId, onVerified });
 
   if (!otp.sent) {
     return (
@@ -29,7 +31,8 @@ export function EmailOtpFlow({ fixedEmail, onVerified }: Props) {
             error={otp.error}
           />
         )}
-        <Button label={s.sendCode} onPress={otp.send} />
+        {fixedEmail && otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
+        <Button label={s.sendCode} onPress={otp.send} loading={otp.busy} />
       </>
     );
   }
@@ -39,7 +42,7 @@ export function EmailOtpFlow({ fixedEmail, onVerified }: Props) {
       <Body muted>{s.codeSentTo(otp.email)}</Body>
       <OtpInput label={s.code} value={otp.code} onChange={otp.setCode} invalid={!!otp.error} />
       {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
-      <Button label={s.verify} onPress={() => otp.verify()} />
+      <Button label={s.verify} onPress={() => otp.verify()} loading={otp.busy} />
       <Button
         label={otp.cooldown > 0 ? s.resendIn(formatCooldown(otp.cooldown)) : s.resend}
         variant="ghost"

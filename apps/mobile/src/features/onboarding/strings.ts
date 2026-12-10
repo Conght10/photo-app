@@ -12,6 +12,7 @@ export const onboardingStrings = {
   editSlug: 'Sửa link',
   slug: 'Link đặt lịch',
   slugAvailable: 'Link còn trống',
+  slugChecking: 'Đang kiểm tra…',
   slugInvalid: 'Chỉ dùng chữ thường không dấu, số và dấu gạch ngang (3–30 ký tự).',
   slugTaken: 'Link này đã có người dùng. Thử thêm số hoặc tên vùng.',
   terms: 'Tôi đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư',
@@ -27,10 +28,13 @@ export const onboardingStrings = {
     `Khách thấy ${price} · cọc ${DEFAULT_DEPOSIT_PERCENT}% = ${deposit}`,
   priceInvalid: 'Giá phải là số nguyên dương.',
   duration: 'Thời lượng',
-  defaultHours: 'Giờ rảnh mặc định: T2–T7, 08:00–11:30 và 14:00–18:00. Sửa sau trong Cài đặt.',
+  /** BF-01: giờ rảnh mặc định T2–T7 09:00–18:00 (data/types.ts DEFAULT_AVAILABILITY). */
+  defaultHours: 'Giờ rảnh mặc định: T2–T7, 09:00–18:00. Sửa sau trong Cài đặt.',
   step3Title: 'Tài khoản nhận cọc',
   step3Body: 'Khách chuyển cọc thẳng vào tài khoản của bạn qua mã VietQR. Shotbook không giữ tiền.',
   later: 'Để sau',
+  bankReauthLater:
+    'Đã quá 10 phút từ lúc đăng nhập nên cần xác thực lại. Bấm "Để sau" rồi thêm trong Cài đặt › Nhận cọc.',
   laterNote: 'Nếu để sau, khách chưa cọc được cho tới khi bạn thêm. App sẽ nhắc ở màn Hôm nay.',
   finish: 'Hoàn tất',
 } as const;

@@ -140,7 +140,8 @@ select is((public.owner_update_bank('970415', '9876543210', 'NGUYEN VAN A') ->> 
   'bank change allowed right after OTP');
 reset role;
 
-select is((select count(*)::int from public.audit_log where action = 'bank_changed'), 1, 'bank change audited');
+select is((select count(*)::int from public.audit_log where action = 'bank_changed'
+            and subject_owner_id = '00000000-0000-0000-0000-00000000000a'), 1, 'bank change audited');
 
 -- ---------------------------------------------------------------- append-only
 select throws_ok('delete from public.booking_events', '42501', 'APPEND_ONLY',

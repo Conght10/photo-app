@@ -5,8 +5,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { actionsFor, type BookingAction } from '@/lib/booking-actions';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
-import { mockEvents } from '@/mocks/data';
-import { mockStore, useBookings, useProfile } from '@/mocks/store';
+import { ownerStore, useBookings, useEvents, useProfile } from '@/data/store';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -47,7 +46,20 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   const primary = actions.primary;
   const when = `${formatDayShort(toLocalDate(booking.startsAt))} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
   const bookingLink = `${profile.appUrl}/b/${booking.publicToken}`;
-  const events = mockEvents.filter((e) => e.bookingId === booking.id);
+  const allEvents = useEvents();
+  const events = allEvents.filter((e) => e.bookingId === booking.id);
+
+  /** Ghi qua RPC; lỗi thì nói rõ, không giả như đã xong. */
+  const change = async (
+    to: 'confirmed' | 'completed' | 'no_show' | 'cancelled',
+    extra: { amountVnd?: number } = {},
+  ): Promise<boolean> => {
+    const r = await ownerStore.setBookingStatus(booking.id, to, extra);
+    if (r.ok) return true;
+    if (r.error !== 'NETWORK') void ownerStore.refresh();
+    setNotice(commonStrings.repoErrors[r.error]);
+    return false;
+  };
 
   const sendZaloConfirmation = async (amountVnd: number) => {
     await copyAndOpenZalo(
@@ -57,31 +69,46 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
     setNotice(s.zaloCopied);
   };
 
+  const confirmDeposit = async (amountVnd: number) => {
+    setDialogOpen(false);
+    if (!(await change('confirmed', { amountVnd }))) return;
+    setNotice(s.depositDone);
+    Alert.alert(s.depositDone, undefined, [
+      { text: s.zaloSuggest, onPress: () => void sendZaloConfirmation(amountVnd) },
+      { text: commonStrings.close, style: 'cancel' },
+    ]);
+  };
+
   const run = (action: BookingAction) => {
     switch (action) {
       case 'confirmDeposit':
         setDialogOpen(true);
         return;
       case 'approve':
-        mockStore.updateBooking(booking.id, { status: 'confirmed' });
+        void change('confirmed');
         return;
       case 'complete':
-        mockStore.updateBooking(booking.id, { status: 'completed' });
+        void change('completed');
         return;
       case 'noShow':
-        mockStore.updateBooking(booking.id, { status: 'no_show' });
+        void change('no_show');
         return;
       case 'sendZaloConfirmation':
         void sendZaloConfirmation(booking.paidVnd || booking.depositVnd);
         return;
       case 'cancel':
       case 'reject':
+        // Đã nhận tiền → phải ghi số tiền hoàn (BF-08); màn nhập tiền hoàn chưa làm.
+        if (booking.paidVnd > 0) {
+          setNotice(s.notWiredYet);
+          return;
+        }
         Alert.alert(s.cancelConfirmTitle, s.cancelConfirmBody, [
           { text: s.keep, style: 'cancel' },
           {
             text: s.cancelConfirmYes,
             style: 'destructive',
-            onPress: () => mockStore.updateBooking(booking.id, { status: 'cancelled' }),
+            onPress: () => void change('cancelled'),
           },
         ]);
         return;
@@ -181,18 +208,7 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
         depositCode={booking.depositCode}
         defaultAmountVnd={booking.depositVnd}
         onCancel={() => setDialogOpen(false)}
-        onConfirm={(amountVnd) => {
-          setDialogOpen(false);
-          mockStore.updateBooking(booking.id, {
-            status: 'confirmed',
-            paidVnd: booking.paidVnd + amountVnd,
-          });
-          setNotice(s.depositDone);
-          Alert.alert(s.depositDone, undefined, [
-            { text: s.zaloSuggest, onPress: () => void sendZaloConfirmation(amountVnd) },
-            { text: commonStrings.close, style: 'cancel' },
-          ]);
-        }}
+        onConfirm={(amountVnd) => void confirmDeposit(amountVnd)}
       />
     </Screen>
   );
