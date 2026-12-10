@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Shotbook",
+    "slug": "shotbook",
+    "scheme": "shotbook",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "app.shotbook.mobile",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "app.shotbook.mobile"
+    },
+    "plugins": ["expo-router"]
+  }
+}

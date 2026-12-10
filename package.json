@@ -3,9 +3,11 @@
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.13"
   },
   "scripts": {
+    "dev:web": "pnpm --filter @shotbook/web dev",
+    "dev:mobile": "pnpm --filter @shotbook/mobile dev",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",

@@ -1,0 +1,209 @@
+// UI: M5
+import { formatPhoneVn, formatVnd, zaloLink } from '@shotbook/shared';
+import * as Clipboard from 'expo-clipboard';
+import { useState } from 'react';
+import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { actionsFor, type BookingAction } from '@/lib/booking-actions';
+import type { OwnerBooking } from '@/lib/booking-model';
+import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
+import { mockEvents } from '@/mocks/data';
+import { mockStore, useBookings, useProfile } from '@/mocks/store';
+import { Banner } from '@/ui/Banner';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { EmptyState, QueryView } from '@/ui/QueryView';
+import { Screen } from '@/ui/Screen';
+import { Body, SectionHeader, Strong, Title } from '@/ui/Text';
+import { commonStrings } from '@/ui/strings';
+import { color, fontSize, spacing } from '@/ui/tokens';
+import { ConfirmDepositDialog } from './ConfirmDepositDialog';
+import { StatusChip } from './StatusChip';
+import { actionLabel, bookingStrings as s, eventLabel } from './strings';
+
+export function BookingDetailScreen({ id, nowMs = Date.now() }: { id: string; nowMs?: number }) {
+  const query = useBookings();
+  return (
+    <QueryView state={query} onRetry={query.retry}>
+      {(bookings) => {
+        const booking = bookings.find((b) => b.id === id);
+        return booking ? (
+          <BookingDetail booking={booking} nowMs={nowMs} />
+        ) : (
+          <Screen>
+            <EmptyState text={s.notFound} />
+          </Screen>
+        );
+      }}
+    </QueryView>
+  );
+}
+
+function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: number }) {
+  const profile = useProfile();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const actions = actionsFor(booking, nowMs);
+  const primary = actions.primary;
+  const when = `${formatDayShort(toLocalDate(booking.startsAt))} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
+  const zalo = zaloLink(booking.clientPhone);
+  const bookingLink = `${profile.appUrl}/b/${booking.publicToken}`;
+  const events = mockEvents.filter((e) => e.bookingId === booking.id);
+
+  const sendZaloConfirmation = async (amountVnd: number) => {
+    await Clipboard.setStringAsync(
+      s.zaloMessage(booking.clientName, formatVnd(amountVnd), when, bookingLink),
+    );
+    setNotice(s.zaloCopied);
+    if (zalo) await Linking.openURL(zalo);
+  };
+
+  const run = (action: BookingAction) => {
+    switch (action) {
+      case 'confirmDeposit':
+        setDialogOpen(true);
+        return;
+      case 'approve':
+        mockStore.updateBooking(booking.id, { status: 'confirmed' });
+        return;
+      case 'complete':
+        mockStore.updateBooking(booking.id, { status: 'completed' });
+        return;
+      case 'noShow':
+        mockStore.updateBooking(booking.id, { status: 'no_show' });
+        return;
+      case 'sendZaloConfirmation':
+        void sendZaloConfirmation(booking.paidVnd || booking.depositVnd);
+        return;
+      case 'cancel':
+      case 'reject':
+        Alert.alert(s.cancelConfirmTitle, s.cancelConfirmBody, [
+          { text: s.keep, style: 'cancel' },
+          {
+            text: s.cancelConfirmYes,
+            style: 'destructive',
+            onPress: () => mockStore.updateBooking(booking.id, { status: 'cancelled' }),
+          },
+        ]);
+        return;
+      case 'sendPaymentLink':
+      case 'reschedule':
+        setNotice(s.notWiredYet);
+        return;
+    }
+  };
+
+  return (
+    <Screen
+      footer={
+        primary || actions.secondary.length > 0 ? (
+          <>
+            {primary ? <Button label={actionLabel[primary]} onPress={() => run(primary)} /> : null}
+            <View style={styles.secondaryRow}>
+              {actions.secondary.map((a) => (
+                <View key={a} style={styles.secondaryItem}>
+                  <Button
+                    label={actionLabel[a]}
+                    variant={a === 'cancel' || a === 'reject' ? 'ghost' : 'secondary'}
+                    onPress={() => run(a)}
+                  />
+                </View>
+              ))}
+            </View>
+          </>
+        ) : undefined
+      }
+    >
+      <StatusChip status={booking.status} claimed={booking.claimedPaidAt !== null} />
+      <Title>{booking.clientName}</Title>
+      <Body muted>{formatPhoneVn(booking.clientPhone)}</Body>
+      <View style={styles.contactRow}>
+        <Button
+          compact
+          variant="secondary"
+          label={s.call}
+          accessibilityLabel={s.callA11y(booking.clientName)}
+          onPress={() => void Linking.openURL(`tel:${booking.clientPhone}`)}
+        />
+        {zalo ? (
+          <Button
+            compact
+            variant="secondary"
+            label={s.zalo}
+            accessibilityLabel={s.zaloA11y(booking.clientName)}
+            onPress={() => void Linking.openURL(zalo)}
+          />
+        ) : null}
+      </View>
+      {notice ? <Banner tone="info" text={notice} /> : null}
+
+      <Card>
+        <Strong>{booking.packageName}</Strong>
+        <Body>{when}</Body>
+        {booking.location ? <Body>{`${s.location}: ${booking.location}`}</Body> : null}
+        {booking.note ? <Body muted>{`${s.note}: ${booking.note}`}</Body> : null}
+      </Card>
+
+      <Card>
+        <MoneyRow label={s.total} value={booking.totalVnd} />
+        <MoneyRow label={s.deposit(booking.depositCode)} value={booking.depositVnd} />
+        <MoneyRow label={s.paid} value={booking.paidVnd} strong />
+      </Card>
+
+      <SectionHeader>{s.history}</SectionHeader>
+      <Card>
+        {events.map((e) => (
+          <Body
+            key={e.id}
+            muted
+          >{`${formatDayShort(toLocalDate(e.at))} · ${eventLabel[e.kind]}`}</Body>
+        ))}
+      </Card>
+
+      <ConfirmDepositDialog
+        visible={dialogOpen}
+        depositCode={booking.depositCode}
+        defaultAmountVnd={booking.depositVnd}
+        onCancel={() => setDialogOpen(false)}
+        onConfirm={(amountVnd) => {
+          setDialogOpen(false);
+          mockStore.updateBooking(booking.id, {
+            status: 'confirmed',
+            paidVnd: booking.paidVnd + amountVnd,
+          });
+          setNotice(s.depositDone);
+          Alert.alert(s.depositDone, undefined, [
+            { text: s.zaloSuggest, onPress: () => void sendZaloConfirmation(amountVnd) },
+            { text: commonStrings.close, style: 'cancel' },
+          ]);
+        }}
+      />
+    </Screen>
+  );
+}
+
+function MoneyRow({
+  label,
+  value,
+  strong = false,
+}: {
+  label: string;
+  value: number;
+  strong?: boolean;
+}) {
+  return (
+    <View style={styles.moneyRow}>
+      <Text style={styles.moneyLabel}>{label}</Text>
+      <Text style={[styles.moneyValue, strong && styles.strong]}>{formatVnd(value)}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  contactRow: { flexDirection: 'row', gap: spacing[2] },
+  secondaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  secondaryItem: { flexGrow: 1, flexBasis: '30%' },
+  moneyRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] },
+  moneyLabel: { fontSize: fontSize.base, color: color.neutral[600], flexShrink: 1 },
+  moneyValue: { fontSize: fontSize.base, color: color.neutral[900] },
+  strong: { fontWeight: '700' },
+});

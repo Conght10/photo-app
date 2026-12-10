@@ -1,0 +1,127 @@
+import {
+  computeDepositVnd,
+  normalizePhone,
+  parseTimeOfDay,
+  weekdayOf,
+  zonedToEpoch,
+  type LocalDate,
+} from '@shotbook/shared';
+import { DEFAULT_TZ } from '@/lib/datetime';
+import { parsePositiveVnd } from '@/lib/money-input';
+import { bookingStrings as s } from './strings';
+
+export type AvailabilityRule = { weekday: number; start: string; end: string };
+export type PackageOption = {
+  id: string;
+  name: string;
+  priceVnd: number;
+  durationMin: number;
+  depositPercent: number;
+};
+
+export type ManualBookingValues = {
+  client: { kind: 'existing'; id: string } | { kind: 'new'; name: string; phone: string } | null;
+  packageId: string | 'custom' | null;
+  customName: string;
+  customPrice: string;
+  date: LocalDate;
+  time: string;
+  depositState: 'paid' | 'none';
+  depositReceived: string;
+};
+
+export type ManualBookingDraft = {
+  client: { kind: 'existing'; id: string } | { kind: 'new'; name: string; phone: string };
+  packageName: string;
+  totalVnd: number;
+  depositVnd: number;
+  paidVnd: number;
+  startsAt: string;
+  endsAt: string;
+};
+
+export type FieldErrors = Partial<
+  Record<'client' | 'package' | 'customPrice' | 'time' | 'depositReceived', string>
+>;
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const CUSTOM_DURATION_MIN = 60;
+const CUSTOM_DEPOSIT_PERCENT = 30;
+
+/** Kiểm tra form M7. Giá cuối cùng vẫn do server tính lại từ packages (BR-01). */
+export function validateManualBooking(
+  v: ManualBookingValues,
+  packages: readonly PackageOption[],
+): { ok: true; draft: ManualBookingDraft } | { ok: false; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+
+  let client: ManualBookingDraft['client'] | null = null;
+  if (!v.client) errors.client = s.pickClient;
+  else if (v.client.kind === 'existing') client = v.client;
+  else {
+    const name = v.client.name.trim();
+    const phone = normalizePhone(v.client.phone);
+    if (!name) errors.client = s.nameRequired;
+    else if (!phone) errors.client = s.phoneInvalid;
+    else client = { kind: 'new', name, phone };
+  }
+
+  let pkg: { name: string; priceVnd: number; durationMin: number; depositPercent: number } | null =
+    null;
+  if (v.packageId === 'custom') {
+    const price = parsePositiveVnd(v.customPrice);
+    if (!v.customName.trim()) errors.package = s.pickPackage;
+    if (price === null) errors.customPrice = s.priceInvalid;
+    if (price !== null && v.customName.trim())
+      pkg = {
+        name: v.customName.trim(),
+        priceVnd: price,
+        durationMin: CUSTOM_DURATION_MIN,
+        depositPercent: CUSTOM_DEPOSIT_PERCENT,
+      };
+  } else {
+    pkg = packages.find((p) => p.id === v.packageId) ?? null;
+    if (!pkg) errors.package = s.pickPackage;
+  }
+
+  if (!TIME_RE.test(v.time)) errors.time = s.timeInvalid;
+
+  let paidVnd = 0;
+  if (v.depositState === 'paid') {
+    const paid = parsePositiveVnd(v.depositReceived);
+    if (paid === null) errors.depositReceived = s.priceInvalid;
+    else paidVnd = paid;
+  }
+
+  if (Object.keys(errors).length > 0 || !client || !pkg) return { ok: false, errors };
+
+  const start = zonedToEpoch(v.date, parseTimeOfDay(v.time), DEFAULT_TZ);
+  return {
+    ok: true,
+    draft: {
+      client,
+      packageName: pkg.name,
+      totalVnd: pkg.priceVnd,
+      depositVnd: computeDepositVnd(pkg.priceVnd, pkg.depositPercent),
+      paidVnd,
+      startsAt: new Date(start).toISOString(),
+      endsAt: new Date(start + pkg.durationMin * 60_000).toISOString(),
+    },
+  };
+}
+
+/** Cảnh báo vàng nếu buổi chụp nằm ngoài giờ rảnh (M7) — chỉ cảnh báo, không chặn. */
+export function isWithinAvailability(
+  date: LocalDate,
+  time: string,
+  durationMin: number,
+  rules: readonly AvailabilityRule[],
+): boolean {
+  if (!TIME_RE.test(time)) return true;
+  const start = parseTimeOfDay(time);
+  const end = start + durationMin;
+  const wd = weekdayOf(date);
+  return rules.some(
+    (r) => r.weekday === wd && parseTimeOfDay(r.start) <= start && end <= parseTimeOfDay(r.end),
+  );
+}
