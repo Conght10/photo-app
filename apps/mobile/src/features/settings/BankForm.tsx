@@ -4,7 +4,7 @@ import {
   normalizeAccountName,
   type BankAccountInput,
 } from '@shotbook/shared';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/ui/Button';
 import { Choice } from '@/ui/Choice';
 import { ErrorText } from '@/ui/Text';
@@ -34,14 +34,11 @@ export function validateBankForm(input: {
   return { ok: false, errors };
 }
 
-/** Form tài khoản nhận cọc — dùng ở M2 bước 3 và M9 (sau khi xác thực lại). */
-export function BankForm({
-  submitLabel,
-  onSubmit,
-}: {
-  submitLabel: string;
-  onSubmit: (v: BankAccountInput) => void;
-}) {
+/** Trạng thái + ô nhập của form tài khoản nhận cọc; nút gửi do màn hình đặt (vd. ở chân màn M2). */
+export function useBankForm(onSubmit: (v: BankAccountInput) => void): {
+  fields: ReactNode;
+  submit: () => void;
+} {
   const [search, setSearch] = useState('');
   const [bin, setBin] = useState<string | null>(null);
   const [accountNo, setAccountNo] = useState('');
@@ -66,7 +63,7 @@ export function BankForm({
     onSubmit(r.value);
   };
 
-  return (
+  const fields = (
     <>
       <TextField label={s.bankSearch} value={search} onChangeText={setSearch} autoCorrect={false} />
       <Choice
@@ -92,6 +89,23 @@ export function BankForm({
         hint={s.accountNameHint}
         error={errors.accountName ?? null}
       />
+    </>
+  );
+  return { fields, submit };
+}
+
+/** Form tài khoản nhận cọc kèm nút gửi — dùng ở M9 (sau khi xác thực lại). */
+export function BankForm({
+  submitLabel,
+  onSubmit,
+}: {
+  submitLabel: string;
+  onSubmit: (v: BankAccountInput) => void;
+}) {
+  const { fields, submit } = useBankForm(onSubmit);
+  return (
+    <>
+      {fields}
       <Button label={submitLabel} onPress={submit} />
     </>
   );

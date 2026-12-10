@@ -79,3 +79,11 @@ export function weekDays(monday: LocalDate): LocalDate[] {
 export function weekdayLong(date: LocalDate): string {
   return WEEKDAY_LONG[weekdayOf(date)] ?? '';
 }
+
+/** 90 → "1 giờ 30 phút", 120 → "2 giờ", 45 → "45 phút". */
+export function formatDuration(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h === 0) return `${m} phút`;
+  return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`;
+}

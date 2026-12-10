@@ -11,7 +11,7 @@ const BG: Record<Tone, string> = {
 };
 const FG: Record<Tone, string> = {
   warning: color.neutral[900],
-  danger: color.danger,
+  danger: color.dangerFg,
   neutral: color.neutral[800],
   info: color.neutral[900],
 };

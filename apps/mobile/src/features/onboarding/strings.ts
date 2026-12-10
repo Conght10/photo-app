@@ -1,24 +1,36 @@
+/** Cọc mặc định của gói đầu tiên; thợ sửa sau trong Cài đặt › Gói chụp. */
+export const DEFAULT_DEPOSIT_PERCENT = 30;
+
 export const onboardingStrings = {
   progress: (step: number) => `Bước ${step}/3`,
   step1Title: 'Tên & link đặt lịch',
+  step1Intro: 'Khách sẽ thấy tên này và đặt lịch qua link bên dưới.',
   displayName: 'Tên hiển thị',
+  displayNamePlaceholder: 'Vd. Nguyễn An Photography',
   displayNameRequired: 'Nhập tên hiển thị.',
+  linkPreview: 'Link đặt lịch của bạn',
+  editSlug: 'Sửa link',
   slug: 'Link đặt lịch',
-  slugHint: (url: string) => `Khách sẽ vào ${url}`,
+  slugAvailable: 'Link còn trống',
   slugInvalid: 'Chỉ dùng chữ thường không dấu, số và dấu gạch ngang (3–30 ký tự).',
   slugTaken: 'Link này đã có người dùng. Thử thêm số hoặc tên vùng.',
   terms: 'Tôi đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư',
   termsRequired: 'Bạn cần đồng ý điều khoản để tiếp tục.',
   step2Title: 'Gói chụp đầu tiên',
+  step2Intro: 'Một gói là đủ để khách đặt được ngay. Thêm gói khác sau.',
   packageName: 'Tên gói',
+  packageNamePlaceholder: 'Vd. Chân dung ngoài trời',
   packageNameRequired: 'Nhập tên gói.',
   price: 'Giá (₫)',
+  pricePlaceholder: '1.500.000',
+  pricePreview: (price: string, deposit: string) =>
+    `Khách thấy ${price} · cọc ${DEFAULT_DEPOSIT_PERCENT}% = ${deposit}`,
   priceInvalid: 'Giá phải là số nguyên dương.',
   duration: 'Thời lượng',
-  durationOption: (min: number) => (min < 60 ? `${min} phút` : `${min / 60} giờ`),
   defaultHours: 'Giờ rảnh mặc định: T2–T7, 08:00–11:30 và 14:00–18:00. Sửa sau trong Cài đặt.',
   step3Title: 'Tài khoản nhận cọc',
   step3Body: 'Khách chuyển cọc thẳng vào tài khoản của bạn qua mã VietQR. Shotbook không giữ tiền.',
   later: 'Để sau',
+  laterNote: 'Nếu để sau, khách chưa cọc được cho tới khi bạn thêm. App sẽ nhắc ở màn Hôm nay.',
   finish: 'Hoàn tất',
 } as const;

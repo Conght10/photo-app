@@ -1,4 +1,5 @@
 import {
+  freeStartTimes,
   isWithinAvailability,
   validateManualBooking,
   type ManualBookingValues,
@@ -88,5 +89,38 @@ describe('helpers', () => {
     expect(isWithinAvailability('2026-12-10', '09:00', 120, rules)).toBe(true);
     expect(isWithinAvailability('2026-12-10', '10:00', 120, rules)).toBe(false);
     expect(isWithinAvailability('2026-12-11', '09:00', 60, rules)).toBe(false);
+  });
+});
+
+describe('double booking (BF-06)', () => {
+  // 2026-12-10 (T5) 09:00–11:00 giờ VN
+  const taken = {
+    clientName: 'Trần Bảo',
+    startsAt: '2026-12-10T02:00:00.000Z',
+    endsAt: '2026-12-10T04:00:00.000Z',
+    status: 'confirmed' as const,
+  };
+
+  it('blocks an overlapping occupying booking and names the other client', () => {
+    const r = validateManualBooking({ ...base, time: '10:00' }, packages, [taken]);
+    expect(r).toEqual({
+      ok: false,
+      errors: { time: 'Trùng với lịch của Trần Bảo (09:00–11:00).' },
+    });
+  });
+
+  it('ignores cancelled bookings and back-to-back times', () => {
+    const cancelled = { ...taken, status: 'cancelled' as const };
+    expect(validateManualBooking({ ...base, time: '10:00' }, packages, [cancelled]).ok).toBe(true);
+    expect(validateManualBooking({ ...base, time: '11:00' }, packages, [taken]).ok).toBe(true);
+  });
+
+  it('offers only free start times inside availability, skipping the past', () => {
+    const wideRules = [{ weekday: 4, start: '08:00', end: '13:00' }];
+    const before = Date.parse('2026-12-09T00:00:00Z');
+    // 2h package: 08:00 overlaps 09:00 booking; 11:00 is the first free start.
+    expect(freeStartTimes('2026-12-10', 120, wideRules, [taken], before)).toEqual(['11:00']);
+    const midday = Date.parse('2026-12-10T04:10:00Z'); // 11:10 VN
+    expect(freeStartTimes('2026-12-10', 60, wideRules, [], midday)).toEqual(['11:30', '12:00']);
   });
 });

@@ -10,7 +10,8 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors,
+      // danger-fg: chữ lỗi trên nền trắng đạt ≥ 4.5:1 (danger gốc chỉ ~4.4:1) — khớp dangerFg ở mobile.
+      colors: { ...colors, 'danger-fg': '#A32F2F' },
       fontFamily: {
         sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
         display: ['var(--font-display)', 'Georgia', 'serif'],

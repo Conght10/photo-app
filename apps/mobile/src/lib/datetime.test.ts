@@ -1,5 +1,6 @@
 import {
   formatDayShort,
+  formatDuration,
   formatTime,
   formatTimeRange,
   relativeDayLabel,
@@ -38,5 +39,13 @@ describe('datetime (Asia/Ho_Chi_Minh)', () => {
     expect(startOfWeek('2026-12-13')).toBe('2026-12-07');
     expect(weekDays('2026-12-07')).toHaveLength(7);
     expect(weekDays('2026-12-07').at(-1)).toBe('2026-12-13');
+  });
+});
+
+describe('formatDuration', () => {
+  it('reads naturally in Vietnamese', () => {
+    expect(formatDuration(45)).toBe('45 phút');
+    expect(formatDuration(120)).toBe('2 giờ');
+    expect(formatDuration(90)).toBe('1 giờ 30 phút');
   });
 });
