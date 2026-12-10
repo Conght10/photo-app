@@ -30,7 +30,14 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
   return f;
 }
 
-type Parts = { year: number; month: number; day: number; hour: number; minute: number; second: number };
+type Parts = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+};
 
 function zonedParts(epochMs: number, timeZone: string): Parts {
   const out: Record<string, number> = {};
@@ -61,7 +68,11 @@ export function parseLocalDate(date: LocalDate): { year: number; month: number; 
   const month = Number(m[2]);
   const day = Number(m[3]);
   const check = new Date(Date.UTC(year, month - 1, day));
-  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
     throw new AppError('VALIDATION', `invalid date ${date}`);
   }
   return { year, month, day };
@@ -108,6 +119,7 @@ export function diffDays(a: LocalDate, b: LocalDate): number {
   const pa = parseLocalDate(a);
   const pb = parseLocalDate(b);
   return Math.round(
-    (Date.UTC(pb.year, pb.month - 1, pb.day) - Date.UTC(pa.year, pa.month - 1, pa.day)) / 86_400_000,
+    (Date.UTC(pb.year, pb.month - 1, pb.day) - Date.UTC(pa.year, pa.month - 1, pa.day)) /
+      86_400_000,
   );
 }

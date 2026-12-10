@@ -7,9 +7,7 @@ import { diffDays, parseLocalDate } from './time';
 
 const trimmed = (max: number) => z.string().trim().max(max);
 
-export const slugSchema = z
-  .string()
-  .regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, 'SLUG_FORMAT');
+export const slugSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, 'SLUG_FORMAT');
 
 export const phoneSchema = z
   .string()

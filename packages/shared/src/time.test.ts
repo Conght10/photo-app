@@ -13,8 +13,12 @@ const VN = 'Asia/Ho_Chi_Minh';
 
 describe('time helpers', () => {
   it('converts VN local time to UTC (UTC+7, no DST)', () => {
-    expect(new Date(zonedToEpoch('2026-12-20', 9 * 60, VN)).toISOString()).toBe('2026-12-20T02:00:00.000Z');
-    expect(new Date(zonedToEpoch('2026-12-20', 0, VN)).toISOString()).toBe('2026-12-19T17:00:00.000Z');
+    expect(new Date(zonedToEpoch('2026-12-20', 9 * 60, VN)).toISOString()).toBe(
+      '2026-12-20T02:00:00.000Z',
+    );
+    expect(new Date(zonedToEpoch('2026-12-20', 0, VN)).toISOString()).toBe(
+      '2026-12-19T17:00:00.000Z',
+    );
   });
 
   it('handles DST zones (America/New_York)', () => {

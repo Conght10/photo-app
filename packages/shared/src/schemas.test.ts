@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createBookingRequestSchema, publicTokenSchema, slotsQuerySchema, slugSchema } from './schemas';
+import {
+  createBookingRequestSchema,
+  publicTokenSchema,
+  slotsQuerySchema,
+  slugSchema,
+} from './schemas';
 
 const validBooking = {
   slug: 'nguyen-a',
@@ -27,7 +32,9 @@ describe('createBookingRequestSchema', () => {
   });
 
   it('requires privacy acknowledgement', () => {
-    expect(createBookingRequestSchema.safeParse({ ...validBooking, privacyAck: false }).success).toBe(false);
+    expect(
+      createBookingRequestSchema.safeParse({ ...validBooking, privacyAck: false }).success,
+    ).toBe(false);
   });
 
   it('rejects invalid phone, long note, non-UTC time', () => {
@@ -47,13 +54,20 @@ describe('createBookingRequestSchema', () => {
 });
 
 describe('slotsQuerySchema', () => {
-  const q = { slug: 'nguyen-a', packageId: validBooking.packageId, from: '2026-12-01', to: '2026-12-31' };
+  const q = {
+    slug: 'nguyen-a',
+    packageId: validBooking.packageId,
+    from: '2026-12-01',
+    to: '2026-12-31',
+  };
   it('accepts up to 31 days', () => {
     expect(slotsQuerySchema.safeParse(q).success).toBe(true);
   });
   it('rejects longer or inverted ranges', () => {
     expect(slotsQuerySchema.safeParse({ ...q, to: '2027-01-01' }).success).toBe(false);
-    expect(slotsQuerySchema.safeParse({ ...q, from: '2026-12-31', to: '2026-12-01' }).success).toBe(false);
+    expect(slotsQuerySchema.safeParse({ ...q, from: '2026-12-31', to: '2026-12-01' }).success).toBe(
+      false,
+    );
   });
 });
 

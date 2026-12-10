@@ -5,7 +5,10 @@ export const MAX_PRICE_VND = 1_000_000_000;
 
 function assertVnd(value: number, field: string): void {
   if (!Number.isSafeInteger(value) || value < 0 || value > MAX_PRICE_VND) {
-    throw new AppError('VALIDATION', `${field} must be an integer VND between 0 and ${MAX_PRICE_VND}`);
+    throw new AppError(
+      'VALIDATION',
+      `${field} must be an integer VND between 0 and ${MAX_PRICE_VND}`,
+    );
   }
 }
 

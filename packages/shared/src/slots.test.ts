@@ -70,7 +70,9 @@ describe('computeSlots (BR-02)', () => {
 
   it('excludes time off', () => {
     const r = computeSlots(
-      base({ timeOff: [{ startsAt: d('2026-12-20T17:00:00Z'), endsAt: d('2026-12-21T17:00:00Z') }] }),
+      base({
+        timeOff: [{ startsAt: d('2026-12-20T17:00:00Z'), endsAt: d('2026-12-21T17:00:00Z') }],
+      }),
     );
     expect(r['2026-12-21']).toEqual([]);
   });

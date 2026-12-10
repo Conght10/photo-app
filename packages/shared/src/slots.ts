@@ -1,12 +1,5 @@
 import { AppError } from './errors';
-import {
-  type LocalDate,
-  addDays,
-  diffDays,
-  parseTimeOfDay,
-  weekdayOf,
-  zonedToEpoch,
-} from './time';
+import { type LocalDate, addDays, diffDays, parseTimeOfDay, weekdayOf, zonedToEpoch } from './time';
 
 /**
  * Tính giờ trống (BR-02). Hàm thuần: cùng input → cùng output.

@@ -61,12 +61,16 @@ export function sanitizeAddInfo(input: string): string {
 export function buildVietQrPayload(input: VietQrInput): string {
   const parsed = vietQrInputSchema.safeParse(input);
   if (!parsed.success) {
-    throw new AppError('VALIDATION', `invalid VietQR input: ${parsed.error.issues[0]?.path.join('.')}`);
+    throw new AppError(
+      'VALIDATION',
+      `invalid VietQR input: ${parsed.error.issues[0]?.path.join('.')}`,
+    );
   }
   const { bankBin, accountNo, amountVnd, addInfo } = parsed.data;
 
   const beneficiary = tlv('00', bankBin) + tlv('01', accountNo);
-  const merchantAccount = tlv('00', NAPAS_GUID) + tlv('01', beneficiary) + tlv('02', SERVICE_TO_ACCOUNT);
+  const merchantAccount =
+    tlv('00', NAPAS_GUID) + tlv('01', beneficiary) + tlv('02', SERVICE_TO_ACCOUNT);
 
   const body =
     tlv('00', '01') +

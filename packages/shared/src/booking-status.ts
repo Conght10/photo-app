@@ -33,7 +33,11 @@ export const ALLOWED_TRANSITIONS: readonly Transition[] = [
   { from: 'confirmed', to: 'no_show', actor: 'owner' },
 ];
 
-export function canTransition(from: BookingStatus, to: BookingStatus, actor: TransitionActor): boolean {
+export function canTransition(
+  from: BookingStatus,
+  to: BookingStatus,
+  actor: TransitionActor,
+): boolean {
   return ALLOWED_TRANSITIONS.some((t) => t.from === from && t.to === to && t.actor === actor);
 }
 
