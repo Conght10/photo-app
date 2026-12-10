@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Button } from '@/ui/Button';
-import { Body } from '@/ui/Text';
+import { OtpInput } from '@/ui/OtpInput';
+import { Body, ErrorText } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { emailSchema, mockVerifyOtp, otpSchema } from './otp';
 import { authStrings as s } from './strings';
+import { formatCooldown, useEmailOtp } from './use-email-otp';
 
 type Props = {
   /** Đã biết email (xác thực lại) → bỏ qua bước nhập email. */
@@ -11,73 +11,43 @@ type Props = {
   onVerified: () => void;
 };
 
-/** Đăng nhập/xác thực lại bằng mã OTP qua email (M1, BR-12). */
+/** Xác thực lại bằng mã OTP qua email (BR-12) — gọn, đặt trong màn khác. Đăng nhập dùng LoginScreen. */
 export function EmailOtpFlow({ fixedEmail, onVerified }: Props) {
-  const [email, setEmail] = useState(fixedEmail ?? '');
-  const [sent, setSent] = useState(false);
-  const [code, setCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const otp = useEmailOtp({ fixedEmail, onVerified });
 
-  const send = () => {
-    const parsed = emailSchema.safeParse(email);
-    if (!parsed.success) {
-      setError(s.emailInvalid);
-      return;
-    }
-    setEmail(parsed.data);
-    setError(null);
-    setSent(true);
-  };
-
-  const verify = () => {
-    if (!otpSchema.safeParse(code).success) {
-      setError(s.codeInvalid);
-      return;
-    }
-    if (!mockVerifyOtp(code)) {
-      setError(s.codeRejected);
-      return;
-    }
-    setError(null);
-    onVerified();
-  };
-
-  if (!sent) {
+  if (!otp.sent) {
     return (
       <>
         {fixedEmail ? null : (
           <TextField
             label={s.email}
-            value={email}
-            onChangeText={setEmail}
+            value={otp.email}
+            onChangeText={otp.setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
-            error={error}
+            error={otp.error}
           />
         )}
-        <Button label={s.sendCode} onPress={send} />
+        <Button label={s.sendCode} onPress={otp.send} />
       </>
     );
   }
 
   return (
     <>
-      <Body muted>{s.codeSentTo(email)}</Body>
-      <TextField
-        label={s.code}
-        value={code}
-        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        autoComplete="one-time-code"
-        maxLength={6}
-        error={error}
+      <Body muted>{s.codeSentTo(otp.email)}</Body>
+      <OtpInput label={s.code} value={otp.code} onChange={otp.setCode} invalid={!!otp.error} />
+      {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
+      <Button label={s.verify} onPress={() => otp.verify()} />
+      <Button
+        label={otp.cooldown > 0 ? s.resendIn(formatCooldown(otp.cooldown)) : s.resend}
+        variant="ghost"
+        disabled={otp.cooldown > 0}
+        onPress={otp.resend}
       />
-      <Button label={s.verify} onPress={verify} />
-      <Button label={s.resend} variant="ghost" onPress={() => setCode('')} />
       {fixedEmail ? null : (
-        <Button label={s.changeEmail} variant="ghost" onPress={() => setSent(false)} />
+        <Button label={s.changeEmail} variant="ghost" onPress={otp.changeEmail} />
       )}
     </>
   );

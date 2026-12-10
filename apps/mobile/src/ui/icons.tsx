@@ -62,3 +62,36 @@ export function PlusIcon({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
+
+export function LinkIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}
+
+export function QrIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Rect x={4} y={4} width={6} height={6} rx={1.2} {...stroke(color)} />
+      <Rect x={14} y={4} width={6} height={6} rx={1.2} {...stroke(color)} />
+      <Rect x={4} y={14} width={6} height={6} rx={1.2} {...stroke(color)} />
+      <Path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-3" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+export function BellIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}

@@ -35,7 +35,7 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  error: { ...fonts.regular, fontSize: fontSize.sm, color: color.danger },
+  error: { ...fonts.regular, fontSize: fontSize.sm, color: color.dangerFg },
   title: { ...fonts.display, fontSize: 28, lineHeight: 36, color: color.neutral[900] },
   section: {
     ...fonts.bold,
