@@ -1,0 +1,11 @@
+title = "Shotbook gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder values only: .env.example and test fixtures with obviously fake data"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''\.test\.ts$''',
+]
