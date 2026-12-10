@@ -8,3 +8,4 @@ export * from './time';
 export * from './slots';
 export * from './schemas';
 export * from './theme';
+export * from './env';
