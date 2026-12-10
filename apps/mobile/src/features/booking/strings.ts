@@ -17,7 +17,7 @@ export const claimedLabel = 'Khách báo đã chuyển';
 
 export const actionLabel: Record<BookingAction, string> = {
   confirmDeposit: 'Đã nhận cọc',
-  sendPaymentLink: 'Gửi link thanh toán',
+  sendPaymentLink: 'Gửi link cọc',
   reschedule: 'Dời lịch',
   cancel: 'Huỷ lịch',
   approve: 'Duyệt',
@@ -38,6 +38,16 @@ export const eventLabel: Record<BookingEvent['kind'], string> = {
 };
 
 export const bookingStrings = {
+  claimedTitle: 'Khách báo đã chuyển cọc',
+  claimedAt: (time: string) => `Báo lúc ${time}`,
+  claimedHint: 'Mở app ngân hàng, tìm giao dịch có nội dung này rồi xác nhận.',
+  transferCode: 'Nội dung CK',
+  copyCode: 'Sao chép mã',
+  codeCopied: 'Đã sao chép mã nội dung chuyển khoản.',
+  directions: 'Chỉ đường',
+  directionsA11y: (place: string) => `Chỉ đường tới ${place}`,
+  reminderMessage: (name: string, when: string, expires: string, amount: string, link: string) =>
+    `Chào ${name}, lịch chụp ${when} đang được giữ đến ${expires}. Bạn chuyển cọc ${amount} theo link này để giữ chỗ nhé: ${link}`,
   detailTitle: 'Chi tiết lịch',
   notFound: 'Không tìm thấy lịch này.',
   call: 'Gọi',

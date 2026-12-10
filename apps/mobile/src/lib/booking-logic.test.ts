@@ -1,7 +1,7 @@
 import type { BookingStatus } from '@shotbook/shared';
 import type { OwnerBooking } from './booking-model';
 import { actionsFor } from './booking-actions';
-import { computeNeedsAction, EXPIRING_SOON_MS } from './needs-action';
+import { computeNeedsAction, EXPIRING_SOON_MS, pickNextUp } from './needs-action';
 
 const NOW = Date.parse('2026-12-10T03:00:00Z');
 const HOUR = 3_600_000;
@@ -94,4 +94,28 @@ describe('actionsFor (M5)', () => {
       expect(actionsFor(booking('x', status), NOW)).toEqual({ primary: null, secondary: [] });
     },
   );
+});
+
+describe('pickNextUp (M3 điểm nhấn E2)', () => {
+  it('picks the earliest unfinished confirmed session not already in needs-action', () => {
+    const later = booking('later', 'confirmed', {
+      startsAt: new Date(NOW + 30 * HOUR).toISOString(),
+      endsAt: new Date(NOW + 31 * HOUR).toISOString(),
+    });
+    const soon = booking('soon', 'confirmed', {
+      startsAt: new Date(NOW + 2 * HOUR).toISOString(),
+      endsAt: new Date(NOW + 3 * HOUR).toISOString(),
+    });
+    const ongoing = booking('ongoing', 'confirmed', {
+      startsAt: new Date(NOW - HOUR).toISOString(),
+      endsAt: new Date(NOW + HOUR).toISOString(),
+    });
+    const hold = booking('hold', 'awaiting_deposit', {
+      startsAt: new Date(NOW + HOUR).toISOString(),
+    });
+    expect(pickNextUp([later, soon, hold], NOW, new Set())?.id).toBe('soon');
+    expect(pickNextUp([later, soon, ongoing], NOW, new Set())?.id).toBe('ongoing');
+    expect(pickNextUp([later, soon], NOW, new Set(['soon']))?.id).toBe('later');
+    expect(pickNextUp([hold], NOW, new Set())).toBeNull();
+  });
 });

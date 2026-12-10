@@ -1,4 +1,9 @@
 export const paymentStrings = {
+  eyebrow: 'Tiền cọc giữ lịch',
+  withPhotographer: (name: string) => `với ${name}`,
+  scanTitle: 'Quét bằng app ngân hàng',
+  manualTitle: 'Hoặc chuyển khoản thủ công',
+  mustMatch: 'Ghi đúng số tiền và nội dung để thợ nhận ra khoản cọc của bạn.',
   holdUntil: 'Đang giữ lịch đến',
   qrAlt: 'Mã VietQR tiền cọc',
   saveQr: 'Nhấn giữ mã QR để lưu ảnh.',

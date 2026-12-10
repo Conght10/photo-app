@@ -1,8 +1,7 @@
 // UI: M5
-import { formatPhoneVn, formatVnd, zaloLink } from '@shotbook/shared';
-import * as Clipboard from 'expo-clipboard';
+import { formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { actionsFor, type BookingAction } from '@/lib/booking-actions';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
@@ -16,7 +15,9 @@ import { Screen } from '@/ui/Screen';
 import { Body, SectionHeader, Strong, Title } from '@/ui/Text';
 import { commonStrings } from '@/ui/strings';
 import { color, fontSize, spacing, fonts } from '@/ui/tokens';
+import { ClaimedPanel } from './ClaimedPanel';
 import { ConfirmDepositDialog } from './ConfirmDepositDialog';
+import { callPhone, copyAndOpenZalo, openDirections, openZalo } from './contact';
 import { StatusChip } from './StatusChip';
 import { actionLabel, bookingStrings as s, eventLabel } from './strings';
 
@@ -45,16 +46,15 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   const actions = actionsFor(booking, nowMs);
   const primary = actions.primary;
   const when = `${formatDayShort(toLocalDate(booking.startsAt))} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
-  const zalo = zaloLink(booking.clientPhone);
   const bookingLink = `${profile.appUrl}/b/${booking.publicToken}`;
   const events = mockEvents.filter((e) => e.bookingId === booking.id);
 
   const sendZaloConfirmation = async (amountVnd: number) => {
-    await Clipboard.setStringAsync(
+    await copyAndOpenZalo(
+      booking.clientPhone,
       s.zaloMessage(booking.clientName, formatVnd(amountVnd), when, bookingLink),
     );
     setNotice(s.zaloCopied);
-    if (zalo) await Linking.openURL(zalo);
   };
 
   const run = (action: BookingAction) => {
@@ -92,23 +92,29 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
     }
   };
 
+  const destructive = actions.secondary.filter((a) => a === 'cancel' || a === 'reject');
+  const others = actions.secondary.filter((a) => a !== 'cancel' && a !== 'reject');
+  const claimed = booking.status === 'awaiting_deposit' && booking.claimedPaidAt !== null;
+
   return (
     <Screen
       footer={
         primary || actions.secondary.length > 0 ? (
           <>
             {primary ? <Button label={actionLabel[primary]} onPress={() => run(primary)} /> : null}
-            <View style={styles.secondaryRow}>
-              {actions.secondary.map((a) => (
-                <View key={a} style={styles.secondaryItem}>
-                  <Button
-                    label={actionLabel[a]}
-                    variant={a === 'cancel' || a === 'reject' ? 'ghost' : 'secondary'}
-                    onPress={() => run(a)}
-                  />
-                </View>
-              ))}
-            </View>
+            {others.length > 0 ? (
+              <View style={styles.secondaryRow}>
+                {others.map((a) => (
+                  <View key={a} style={styles.secondaryItem}>
+                    <Button label={actionLabel[a]} variant="secondary" onPress={() => run(a)} />
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {/* Huỷ/từ chối: chữ đỏ, tách riêng, luôn hỏi lại (docs/19 §4) */}
+            {destructive.map((a) => (
+              <Button key={a} label={actionLabel[a]} variant="dangerText" onPress={() => run(a)} />
+            ))}
           </>
         ) : undefined
       }
@@ -117,24 +123,35 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
       <Title>{booking.clientName}</Title>
       <Body muted>{formatPhoneVn(booking.clientPhone)}</Body>
       <View style={styles.contactRow}>
-        <Button
-          compact
-          variant="secondary"
-          label={s.call}
-          accessibilityLabel={s.callA11y(booking.clientName)}
-          onPress={() => void Linking.openURL(`tel:${booking.clientPhone}`)}
-        />
-        {zalo ? (
+        <View style={styles.contactItem}>
           <Button
-            compact
+            variant="secondary"
+            label={s.call}
+            accessibilityLabel={s.callA11y(booking.clientName)}
+            onPress={() => callPhone(booking.clientPhone)}
+          />
+        </View>
+        <View style={styles.contactItem}>
+          <Button
             variant="secondary"
             label={s.zalo}
             accessibilityLabel={s.zaloA11y(booking.clientName)}
-            onPress={() => void Linking.openURL(zalo)}
+            onPress={() => openZalo(booking.clientPhone)}
           />
+        </View>
+        {booking.location ? (
+          <View style={styles.contactItem}>
+            <Button
+              variant="secondary"
+              label={s.directions}
+              accessibilityLabel={s.directionsA11y(booking.location)}
+              onPress={() => openDirections(booking.location ?? '')}
+            />
+          </View>
         ) : null}
       </View>
       {notice ? <Banner tone="info" text={notice} /> : null}
+      {claimed ? <ClaimedPanel booking={booking} onCopied={() => setNotice(s.codeCopied)} /> : null}
 
       <Card>
         <Strong>{booking.packageName}</Strong>
@@ -200,8 +217,9 @@ function MoneyRow({
 
 const styles = StyleSheet.create({
   contactRow: { flexDirection: 'row', gap: spacing[2] },
-  secondaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  secondaryItem: { flexGrow: 1, flexBasis: '30%' },
+  contactItem: { flex: 1 },
+  secondaryRow: { flexDirection: 'row', gap: spacing[2] },
+  secondaryItem: { flex: 1 },
   moneyRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] },
   moneyLabel: {
     ...fonts.regular,
@@ -209,6 +227,11 @@ const styles = StyleSheet.create({
     color: color.neutral[600],
     flexShrink: 1,
   },
-  moneyValue: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[900] },
+  moneyValue: {
+    ...fonts.regular,
+    fontSize: fontSize.base,
+    color: color.neutral[900],
+    fontVariant: ['tabular-nums'],
+  },
   strong: { ...fonts.bold },
 });

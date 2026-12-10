@@ -9,19 +9,26 @@ import {
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BookingCard } from '@/features/booking/BookingCard';
+import { ScheduleRow } from '@/features/booking/ScheduleRow';
 import type { OwnerBooking } from '@/lib/booking-model';
-import { DEFAULT_TZ, startOfWeek, toLocalDate, weekDays, weekdayShort } from '@/lib/datetime';
+import {
+  DEFAULT_TZ,
+  startOfWeek,
+  toLocalDate,
+  weekDays,
+  weekdayLong,
+  weekdayShort,
+} from '@/lib/datetime';
 import { mockAvailability, mockTimeOffDays } from '@/mocks/data';
 import { useBookings } from '@/mocks/store';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
+import { SectionHeader, Title } from '@/ui/Text';
+import { commonStrings } from '@/ui/strings';
 import { color, fontSize, minTouch, radius, spacing, fonts } from '@/ui/tokens';
 import { calendarStrings as s } from './strings';
 
-import { Title } from '@/ui/Text';
-import { commonStrings } from '@/ui/strings';
 const WORKING_WEEKDAYS = new Set(mockAvailability.map((r) => r.weekday));
 
 export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
@@ -34,17 +41,25 @@ export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
     <Screen inTabs backdrop>
       <Title>{commonStrings.tabs.calendar}</Title>
       <View style={styles.nav}>
-        <Button
-          compact
-          variant="ghost"
-          label={`‹ ${s.prevWeek}`}
+        <Text style={styles.month} accessibilityRole="header">
+          {s.monthTitle(Number(selected.slice(5, 7)), Number(selected.slice(0, 4)))}
+        </Text>
+        {startOfWeek(today) !== monday ? (
+          <Button
+            compact
+            variant="ghost"
+            label={s.backToToday}
+            onPress={() => setSelected(today)}
+          />
+        ) : null}
+        <IconButton
+          label={s.prevWeekA11y}
+          glyph="‹"
           onPress={() => setSelected(addDays(selected, -7))}
         />
-        <Button compact variant="ghost" label={s.thisWeek} onPress={() => setSelected(today)} />
-        <Button
-          compact
-          variant="ghost"
-          label={`${s.nextWeek} ›`}
+        <IconButton
+          label={s.nextWeekA11y}
+          glyph="›"
           onPress={() => setSelected(addDays(selected, 7))}
         />
       </View>
@@ -69,11 +84,18 @@ export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
                   />
                 ))}
               </View>
+              <SectionHeader>
+                {s.dayHeading(
+                  weekdayLong(selected),
+                  `${selected.slice(8)}/${selected.slice(5, 7)}`,
+                  dayList.length,
+                )}
+              </SectionHeader>
               {dayList.length === 0 ? (
-                <EmptyState text={s.emptyDay} />
+                <EmptyState text={isDayOff(selected) ? s.emptyDayOff : s.emptyDay} />
               ) : (
                 dayList.map((b) => (
-                  <BookingCard
+                  <ScheduleRow
                     key={b.id}
                     booking={b}
                     onPress={() => router.push(`/booking/${b.id}`)}
@@ -85,6 +107,27 @@ export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
         }}
       </QueryView>
     </Screen>
+  );
+}
+
+function IconButton({
+  label,
+  glyph,
+  onPress,
+}: {
+  label: string;
+  glyph: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+    >
+      <Text style={styles.iconGlyph}>{glyph}</Text>
+    </Pressable>
   );
 }
 
@@ -147,7 +190,20 @@ function DayCell({
 }
 
 const styles = StyleSheet.create({
-  nav: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: spacing[1] },
+  month: { ...fonts.semibold, flex: 1, fontSize: fontSize.base, color: color.neutral[900] },
+  iconButton: {
+    width: minTouch,
+    height: minTouch,
+    borderRadius: minTouch / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.neutral[200],
+  },
+  pressed: { opacity: 0.6 },
+  iconGlyph: { ...fonts.medium, fontSize: 22, lineHeight: 24, color: color.neutral[900] },
   week: { flexDirection: 'row', gap: spacing[1] },
   cell: {
     flex: 1,

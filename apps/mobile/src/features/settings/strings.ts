@@ -1,4 +1,7 @@
 export const settingsStrings = {
+  groupBookingPage: 'Trang đặt lịch',
+  groupMoney: 'Nhận tiền',
+  groupApp: 'Ứng dụng',
   profile: 'Hồ sơ & link',
   packages: 'Gói chụp',
   availability: 'Giờ rảnh & ngày nghỉ',

@@ -50,3 +50,17 @@ function reasonFor(b: OwnerBooking, nowMs: number): NeedsActionReason | null {
       return null;
   }
 }
+
+/** Buổi chụp "Tiếp theo" (điểm nhấn E2 ở M3): buổi đã xác nhận sớm nhất chưa kết thúc, không nằm trong "Cần xử lý". */
+export function pickNextUp(
+  bookings: readonly OwnerBooking[],
+  nowMs: number,
+  exclude: ReadonlySet<string>,
+): OwnerBooking | null {
+  let best: OwnerBooking | null = null;
+  for (const b of bookings) {
+    if (b.status !== 'confirmed' || exclude.has(b.id) || Date.parse(b.endsAt) <= nowMs) continue;
+    if (!best || Date.parse(b.startsAt) < Date.parse(best.startsAt)) best = b;
+  }
+  return best;
+}

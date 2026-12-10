@@ -4,7 +4,7 @@
 > App quản lý lịch chụp + cọc VietQR cho thợ chụp ảnh tự do ở Việt Nam.
 > Dự án cá nhân của chủ repo, **không liên quan công ty nào**. Không đưa vào repo này bất kỳ code, tài liệu, dữ liệu, tên hệ thống hay khách hàng của nơi làm việc.
 
-Đọc theo thứ tự trước khi code: `docs/00-vision.md` → `docs/01-prd.md` → `docs/12-business-flows.md` → `docs/02-architecture.md` → `docs/03-data-model.md` → `docs/13-authorization.md` → `docs/14-security.md`. Đụng UI đọc `docs/05-ux-flows.md`; đụng dữ liệu cá nhân đọc `docs/15-data-governance.md`. Mọi quyết định kỹ thuật đã chốt nằm ở `docs/11-decisions.md`; muốn đổi phải thêm ADR mới, không tự ý đổi. Quy tắc nghiệp vụ `BR-xx` ở `12-business-flows.md` là nguồn sự thật — ghi mã BR trong test tương ứng.
+Đọc theo thứ tự trước khi code: `docs/00-vision.md` → `docs/01-prd.md` → `docs/12-business-flows.md` → `docs/02-architecture.md` → `docs/03-data-model.md` → `docs/13-authorization.md` → `docs/14-security.md`. Đụng UI đọc `docs/05-ux-flows.md` và `docs/19-ui-guidelines.md` (điểm nhấn, quy tắc thành phần, checklist §6); đụng dữ liệu cá nhân đọc `docs/15-data-governance.md`. Mọi quyết định kỹ thuật đã chốt nằm ở `docs/11-decisions.md`; muốn đổi phải thêm ADR mới, không tự ý đổi. Quy tắc nghiệp vụ `BR-xx` ở `12-business-flows.md` là nguồn sự thật — ghi mã BR trong test tương ứng.
 
 ## 1. Phạm vi (scope guard)
 - MVP chỉ gồm: (1) hồ sơ + gói chụp + giờ rảnh, (2) trang đặt lịch công khai, (3) cọc VietQR + thợ xác nhận, (4) danh sách khách + lịch, (5) push thông báo cho thợ.

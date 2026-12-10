@@ -2,10 +2,10 @@
 import { formatPhoneVn } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
 import { mockClients } from '@/mocks/data';
 import { useBookings } from '@/mocks/store';
-import { ListRow } from '@/ui/ListRow';
+import { Avatar } from '@/ui/Avatar';
+import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
 import { TextField } from '@/ui/TextField';
@@ -28,16 +28,17 @@ export function ClientsScreen() {
           clients.length === 0 ? (
             <EmptyState text={term ? s.noMatch : s.empty} />
           ) : (
-            <View>
+            <ListGroup>
               {clients.map((c) => (
                 <ListRow
                   key={c.id}
+                  leading={<Avatar name={c.name} />}
                   label={c.name}
                   value={`${formatPhoneVn(c.phone)} · ${s.sessions(bookings.filter((b) => b.clientId === c.id).length)}`}
                   onPress={() => router.push(`/client/${c.id}`)}
                 />
               ))}
-            </View>
+            </ListGroup>
           )
         }
       </QueryView>
