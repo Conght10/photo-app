@@ -1,42 +1,69 @@
 export const authStrings = {
   appName: 'Shotbook',
   tagline: 'Lịch chụp & cọc VietQR cho thợ ảnh',
-  /** M1 — giới thiệu. Chỉ nói điều app làm được thật; không số liệu/đánh giá bịa (CLAUDE.md §3). */
-  heroTitle: 'Lịch chụp gọn gàng.\nCọc vào thẳng tài khoản.',
+  /**
+   * M1 — trang giới thiệu & đăng ký. Chỉ nói điều app làm được thật (docs/00, BF-01..04);
+   * không số liệu, đánh giá hay giá bán chưa chốt (CLAUDE.md §3).
+   */
+  signIn: 'Đăng nhập',
+  eyebrow: 'App cho thợ chụp ảnh tự do',
+  heroTitle: 'Quản lý lịch chụp và tiền cọc gọn ngay trên điện thoại',
   heroBody:
-    'Gửi khách một link: họ tự chọn giờ trống và chuyển cọc bằng VietQR. Bạn chỉ cần thấy tiền vào và bấm xác nhận.',
-  features: [
+    'Tạo gói chụp, mở giờ trống và nhận cọc VietQR qua một link duy nhất. Bớt nhắn tin, không lo trùng lịch.',
+  preview: {
+    a11y: 'Minh hoạ màn Hôm nay trong app: buổi chụp trong ngày, khách báo đã chuyển cọc VietQR và nút chia sẻ link đặt lịch.',
+    caption: 'Minh hoạ màn Hôm nay',
+    today: 'Hôm nay',
+    date: 'Thứ năm, 18/12',
+    claimed: 'Khách báo đã chuyển cọc',
+    amount: '450.000 ₫ · VietQR',
+    confirm: 'Xác nhận',
+    sessions: [
+      { time: '09:00', title: 'Chân dung ngoài trời', client: 'Lan Anh', status: 'Đã cọc' },
+      { time: '15:00', title: 'Ảnh gia đình', client: 'Minh Quân', status: 'Chờ cọc' },
+    ],
+    link: 'shotbook.app/ten-cua-ban',
+    share: 'Chia sẻ link',
+  },
+  benefitsTitle: 'Vì sao dùng Shotbook',
+  benefits: [
     {
-      key: 'link',
-      title: 'Link đặt lịch của riêng bạn',
-      body: 'Khách tự chọn giờ còn trống. Không trùng lịch, không nhắn qua lại.',
+      key: 'fast',
+      title: 'Nhận khách nhanh hơn',
+      body: 'Gửi một link thay cho chục tin nhắn hỏi ngày giờ. Khách không cần cài app.',
     },
     {
-      key: 'qr',
-      title: 'Cọc qua VietQR',
-      body: 'Tiền chuyển thẳng vào tài khoản ngân hàng của bạn. Shotbook không giữ tiền.',
+      key: 'money',
+      title: 'Rõ ràng tiền cọc',
+      body: 'Mã VietQR đúng số tiền, nội dung riêng cho từng lịch. Tiền vào thẳng tài khoản của bạn — Shotbook không giữ tiền.',
     },
     {
-      key: 'bell',
-      title: 'Biết ngay việc cần làm',
-      body: 'Ai báo đã chuyển cọc, lịch nào sắp hết hạn giữ chỗ — gom về một màn.',
+      key: 'calendar',
+      title: 'Không trùng lịch',
+      body: 'Khách chỉ chọn được giờ còn trống. Lịch bạn tự thêm cũng được kiểm tra trùng.',
     },
   ],
-  preview: {
-    label: 'Minh hoạ',
-    claimed: 'Khách báo đã chuyển cọc',
-    amount: '450.000 ₫ · SB7K2M9Q',
-    confirm: 'Xác nhận',
-    time: '09:00',
-    session: 'Chân dung ngoài trời',
-    client: 'Lan Anh · 2 giờ',
-    status: 'Đã xác nhận',
-  },
-  start: 'Bắt đầu bằng email',
-  startNote: 'Đăng ký và đăng nhập dùng chung một email. Không cần mật khẩu.',
+  howTitle: 'Cách hoạt động',
+  steps: [
+    { title: 'Tạo gói & giờ trống', body: 'Tên, giá, thời lượng và giờ bạn nhận chụp.' },
+    { title: 'Gửi link qua Zalo, Instagram, Facebook', body: 'Khách tự chọn giờ và chuyển cọc.' },
+    {
+      title: 'Theo dõi lịch & cọc trên app',
+      body: 'Thấy tiền vào thì bấm xác nhận — khách được báo ngay.',
+    },
+  ],
+  /** Chưa chốt giá (docs/00): không ghi "miễn phí" cho tới khi có quyết định. */
+  signUpCta: 'Dùng thử ngay',
+  trustLine: 'Dành cho nhiếp ảnh gia & studio nhỏ · Thiết lập 3 bước trên điện thoại',
+  haveAccount: 'Đã có tài khoản?',
+  noAccount: 'Chưa có tài khoản?',
+  createAccount: 'Tạo tài khoản',
   back: 'Quay lại',
-  emailTitle: 'Email của bạn',
-  emailBody: 'Shotbook gửi mã 6 số tới email này để đăng ký hoặc đăng nhập.',
+  signUpTitle: 'Tạo tài khoản',
+  signUpBody:
+    'Nhập email để nhận mã xác nhận 6 số. Sau đó bạn thiết lập trang đặt lịch trong 3 bước.',
+  signInTitle: 'Đăng nhập',
+  signInBody: 'Nhập email bạn đã đăng ký. Shotbook gửi mã 6 số, không cần mật khẩu.',
   emailPlaceholder: 'ban@example.com',
   codeTitle: 'Nhập mã 6 số',
   email: 'Email',

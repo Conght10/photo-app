@@ -12,16 +12,30 @@ afterEach(() => jest.useRealTimers());
 
 async function toCodeStep() {
   await render(<LoginScreen />);
-  await fireEvent.press(screen.getByText('Bắt đầu bằng email'));
+  await fireEvent.press(screen.getByText('Dùng thử ngay'));
   await fireEvent.changeText(screen.getByLabelText('Email'), ' An@Example.com ');
   await fireEvent.press(screen.getByText('Gửi mã'));
 }
 
 describe('LoginScreen (M1)', () => {
-  it('introduces the app honestly, labelled as an illustration', async () => {
+  it('explains who it is for and how it works, with a labelled illustration', async () => {
     await render(<LoginScreen />);
-    expect(screen.getByText('Cọc qua VietQR')).toBeTruthy();
-    expect(screen.getByLabelText(/^Minh hoạ:/)).toBeTruthy();
+    expect(screen.getByText('App cho thợ chụp ảnh tự do')).toBeTruthy();
+    expect(screen.getByText('Rõ ràng tiền cọc')).toBeTruthy();
+    expect(screen.getByText('Theo dõi lịch & cọc trên app')).toBeTruthy();
+    expect(screen.getByLabelText(/^Minh hoạ màn Hôm nay/)).toBeTruthy();
+    // Chưa chốt giá → không hứa "miễn phí" (CLAUDE.md §3)
+    expect(screen.queryByText(/miễn phí/i)).toBeNull();
+  });
+
+  it('separates sign-up from sign-in and lets the user switch', async () => {
+    await render(<LoginScreen />);
+    const [signIn] = screen.getAllByText('Đăng nhập');
+    if (!signIn) throw new Error('missing sign-in link');
+    await fireEvent.press(signIn);
+    expect(screen.getByText(/Nhập email bạn đã đăng ký/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Tạo tài khoản'));
+    expect(screen.getByText(/thiết lập trang đặt lịch trong 3 bước/)).toBeTruthy();
   });
 
   it('auto-verifies a full code and goes to setup', async () => {

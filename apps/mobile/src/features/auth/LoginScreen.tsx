@@ -1,33 +1,38 @@
-// UI: M1 — giới thiệu → email → mã 6 số. docs/19: một việc mỗi màn, nút chính ở chân màn giới thiệu.
+// UI: M1 — giới thiệu & đăng ký → email → mã 6 số. docs/19: một việc mỗi màn.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { Button } from '@/ui/Button';
-import { BellIcon, LinkIcon, QrIcon } from '@/ui/icons';
 import { OtpInput } from '@/ui/OtpInput';
 import { Screen } from '@/ui/Screen';
 import { Body, ErrorText, Title } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { color, fontSize, fonts, spacing } from '@/ui/tokens';
-import { IntroPreview } from './IntroPreview';
+import { color, fontSize, fonts, minTouch } from '@/ui/tokens';
+import { IntroScreen } from './IntroScreen';
 import { authStrings as s } from './strings';
 import { formatCooldown, useEmailOtp } from './use-email-otp';
 
-const FEATURE_ICON = { link: LinkIcon, qr: QrIcon, bell: BellIcon } as const;
+type Mode = 'signUp' | 'signIn';
 
 export function LoginScreen() {
-  const [started, setStarted] = useState(false);
-  // Bản xem thử: sau khi xác thực luôn vào thiết lập lần đầu (M2). Khi nối Supabase: hồ sơ đủ → /today.
-  const otp = useEmailOtp({ onVerified: () => router.replace('/setup'), autoSubmit: true });
+  const [mode, setMode] = useState<Mode | null>(null);
+  // Bản xem thử: đăng ký → thiết lập (M2), đăng nhập → Hôm nay. Khi nối Supabase quyết định theo
+  // hồ sơ đã thiết lập hay chưa — không theo nút đã bấm (cùng một luồng OTP, thông điệp trung tính).
+  const otp = useEmailOtp({
+    onVerified: () => router.replace(mode === 'signIn' ? '/today' : '/setup'),
+    autoSubmit: true,
+  });
 
-  if (!started) return <Intro onStart={() => setStarted(true)} />;
+  if (!mode)
+    return <IntroScreen onSignUp={() => setMode('signUp')} onSignIn={() => setMode('signIn')} />;
 
-  if (!otp.sent)
+  if (!otp.sent) {
+    const signUp = mode === 'signUp';
     return (
       <Screen backdrop>
-        <BackLink onPress={() => setStarted(false)} />
-        <Title>{s.emailTitle}</Title>
-        <Body muted>{s.emailBody}</Body>
+        <BackLink onPress={() => setMode(null)} />
+        <Title>{signUp ? s.signUpTitle : s.signInTitle}</Title>
+        <Body muted>{signUp ? s.signUpBody : s.signInBody}</Body>
         <TextField
           label={s.email}
           value={otp.email}
@@ -43,9 +48,19 @@ export function LoginScreen() {
           error={otp.error}
         />
         <Button label={s.sendCode} onPress={otp.send} />
-        <Body muted>{s.startNote}</Body>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setMode(signUp ? 'signIn' : 'signUp')}
+          style={styles.switchRow}
+        >
+          <Text style={styles.switchMuted}>
+            {signUp ? s.haveAccount : s.noAccount}{' '}
+            <Text style={styles.switchLink}>{signUp ? s.signIn : s.createAccount}</Text>
+          </Text>
+        </Pressable>
       </Screen>
     );
+  }
 
   return (
     <Screen backdrop>
@@ -72,101 +87,12 @@ export function LoginScreen() {
   );
 }
 
-function Intro({ onStart }: { onStart: () => void }) {
-  return (
-    <Screen
-      backdrop
-      footer={
-        <>
-          <Button label={s.start} onPress={onStart} />
-          <Text style={styles.footNote}>{s.startNote}</Text>
-        </>
-      }
-    >
-      <View style={styles.brand}>
-        <View style={styles.mark} aria-hidden>
-          <Text style={styles.markText}>S</Text>
-        </View>
-        <Text style={styles.brandName}>{s.appName}</Text>
-      </View>
-      <Text accessibilityRole="header" style={styles.hero}>
-        {s.heroTitle}
-      </Text>
-      <Text style={styles.heroBody}>{s.heroBody}</Text>
-      <IntroPreview />
-      <View style={styles.features}>
-        {s.features.map((f) => {
-          const Icon = FEATURE_ICON[f.key];
-          return (
-            <View key={f.key} style={styles.feature}>
-              <View style={styles.featureIcon}>
-                <Icon color={color.neutral[900]} size={20} />
-              </View>
-              <View style={styles.featureTexts}>
-                <Text style={styles.featureTitle}>{f.title}</Text>
-                <Text style={styles.featureBody}>{f.body}</Text>
-              </View>
-            </View>
-          );
-        })}
-      </View>
-    </Screen>
-  );
-}
-
 function BackLink({ label = s.back, onPress }: { label?: string; onPress: () => void }) {
   return <Button compact variant="ghost" label={`‹ ${label}`} onPress={onPress} />;
 }
 
 const styles = StyleSheet.create({
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginTop: spacing[2] },
-  mark: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.primary,
-  },
-  markText: { ...fonts.display, fontSize: fontSize.base, color: color.white },
-  brandName: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  hero: {
-    ...fonts.display,
-    marginTop: spacing[6],
-    fontSize: 34,
-    lineHeight: 42,
-    color: color.neutral[900],
-  },
-  heroBody: {
-    ...fonts.regular,
-    fontSize: fontSize.base,
-    lineHeight: 24,
-    color: color.neutral[600],
-  },
-  features: { gap: spacing[4], marginTop: spacing[2] },
-  feature: { flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' },
-  featureIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
-  featureTexts: { flex: 1, gap: 2 },
-  featureTitle: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  featureBody: {
-    ...fonts.regular,
-    fontSize: fontSize.sm,
-    lineHeight: 20,
-    color: color.neutral[600],
-  },
-  footNote: {
-    ...fonts.regular,
-    textAlign: 'center',
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-  },
+  switchRow: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
+  switchMuted: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
+  switchLink: { ...fonts.semibold, color: color.link },
 });
