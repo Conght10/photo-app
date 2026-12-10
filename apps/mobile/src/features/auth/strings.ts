@@ -6,10 +6,10 @@ export const authStrings = {
    * không số liệu, đánh giá hay giá bán chưa chốt (CLAUDE.md §3).
    */
   signIn: 'Đăng nhập',
-  eyebrow: 'App cho thợ chụp ảnh tự do',
-  heroTitle: 'Quản lý lịch chụp và tiền cọc gọn ngay trên điện thoại',
+  eyebrow: 'Dành cho nhiếp ảnh gia tự do',
+  heroTitle: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
   heroBody:
-    'Tạo gói chụp, mở giờ trống và nhận cọc VietQR qua một link duy nhất. Bớt nhắn tin, không lo trùng lịch.',
+    'Gửi một đường link: khách xem gói chụp, chọn giờ còn trống và giữ chỗ bằng VietQR. Mọi buổi chụp nằm gọn trên điện thoại của bạn.',
   preview: {
     a11y: 'Minh hoạ màn Hôm nay trong app: buổi chụp trong ngày, khách báo đã chuyển cọc VietQR và nút chia sẻ link đặt lịch.',
     caption: 'Minh hoạ màn Hôm nay',
@@ -25,32 +25,29 @@ export const authStrings = {
     link: 'shotbook.app/ten-cua-ban',
     share: 'Chia sẻ link',
   },
-  benefitsTitle: 'Vì sao dùng Shotbook',
+  benefitsTitle: 'Shotbook giúp gì cho bạn',
   benefits: [
     {
       key: 'fast',
-      title: 'Nhận khách nhanh hơn',
-      body: 'Gửi một link thay cho chục tin nhắn hỏi ngày giờ. Khách không cần cài app.',
+      title: 'Bớt nhắn tin qua lại',
+      body: 'Khách tự xem gói và chọn giờ, không phải hỏi đi hỏi lại. Khách cũng không cần cài app.',
     },
     {
       key: 'money',
-      title: 'Rõ ràng tiền cọc',
-      body: 'Mã VietQR đúng số tiền, nội dung riêng cho từng lịch. Tiền vào thẳng tài khoản của bạn — Shotbook không giữ tiền.',
+      title: 'Giữ chỗ minh bạch',
+      body: 'Mỗi lịch có mã VietQR riêng, tiền chuyển thẳng vào tài khoản của bạn. Shotbook không giữ tiền.',
     },
     {
       key: 'calendar',
-      title: 'Không trùng lịch',
-      body: 'Khách chỉ chọn được giờ còn trống. Lịch bạn tự thêm cũng được kiểm tra trùng.',
+      title: 'Không lo trùng lịch',
+      body: 'Giờ đã kín tự ẩn khỏi trang đặt lịch. Lịch bạn tự thêm cũng được kiểm tra.',
     },
   ],
-  howTitle: 'Cách hoạt động',
+  howTitle: 'Bắt đầu trong 3 bước',
   steps: [
-    { title: 'Tạo gói & giờ trống', body: 'Tên, giá, thời lượng và giờ bạn nhận chụp.' },
-    { title: 'Gửi link qua Zalo, Instagram, Facebook', body: 'Khách tự chọn giờ và chuyển cọc.' },
-    {
-      title: 'Theo dõi lịch & cọc trên app',
-      body: 'Thấy tiền vào thì bấm xác nhận — khách được báo ngay.',
-    },
+    { title: 'Tạo trang của bạn', body: 'Gói chụp, giá và những khung giờ bạn nhận.' },
+    { title: 'Gửi link cho khách', body: 'Qua Zalo, Instagram hay Facebook.' },
+    { title: 'Xác nhận và đi chụp', body: 'Thấy tiền vào thì bấm xác nhận, lịch được chốt.' },
   ],
   /** Chưa chốt giá (docs/00): không ghi "miễn phí" cho tới khi có quyết định. */
   signUpCta: 'Dùng thử ngay',
