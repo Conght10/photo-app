@@ -10,6 +10,7 @@ import { Screen } from '@/ui/Screen';
 import { commonStrings } from '@/ui/strings';
 import { settingsStrings as s } from './strings';
 
+import { Title } from '@/ui/Text';
 export function SettingsScreen() {
   const profile = useProfile();
   const [notice, setNotice] = useState<string | null>(null);
@@ -17,7 +18,8 @@ export function SettingsScreen() {
   const later = () => setNotice(s.notWiredYet);
 
   return (
-    <Screen>
+    <Screen inTabs>
+      <Title>{commonStrings.tabs.settings}</Title>
       {notice ? <Banner tone="info" text={notice} /> : null}
       <View>
         <ListRow

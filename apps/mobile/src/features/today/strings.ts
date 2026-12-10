@@ -1,7 +1,9 @@
 export const todayStrings = {
-  header: (day: string) => `Hôm nay, ${day}`,
+  month: (m: number) => `Tháng ${m}`,
+  headline: (n: number) => (n === 0 ? 'Hôm nay chưa có buổi chụp.' : `Hôm nay, ${n} buổi chụp.`),
+  collected: (amount: string) => `Đã thu trong tháng: ${amount}`,
+  profileA11y: 'Mở cài đặt',
   needsAction: (n: number) => `Cần xử lý (${n})`,
-  upcoming: 'Sắp tới',
   bankChanged: 'Tài khoản nhận cọc vừa được đổi. Không phải bạn? Kiểm tra ngay.',
   missingBank: 'Khách chưa thể cọc — thêm tài khoản',
   missingPush: 'Bật thông báo để không lỡ lịch mới',

@@ -4,6 +4,15 @@ import { addDays, diffDays, epochToLocalDate, weekdayOf, type LocalDate } from '
 export const DEFAULT_TZ = 'Asia/Ho_Chi_Minh';
 
 const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as const;
+const WEEKDAY_LONG = [
+  'Chủ nhật',
+  'Thứ hai',
+  'Thứ ba',
+  'Thứ tư',
+  'Thứ năm',
+  'Thứ sáu',
+  'Thứ bảy',
+] as const;
 
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();
 function timeFormatter(timeZone: string): Intl.DateTimeFormat {
@@ -64,4 +73,9 @@ export function startOfWeek(date: LocalDate): LocalDate {
 
 export function weekDays(monday: LocalDate): LocalDate[] {
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/** "Thứ năm" */
+export function weekdayLong(date: LocalDate): string {
+  return WEEKDAY_LONG[weekdayOf(date)] ?? '';
 }

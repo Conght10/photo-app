@@ -8,4 +8,8 @@ export const profileStrings = {
   report: 'Báo cáo trang này',
   terms: 'Điều khoản',
   choose: 'Chọn gói',
+  book: 'Đặt lịch',
+  fromPrice: 'Từ',
+  perSession: '/ buổi',
+  cancellationNote: (name: string) => `${name} sẽ trao đổi chính sách huỷ khi xác nhận lịch.`,
 } as const;

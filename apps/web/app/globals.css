@@ -7,9 +7,29 @@ html {
 }
 body {
   margin: 0;
-  background: #f8f9fb;
-  color: #151922;
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #141414;
+}
+
+/* Lớp kính (ADR-016): chỉ cho thanh nổi/header, không cho nội dung. Trình duyệt không hỗ trợ → nền gần đặc. */
+.glass {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(20, 20, 20, 0.08);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 button,
 input,

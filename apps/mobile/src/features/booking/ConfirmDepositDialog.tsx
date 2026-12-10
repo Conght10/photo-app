@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { parsePositiveVnd } from '@/lib/money-input';
 import { Button } from '@/ui/Button';
+import { GlassSurface } from '@/ui/GlassSurface';
 import { Body, Strong } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { color, radius, spacing } from '@/ui/tokens';
@@ -48,48 +49,54 @@ export function ConfirmDepositDialog({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet} accessibilityViewIsModal>
-          {step === 'ask' ? (
-            <>
-              <Strong>{s.depositQuestion(depositCode)}</Strong>
-              <TextField
-                label={s.depositAmount}
-                value={amountText}
-                onChangeText={setAmountText}
-                keyboardType="number-pad"
-                error={error}
-                hint={formatVnd(amount)}
-              />
-              <Button label={s.depositConfirm} onPress={goReview} />
-              <Button label={s.depositNotYet} variant="secondary" onPress={close} />
-            </>
-          ) : (
-            <>
-              <Body>{s.depositReview(formatVnd(amount))}</Body>
-              <Button
-                label={s.depositConfirm}
-                onPress={() => {
-                  setStep('ask');
-                  onConfirm(amount);
-                }}
-              />
-              <Button label={s.depositNotYet} variant="secondary" onPress={() => setStep('ask')} />
-            </>
-          )}
-        </View>
+        {/* Kính chỉ ở viền sheet; phần chứa số tiền là khối trắng đặc (ADR-016). */}
+        <GlassSurface style={styles.glass} radius={radius.glass}>
+          <View style={styles.sheet} accessibilityViewIsModal>
+            {step === 'ask' ? (
+              <>
+                <Strong>{s.depositQuestion(depositCode)}</Strong>
+                <TextField
+                  label={s.depositAmount}
+                  value={amountText}
+                  onChangeText={setAmountText}
+                  keyboardType="number-pad"
+                  error={error}
+                  hint={formatVnd(amount)}
+                />
+                <Button label={s.depositConfirm} onPress={goReview} />
+                <Button label={s.depositNotYet} variant="secondary" onPress={close} />
+              </>
+            ) : (
+              <>
+                <Body>{s.depositReview(formatVnd(amount))}</Body>
+                <Button
+                  label={s.depositConfirm}
+                  onPress={() => {
+                    setStep('ask');
+                    onConfirm(amount);
+                  }}
+                />
+                <Button
+                  label={s.depositNotYet}
+                  variant="secondary"
+                  onPress={() => setStep('ask')}
+                />
+              </>
+            )}
+          </View>
+        </GlassSurface>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(21,25,34,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20,20,20,0.35)' },
+  glass: { margin: spacing[2], marginBottom: spacing[6], padding: spacing[2] },
   sheet: {
     gap: spacing[3],
     padding: spacing[4],
-    paddingBottom: spacing[8],
-    backgroundColor: color.white,
-    borderTopLeftRadius: radius.button,
-    borderTopRightRadius: radius.button,
+    backgroundColor: color.surface,
+    borderRadius: radius.glass - spacing[2],
   },
 });

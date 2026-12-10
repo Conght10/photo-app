@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing } from './tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
 
 type Tone = 'warning' | 'danger' | 'neutral' | 'info';
 
@@ -7,7 +7,7 @@ const BG: Record<Tone, string> = {
   warning: color.warningBg,
   danger: color.dangerBg,
   neutral: color.neutral[100],
-  info: color.primaryBg,
+  info: color.infoBg,
 };
 const FG: Record<Tone, string> = {
   warning: color.neutral[900],
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
     borderRadius: radius.card,
   },
-  text: { flex: 1, fontSize: fontSize.sm, fontWeight: '600' },
-  chevron: { fontSize: fontSize.lg },
+  text: { ...fonts.semibold, flex: 1, fontSize: fontSize.sm },
+  chevron: { ...fonts.regular, fontSize: fontSize.lg },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing } from './tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     borderColor: color.neutral[200],
     backgroundColor: color.white,
   },
-  selected: { borderColor: color.primary, backgroundColor: color.primaryBg },
-  text: { fontSize: fontSize.sm, color: color.neutral[800] },
-  selectedText: { color: color.primary, fontWeight: '700' },
+  selected: { borderColor: color.primary, backgroundColor: color.primary },
+  text: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[800] },
+  selectedText: { ...fonts.semibold, color: color.white },
 });

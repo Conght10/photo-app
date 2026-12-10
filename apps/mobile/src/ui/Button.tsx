@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing } from './tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
@@ -24,7 +24,7 @@ const FG: Record<ButtonVariant, string> = {
   primary: color.white,
   secondary: color.neutral[800],
   danger: color.white,
-  ghost: color.primary,
+  ghost: color.link,
 };
 
 export function Button({
@@ -70,5 +70,5 @@ const styles = StyleSheet.create({
   },
   compact: { alignSelf: 'flex-start', minHeight: minTouch },
   dim: { opacity: 0.6 },
-  label: { fontSize: fontSize.base, fontWeight: '600', textAlign: 'center' },
+  label: { ...fonts.semibold, fontSize: fontSize.base, textAlign: 'center' },
 });

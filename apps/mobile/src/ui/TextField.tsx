@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing } from './tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
 
 type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel'> & {
   label: string;
@@ -31,8 +31,9 @@ export function TextField({ label, error, hint, ...input }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing[1] },
-  label: { color: color.neutral[800], fontSize: fontSize.sm, fontWeight: '600' },
+  label: { ...fonts.semibold, color: color.neutral[800], fontSize: fontSize.sm },
   input: {
+    ...fonts.regular,
     minHeight: minTouch,
     borderWidth: 1,
     borderColor: color.neutral[200],
@@ -43,6 +44,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.white,
   },
   inputError: { borderColor: color.danger },
-  error: { color: color.danger, fontSize: fontSize.sm },
-  hint: { color: color.neutral[600], fontSize: fontSize.sm },
+  error: { ...fonts.regular, color: color.danger, fontSize: fontSize.sm },
+  hint: { ...fonts.regular, color: color.neutral[600], fontSize: fontSize.sm },
 });

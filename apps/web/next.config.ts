@@ -11,6 +11,8 @@ const securityHeaders = [
 const config: NextConfig = {
   transpilePackages: ['@shotbook/shared'],
   poweredByHeader: false,
+  // Ẩn nút chỉ báo dev (đè lên thanh giá nổi ở đáy trang khách khi demo).
+  devIndicators: false,
   async headers() {
     // Thứ tự quan trọng: rule sau ghi đè header trùng tên của rule trước.
     // /b/* phải đứng SAU để Referrer-Policy: no-referrer có hiệu lực (chống lộ token — T4).

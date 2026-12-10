@@ -27,7 +27,7 @@ export function CopyRow({ label, value }: { label: string; value: string }) {
       <button
         type="button"
         onClick={copyValue}
-        className="min-h-touch min-w-touch rounded-button border border-neutral-200 px-3 text-primary"
+        className="min-h-touch min-w-touch rounded-button border border-neutral-200 px-3 text-link"
       >
         {paymentStrings.copy}
       </button>

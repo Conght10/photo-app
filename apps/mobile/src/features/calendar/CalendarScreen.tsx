@@ -17,9 +17,11 @@ import { useBookings } from '@/mocks/store';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { color, fontSize, minTouch, radius, spacing } from '@/ui/tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from '@/ui/tokens';
 import { calendarStrings as s } from './strings';
 
+import { Title } from '@/ui/Text';
+import { commonStrings } from '@/ui/strings';
 const WORKING_WEEKDAYS = new Set(mockAvailability.map((r) => r.weekday));
 
 export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
@@ -29,7 +31,8 @@ export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
   const monday = startOfWeek(selected);
 
   return (
-    <Screen>
+    <Screen inTabs backdrop>
+      <Title>{commonStrings.tabs.calendar}</Title>
       <View style={styles.nav}>
         <Button
           compact
@@ -159,11 +162,11 @@ const styles = StyleSheet.create({
   },
   cellSelected: { backgroundColor: color.primary, borderColor: color.primary },
   cellToday: { borderColor: color.primary, borderWidth: 2 },
-  wd: { fontSize: fontSize.xs, color: color.neutral[600] },
-  date: { fontSize: fontSize.base, fontWeight: '700', color: color.neutral[900] },
+  wd: { ...fonts.regular, fontSize: fontSize.xs, color: color.neutral[600] },
+  date: { ...fonts.bold, fontSize: fontSize.base, color: color.neutral[900] },
   off: { textDecorationLine: 'line-through', color: color.neutral[400] },
   textSelected: { color: color.white },
   dots: { flexDirection: 'row', gap: 2, minHeight: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  offLabel: { fontSize: 10, color: color.neutral[600] },
+  offLabel: { ...fonts.regular, fontSize: 10, color: color.neutral[600] },
 });

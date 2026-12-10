@@ -11,7 +11,7 @@ import { QrCode } from '@/ui/QrCode';
 import { Screen } from '@/ui/Screen';
 import { Body, Title } from '@/ui/Text';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize } from '@/ui/tokens';
+import { color, fontSize, fonts } from '@/ui/tokens';
 import { shareStrings as s } from './strings';
 
 export function ShareScreen() {
@@ -54,6 +54,6 @@ export function ShareScreen() {
 }
 
 const styles = StyleSheet.create({
-  link: { fontSize: fontSize.lg, fontWeight: '700', color: color.primary },
+  link: { ...fonts.bold, fontSize: fontSize.lg, color: color.primary },
   qr: { alignItems: 'center', padding: 16, backgroundColor: color.white, borderRadius: 8 },
 });

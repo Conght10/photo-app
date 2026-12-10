@@ -1,18 +1,18 @@
 import type { BookingStatus } from '@shotbook/shared';
 import { StyleSheet, Text, View } from 'react-native';
-import { color, fontSize, radius, spacing } from '@/ui/tokens';
+import { color, fontSize, radius, spacing, fonts } from '@/ui/tokens';
 import { bookingStrings, claimedLabel, statusLabel } from './strings';
 
 type Tone = { fg: string; bg: string };
 
 const TONE: Record<BookingStatus, Tone> = {
-  awaiting_deposit: { fg: '#8A5800', bg: color.warningBg },
-  pending_confirmation: { fg: '#8A5800', bg: color.warningBg },
-  confirmed: { fg: '#146B3D', bg: color.successBg },
+  awaiting_deposit: { fg: color.warningFg, bg: color.warningBg },
+  pending_confirmation: { fg: color.warningFg, bg: color.warningBg },
+  confirmed: { fg: color.successFg, bg: color.successBg },
   completed: { fg: color.neutral[600], bg: color.neutral[100] },
-  cancelled: { fg: '#A83232', bg: color.dangerBg },
+  cancelled: { fg: color.dangerFg, bg: color.dangerBg },
   expired: { fg: color.neutral[600], bg: color.neutral[100] },
-  no_show: { fg: '#A83232', bg: color.dangerBg },
+  no_show: { fg: color.dangerFg, bg: color.dangerBg },
 };
 
 /** Chip trạng thái: luôn có chữ, không truyền đạt chỉ bằng màu (docs/05 §6). */
@@ -48,5 +48,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   claimed: { borderWidth: 1, borderColor: color.warning },
-  text: { fontSize: fontSize.xs, fontWeight: '700' },
+  text: { ...fonts.bold, fontSize: fontSize.xs },
 });

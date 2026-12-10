@@ -1,30 +1,52 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { color, spacing } from './tokens';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { TAB_BAR_CLEARANCE, color, spacing } from './tokens';
 
 type Props = {
   children: ReactNode;
   /** Nút chính cố định ở đáy, dễ bấm bằng ngón cái (docs/05 §1.1). */
   footer?: ReactNode;
   scroll?: boolean;
-  /** Màn không có header điều hướng → tự chừa tai thỏ/thanh trạng thái. */
-  safeTop?: boolean;
+  /** Màn trong tab: không có header điều hướng → tự chừa vùng trên và chừa chỗ cho tab bar nổi. */
+  inTabs?: boolean;
+  /** Gradient pastel rất nhạt phía sau (màn tổng quan) để lớp kính có màu khúc xạ — ADR-016. */
+  backdrop?: boolean;
 };
 
-export function Screen({ children, footer, scroll = true, safeTop = false }: Props) {
+export function Screen({
+  children,
+  footer,
+  scroll = true,
+  inTabs = false,
+  backdrop = false,
+}: Props) {
+  const edges: Edge[] = inTabs ? ['top', 'left', 'right'] : ['bottom', 'left', 'right'];
+  const contentStyle = [styles.content, inTabs && { paddingBottom: TAB_BAR_CLEARANCE }];
   const body = scroll ? (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={contentStyle}
+      keyboardShouldPersistTaps="handled"
+      // iOS: header kính trong suốt → nội dung tự lùi xuống dưới header khi chưa cuộn.
+      contentInsetAdjustmentBehavior={Platform.OS === 'ios' ? 'automatic' : 'never'}
+    >
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.content, styles.fill]}>{children}</View>
+    <View style={[contentStyle, styles.fill]}>{children}</View>
   );
   return (
-    <SafeAreaView
-      style={styles.root}
-      edges={safeTop ? ['top', 'bottom', 'left', 'right'] : ['bottom', 'left', 'right']}
-    >
+    <SafeAreaView style={[styles.root, backdrop && styles.clear]} edges={edges}>
+      {backdrop ? (
+        <LinearGradient
+          colors={color.backdrop}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
       {body}
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
@@ -33,6 +55,7 @@ export function Screen({ children, footer, scroll = true, safeTop = false }: Pro
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.neutral[50] },
+  clear: { backgroundColor: color.surface },
   fill: { flex: 1 },
   content: { padding: spacing[4], gap: spacing[3], paddingBottom: spacing[8] },
   footer: {
@@ -40,6 +63,6 @@ const styles = StyleSheet.create({
     gap: spacing[2],
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: color.neutral[200],
-    backgroundColor: color.white,
+    backgroundColor: color.surface,
   },
 });

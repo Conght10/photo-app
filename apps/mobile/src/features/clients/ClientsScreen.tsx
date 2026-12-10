@@ -12,13 +12,16 @@ import { TextField } from '@/ui/TextField';
 import { matchClient } from './match-client';
 import { clientsStrings as s } from './strings';
 
+import { Title } from '@/ui/Text';
+import { commonStrings } from '@/ui/strings';
 export function ClientsScreen() {
   const query = useBookings();
   const [term, setTerm] = useState('');
   const clients = useMemo(() => mockClients.filter((c) => matchClient(c, term)), [term]);
 
   return (
-    <Screen>
+    <Screen inTabs>
+      <Title>{commonStrings.tabs.clients}</Title>
       <TextField label={s.search} value={term} onChangeText={setTerm} autoCorrect={false} />
       <QueryView state={query} onRetry={query.retry}>
         {(bookings) =>

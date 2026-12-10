@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, fontSize, minTouch, spacing } from './tokens';
+import { color, fontSize, minTouch, spacing, fonts } from './tokens';
 
 type Props = {
   label: string;
@@ -38,8 +38,8 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: color.neutral[50] },
   texts: { flex: 1, gap: 2 },
-  label: { fontSize: fontSize.base, color: color.neutral[900] },
-  danger: { color: color.danger, fontWeight: '600' },
-  value: { fontSize: fontSize.sm, color: color.neutral[600] },
-  chevron: { fontSize: fontSize.lg, color: color.neutral[400] },
+  label: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[900] },
+  danger: { ...fonts.semibold, color: color.danger },
+  value: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
+  chevron: { ...fonts.regular, fontSize: fontSize.lg, color: color.neutral[400] },
 });

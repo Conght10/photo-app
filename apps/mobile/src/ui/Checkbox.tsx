@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing } from './tokens';
+import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
 
 export function Checkbox({
   label,
@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.white,
   },
   boxOn: { borderColor: color.primary, backgroundColor: color.primary },
-  tick: { color: color.white, fontWeight: '700' },
-  label: { flex: 1, fontSize: fontSize.sm, color: color.neutral[800] },
+  tick: { ...fonts.bold, color: color.white },
+  label: { ...fonts.regular, flex: 1, fontSize: fontSize.sm, color: color.neutral[800] },
 });

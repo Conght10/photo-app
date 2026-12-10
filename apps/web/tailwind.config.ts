@@ -1,11 +1,20 @@
 import type { Config } from 'tailwindcss';
 import { theme } from '@shotbook/shared';
 
+// glass/backdrop là token cho lớp kính (dùng trong globals.css), không phải màu Tailwind.
+const { glass, backdrop, ...colors } = theme.color;
+void glass;
+void backdrop;
+
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: { ...theme.color, neutral: theme.color.neutral },
+      colors,
+      fontFamily: {
+        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+      },
       fontSize: Object.fromEntries(
         Object.entries(theme.fontSize).map(([key, value]) => [key, `${value}px`]),
       ),

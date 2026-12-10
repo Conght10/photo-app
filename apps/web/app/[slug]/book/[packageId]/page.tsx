@@ -48,7 +48,7 @@ export default async function BookingPage({
 
   return (
     <main className="mx-auto max-w-xl space-y-5 p-4 sm:p-6">
-      <Link className="inline-flex min-h-touch items-center text-primary" href={`/${slug}`}>
+      <Link className="inline-flex min-h-touch items-center text-link" href={`/${slug}`}>
         ‹ {s.back}
       </Link>
       <section className="rounded-card bg-white p-4 shadow-sm">
@@ -143,7 +143,7 @@ export default async function BookingPage({
         <label className="flex min-h-touch items-start gap-3">
           <input type="checkbox" className="mt-1 h-5 w-5" />
           <span>
-            {s.privacy} <span className="text-primary">{s.privacyLink}</span>
+            {s.privacy} <span className="text-link underline">{s.privacyLink}</span>
           </span>
         </label>
         <button

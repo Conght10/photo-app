@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { color, fontSize, spacing } from './tokens';
+import { color, fontSize, spacing, fonts } from './tokens';
 
 export function Title({ children }: { children: ReactNode }) {
   return (
@@ -35,16 +35,16 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  error: { fontSize: fontSize.sm, color: color.danger },
-  title: { fontSize: fontSize.xl, fontWeight: '700', color: color.neutral[900] },
+  error: { ...fonts.regular, fontSize: fontSize.sm, color: color.danger },
+  title: { ...fonts.display, fontSize: 28, lineHeight: 36, color: color.neutral[900] },
   section: {
+    ...fonts.bold,
     marginTop: spacing[2],
     fontSize: fontSize.sm,
-    fontWeight: '700',
     color: color.neutral[600],
     textTransform: 'uppercase',
   },
-  body: { fontSize: fontSize.base, color: color.neutral[800] },
-  muted: { color: color.neutral[600], fontSize: fontSize.sm },
-  strong: { fontSize: fontSize.base, fontWeight: '700', color: color.neutral[900] },
+  body: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[800] },
+  muted: { ...fonts.regular, color: color.neutral[600], fontSize: fontSize.sm },
+  strong: { ...fonts.bold, fontSize: fontSize.base, color: color.neutral[900] },
 });

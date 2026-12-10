@@ -15,7 +15,7 @@ import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
 import { Body, SectionHeader, Strong, Title } from '@/ui/Text';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize, spacing } from '@/ui/tokens';
+import { color, fontSize, spacing, fonts } from '@/ui/tokens';
 import { ConfirmDepositDialog } from './ConfirmDepositDialog';
 import { StatusChip } from './StatusChip';
 import { actionLabel, bookingStrings as s, eventLabel } from './strings';
@@ -203,7 +203,12 @@ const styles = StyleSheet.create({
   secondaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   secondaryItem: { flexGrow: 1, flexBasis: '30%' },
   moneyRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] },
-  moneyLabel: { fontSize: fontSize.base, color: color.neutral[600], flexShrink: 1 },
-  moneyValue: { fontSize: fontSize.base, color: color.neutral[900] },
-  strong: { fontWeight: '700' },
+  moneyLabel: {
+    ...fonts.regular,
+    fontSize: fontSize.base,
+    color: color.neutral[600],
+    flexShrink: 1,
+  },
+  moneyValue: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[900] },
+  strong: { ...fonts.bold },
 });
