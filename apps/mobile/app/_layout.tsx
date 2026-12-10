@@ -1,10 +1,10 @@
 import {
-  BeVietnamPro_400Regular,
-  BeVietnamPro_500Medium,
-  BeVietnamPro_600SemiBold,
-  BeVietnamPro_700Bold,
-} from '@expo-google-fonts/be-vietnam-pro';
-import { NotoSerif_600SemiBold } from '@expo-google-fonts/noto-serif';
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -26,11 +26,11 @@ const headerChrome =
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    [fontFiles.regular]: BeVietnamPro_400Regular,
-    [fontFiles.medium]: BeVietnamPro_500Medium,
-    [fontFiles.semibold]: BeVietnamPro_600SemiBold,
-    [fontFiles.bold]: BeVietnamPro_700Bold,
-    [fontFiles.display]: NotoSerif_600SemiBold,
+    [fontFiles.regular]: PlusJakartaSans_400Regular,
+    [fontFiles.medium]: PlusJakartaSans_500Medium,
+    [fontFiles.semibold]: PlusJakartaSans_600SemiBold,
+    [fontFiles.bold]: PlusJakartaSans_700Bold,
+    [fontFiles.extrabold]: PlusJakartaSans_800ExtraBold,
   });
   // Lỗi nạp font thì vẫn chạy bằng font hệ thống, không chặn người dùng.
   if (!fontsLoaded && !fontError) return null;

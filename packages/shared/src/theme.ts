@@ -32,11 +32,7 @@ export const theme = {
     /** Gradient nền rất nhạt cho màn tổng quan — không đặt chữ trực tiếp lên vùng không có thẻ. */
     backdrop: ['#FBEFF4', '#F1EFFB', '#EAF3FA'],
   },
-  font: {
-    /** Hỗ trợ đầy đủ dấu tiếng Việt. */
-    body: 'Be Vietnam Pro',
-    display: 'Noto Serif',
-  },
+  font: { body: 'Plus Jakarta Sans', display: 'Plus Jakarta Sans' },
   fontSize: { xs: 12, sm: 14, base: 16, lg: 20, xl: 24, '2xl': 32, display: 44 },
   spacing: { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32 },
   radius: { card: 12, button: 12, pill: 999, glass: 28 },

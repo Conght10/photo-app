@@ -17,15 +17,16 @@ export const color = {
 export const { spacing, fontSize, radius, minTouch } = theme;
 
 /**
- * Tên font đã nạp trong app/_layout.tsx (useFonts). Trên Android `fontWeight` không chọn được file font
- * tuỳ chỉnh, nên mỗi độ đậm là một fontFamily riêng — luôn dùng các preset này thay vì fontWeight.
+ * Một họ font cho cả app: Plus Jakarta Sans (ADR-017). Tên font đã nạp trong app/_layout.tsx (useFonts).
+ * Trên Android `fontWeight` không chọn được file font tuỳ chỉnh, nên mỗi độ đậm là một fontFamily
+ * riêng — luôn dùng các preset này thay vì fontWeight.
  */
 export const fontFiles = {
-  regular: 'BeVietnamPro_400Regular',
-  medium: 'BeVietnamPro_500Medium',
-  semibold: 'BeVietnamPro_600SemiBold',
-  bold: 'BeVietnamPro_700Bold',
-  display: 'NotoSerif_600SemiBold',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export const fonts = {
@@ -33,7 +34,8 @@ export const fonts = {
   medium: { fontFamily: fontFiles.medium },
   semibold: { fontFamily: fontFiles.semibold },
   bold: { fontFamily: fontFiles.bold },
-  display: { fontFamily: fontFiles.display },
+  /** Tiêu đề màn hình & số liệu chính: đậm hơn, chữ khít lại một chút. */
+  display: { fontFamily: fontFiles.extrabold, letterSpacing: -0.4 },
 } satisfies Record<string, TextStyle>;
 
 /** Khoảng chừa dưới nội dung các màn trong tab để tab bar kính nổi không che nội dung. */

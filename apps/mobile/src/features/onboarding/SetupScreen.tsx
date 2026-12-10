@@ -31,7 +31,7 @@ export function SetupScreen() {
   return <StepBank onDone={finish} />;
 }
 
-/** Khung chung cho mỗi bước: tiến trình → tiêu đề serif → một dòng giải thích → nội dung; nút ở chân. */
+/** Khung chung cho mỗi bước: tiến trình → tiêu đề → một dòng giải thích → nội dung; nút ở chân. */
 function StepFrame({
   step,
   title,

@@ -1,19 +1,13 @@
 import type { Metadata } from 'next';
-import { Be_Vietnam_Pro, Noto_Serif } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { layoutStrings } from '../src/strings/layout';
 
-// next/font tự host file font lúc build → không cần nới CSP cho fonts.googleapis.com.
-const body = Be_Vietnam_Pro({
+// Một họ font cho cả sản phẩm (ADR-017). next/font tự host file lúc build → không nới CSP.
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
-  display: 'swap',
-});
-const display = Noto_Serif({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['600'],
-  variable: '--font-display',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
   display: 'swap',
 });
 
@@ -21,7 +15,7 @@ export const metadata: Metadata = { title: 'Shotbook', description: layoutString
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${body.variable} ${display.variable}`}>
+    <html lang="vi" className={sans.variable}>
       <body className="font-sans">{children}</body>
     </html>
   );

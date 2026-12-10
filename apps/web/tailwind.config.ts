@@ -13,8 +13,9 @@ const config: Config = {
       // danger-fg: chữ lỗi trên nền trắng đạt ≥ 4.5:1 (danger gốc chỉ ~4.4:1) — khớp dangerFg ở mobile.
       colors: { ...colors, 'danger-fg': '#A32F2F' },
       fontFamily: {
-        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        // Tiêu đề dùng cùng họ font, đậm hơn (globals.css .font-display) — ADR-017.
+        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       fontSize: Object.fromEntries(
         Object.entries(theme.fontSize).map(([key, value]) => [key, `${value}px`]),
