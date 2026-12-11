@@ -1,0 +1,13 @@
+{
+  "name": "@shotbook/functions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Edge Functions (Deno). Chỉ dùng package này để chạy unit test phần lõi bằng vitest trên Node.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8"
+  }
+}

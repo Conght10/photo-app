@@ -13,6 +13,6 @@
     "android": {
       "package": "app.shotbook.mobile"
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser"]
+    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser", "expo-notifications"]
   }
 }

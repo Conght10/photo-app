@@ -72,6 +72,10 @@ export interface OwnerRepository {
     extra?: { amountVnd?: number; refundVnd?: number; note?: string },
   ): Promise<Result>;
   createManualBooking(input: ManualBookingInput): Promise<Result<{ bookingId: string }>>;
+  /** Gắn Expo push token của máy này vào tài khoản (token chuyển chủ nếu máy đổi người dùng). */
+  registerDevice(token: string, platform: 'ios' | 'android'): Promise<Result>;
+  /** Đăng xuất: gỡ token của máy này để push của tài khoản không tới máy nữa (RLS: chỉ token của mình). */
+  unregisterDevice(token: string): Promise<Result>;
 }
 
 /** Phiên bản điều khoản thợ đồng ý ở bước 1/3 (lưu profiles.terms_version). */

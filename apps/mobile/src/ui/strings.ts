@@ -21,6 +21,8 @@ export const commonStrings = {
     bankAccount: 'Nhận cọc',
     share: 'Chia sẻ link',
   },
+  /** Tên kênh thông báo Android (hiện trong Cài đặt hệ thống). */
+  pushChannel: 'Lịch & tiền cọc',
   mockNotice: 'Bản xem thử — dữ liệu mẫu, chưa nối máy chủ.',
   /** Lỗi khi ghi (RPC owner_*): nói điều gì xảy ra + làm gì tiếp (docs/19 §4). */
   repoErrors: {

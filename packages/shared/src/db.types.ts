@@ -392,6 +392,7 @@ export type Database = {
           id: number;
           kind: string;
           last_error: string | null;
+          next_attempt_at: string;
           payload: NonNullable<Json>;
           sent_at: string | null;
           status: string;
@@ -405,6 +406,7 @@ export type Database = {
           id?: never;
           kind: string;
           last_error?: string | null;
+          next_attempt_at?: string;
           payload: NonNullable<Json>;
           sent_at?: string | null;
           status?: string;
@@ -417,6 +419,7 @@ export type Database = {
           id?: never;
           kind?: string;
           last_error?: string | null;
+          next_attempt_at?: string;
           payload?: NonNullable<Json>;
           sent_at?: string | null;
           status?: string;
@@ -846,6 +849,12 @@ export type Database = {
       recently_authenticated: { Args: { p_minutes?: number }; Returns: boolean };
       rpc_error: { Args: { p_code: string }; Returns: Json };
       system_anonymize: { Args: Record<PropertyKey, never>; Returns: number };
+      system_claim_notifications: { Args: { p_limit?: number }; Returns: Json };
+      system_complete_notifications: {
+        Args: { p_invalid_tokens?: Json; p_results: Json };
+        Returns: number;
+      };
+      system_dispatch_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
       system_downgrade_plans: { Args: Record<PropertyKey, never>; Returns: number };
       system_enqueue_hold_expiring: { Args: Record<PropertyKey, never>; Returns: number };
       system_enqueue_pending_reminders: { Args: Record<PropertyKey, never>; Returns: number };

@@ -53,6 +53,14 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       db = { ...db, packages: [...db.packages, pkg] };
       return ok;
     },
+    async registerDevice() {
+      db = { ...db, profile: { ...db.profile, pushEnabled: true } };
+      return ok;
+    },
+    async unregisterDevice() {
+      db = { ...db, profile: { ...db.profile, pushEnabled: false } };
+      return ok;
+    },
     async updateBank({ bin, accountNo, accountName }) {
       db = {
         ...db,

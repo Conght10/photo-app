@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { auth } from '@/data/auth';
+import { pushDevice } from '@/data/push';
 import { ownerStore, useProfile } from '@/data/store';
 import { Banner } from '@/ui/Banner';
 import { ListGroup, ListRow } from '@/ui/ListRow';
@@ -51,7 +52,7 @@ export function SettingsScreen() {
           label={s.notifications}
           value={profile.pushEnabled ? s.notificationsOn : s.notificationsOff}
           warn={!profile.pushEnabled}
-          onPress={later}
+          onPress={() => void pushDevice.enable().then((r) => setNotice(s.push[r]))}
         />
         <ListRow label={s.security} value={s.securityValue} onPress={later} />
         <ListRow label={s.legal} onPress={later} />
@@ -60,10 +61,14 @@ export function SettingsScreen() {
         <ListRow
           label={s.signOut}
           onPress={() => {
-            void auth.signOut().then(() => {
-              ownerStore.clear();
-              router.replace('/login');
-            });
+            // Gỡ token của máy này trước, khi phiên còn hiệu lực (RLS cần auth.uid()).
+            void pushDevice
+              .release()
+              .then(() => auth.signOut())
+              .then(() => {
+                ownerStore.clear();
+                router.replace('/login');
+              });
           }}
         />
       </ListGroup>

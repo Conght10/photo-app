@@ -92,6 +92,10 @@ export const ownerStore = {
     write((r) => r.setBookingStatus(...args)),
   createManualBooking: (input: Parameters<OwnerRepository['createManualBooking']>[0]) =>
     write((r) => r.createManualBooking(input)),
+  registerDevice: (...args: Parameters<OwnerRepository['registerDevice']>) =>
+    write((r) => r.registerDevice(...args)),
+  /** Không tải lại: dùng ngay trước khi đăng xuất. */
+  unregisterDevice: (token: string) => repo().unregisterDevice(token),
 };
 
 /** Chỉ dùng trong test (dữ liệu mẫu). */

@@ -179,6 +179,19 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       );
     },
 
+    async registerDevice(token, platform) {
+      return done(await rpc(db, 'owner_register_device', { p_token: token, p_platform: platform }));
+    },
+
+    async unregisterDevice(token) {
+      try {
+        const { error } = await db.from('device_tokens').delete().eq('expo_token', token);
+        return error ? { ok: false, error: 'NETWORK' } : { ok: true, value: undefined };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
     async createManualBooking(d) {
       const r = await rpc(db, 'owner_create_manual_booking', {
         p_client_id: d.client.kind === 'existing' ? d.client.id : null,

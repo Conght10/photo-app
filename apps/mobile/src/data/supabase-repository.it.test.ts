@@ -94,5 +94,17 @@ run('Supabase repository (integration)', () => {
       'created',
       'confirmed',
     ]);
+
+    // Push: gắn token của máy → bật; đăng xuất gỡ token → tắt (RLS chỉ cho xoá token của mình)
+    const token = `ExponentPushToken[it${Date.now().toString(36)}xyz]`;
+    expect(data?.profile.pushEnabled).toBe(false);
+    expect(await repo.registerDevice(token, 'android')).toEqual({ ok: true, value: undefined });
+    expect(await repo.registerDevice('not-a-token', 'android')).toEqual({
+      ok: false,
+      error: 'VALIDATION',
+    });
+    expect((await repo.load())?.profile.pushEnabled).toBe(true);
+    expect(await repo.unregisterDevice(token)).toEqual({ ok: true, value: undefined });
+    expect((await repo.load())?.profile.pushEnabled).toBe(false);
   });
 });
