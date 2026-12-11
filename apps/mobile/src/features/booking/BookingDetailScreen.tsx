@@ -125,6 +125,7 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
 
   return (
     <Screen
+      onRefresh={ownerStore.poll}
       footer={
         primary || actions.secondary.length > 0 ? (
           <>

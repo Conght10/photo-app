@@ -3,43 +3,15 @@
  *   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... pnpm --filter @shotbook/mobile test:it
  * Đi trọn BF-01 bằng OTP thật (mã đọc từ Mailpit local) rồi BF-06/BF-04 qua RPC — chỉ dùng anon key.
  */
-import type { Database } from '@shotbook/shared';
-import { createClient } from '@supabase/supabase-js';
 import { createSupabaseRepository } from './supabase-repository';
+import { itEnv, signInNewOwner } from './it-helpers';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
-const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
-const run = url && anonKey ? describe : describe.skip;
-
-async function latestCode(email: string): Promise<string> {
-  for (let i = 0; i < 20; i++) {
-    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
-    const list = (await res.json()) as { messages?: { ID: string }[] };
-    const id = list.messages?.[0]?.ID;
-    if (id) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as {
-        Text: string;
-      };
-      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error('OTP email not found');
-}
+const run = itEnv.url && itEnv.anonKey ? describe : describe.skip;
 
 run('Supabase repository (integration)', () => {
   it('BF-01 → BF-06 → BF-04 against local Supabase', async () => {
-    const db = createClient<Database>(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const db = await signInNewOwner('it');
     const suffix = Date.now().toString(36);
-    const email = `it-${suffix}@example.com`;
-
-    expect((await db.auth.signInWithOtp({ email })).error).toBeNull();
-    const code = await latestCode(email);
-    expect((await db.auth.verifyOtp({ email, token: code, type: 'email' })).error).toBeNull();
 
     const repo = createSupabaseRepository(db);
     expect(await repo.load()).toBeNull(); // chưa có hồ sơ → M2 bước 1

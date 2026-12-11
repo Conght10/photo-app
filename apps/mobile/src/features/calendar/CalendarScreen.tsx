@@ -13,7 +13,7 @@ import {
   weekdayLong,
   weekdayShort,
 } from '@/lib/datetime';
-import { useBookings, useIsDayOff } from '@/data/store';
+import { ownerStore, useBookings, useIsDayOff } from '@/data/store';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
@@ -30,7 +30,7 @@ export function CalendarScreen({ nowMs = Date.now() }: { nowMs?: number }) {
   const monday = startOfWeek(selected);
 
   return (
-    <Screen inTabs backdrop>
+    <Screen inTabs backdrop onRefresh={ownerStore.poll}>
       <Title>{commonStrings.tabs.calendar}</Title>
       <View style={styles.nav}>
         <Text style={styles.month} accessibilityRole="header">

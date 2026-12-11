@@ -43,7 +43,7 @@ export function TodayScreen({ nowMs = Date.now() }: { nowMs?: number }) {
     nowMs - Date.parse(profile.bankChangedAt) < BANK_CHANGED_BANNER_MS;
 
   return (
-    <Screen inTabs backdrop>
+    <Screen inTabs backdrop onRefresh={ownerStore.poll}>
       <View style={styles.masthead}>
         <Text style={styles.dayNumber}>{Number(today.slice(8))}</Text>
         <View style={styles.dayMeta}>

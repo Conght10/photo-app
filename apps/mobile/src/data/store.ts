@@ -72,6 +72,8 @@ async function write<T>(run: (r: OwnerRepository) => Promise<Result<T>>): Promis
 export const ownerStore = {
   getState: () => state,
   refresh,
+  /** Làm mới nền (app quay lại, định kỳ, kéo xuống): chỉ khi đã có dữ liệu, không chen vào thiết lập/đăng xuất. */
+  poll: (): Promise<StoreStatus> | undefined => (state.status === 'ready' ? refresh() : undefined),
   /** Đăng xuất: xoá dữ liệu của người trước khỏi bộ nhớ. */
   clear: () =>
     emit(

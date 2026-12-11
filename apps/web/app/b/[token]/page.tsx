@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { ClaimPaidButton } from '../../../src/components/ClaimPaidButton';
 import { Countdown } from '../../../src/components/Countdown';
 import { CopyRow } from '../../../src/components/CopyRow';
+import { LiveRefresh } from '../../../src/components/LiveRefresh';
 import { loadBooking } from '../../../src/server/queries';
 import { paymentStrings as s } from '../../../src/strings/payment';
 
@@ -35,6 +36,9 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
     ? await QRCode.toString(payment.qrPayload, { type: 'svg', margin: 2, width: 240 })
     : null;
   const canClaim = booking.status === 'awaiting_deposit' && payment !== null && !claimed;
+  // Còn chờ thợ → tự cập nhật khi thợ xác nhận/huỷ hoặc khi hết hạn giữ chỗ.
+  const waiting =
+    booking.status === 'awaiting_deposit' || booking.status === 'pending_confirmation';
 
   return (
     <>
@@ -113,6 +117,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
       </main>
 
       {canClaim ? <ClaimPaidButton token={token} /> : null}
+      {waiting ? <LiveRefresh holdExpiresAt={d?.holdExpiresAt ?? null} /> : null}
     </>
   );
 }

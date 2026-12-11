@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { TAB_BAR_CLEARANCE, color, spacing } from './tokens';
 
@@ -13,6 +13,8 @@ type Props = {
   inTabs?: boolean;
   /** Gradient pastel rất nhạt phía sau (màn tổng quan) để lớp kính có màu khúc xạ — ADR-016. */
   backdrop?: boolean;
+  /** Kéo xuống để tải lại (chỉ khi `scroll`). */
+  onRefresh?: () => Promise<unknown> | undefined;
 };
 
 export function Screen({
@@ -21,13 +23,26 @@ export function Screen({
   scroll = true,
   inTabs = false,
   backdrop = false,
+  onRefresh,
 }: Props) {
+  const [refreshing, setRefreshing] = useState(false);
+  const pull = onRefresh
+    ? () => {
+        setRefreshing(true);
+        void Promise.resolve(onRefresh()).finally(() => setRefreshing(false));
+      }
+    : undefined;
   const edges: Edge[] = inTabs ? ['top', 'left', 'right'] : ['bottom', 'left', 'right'];
   const contentStyle = [styles.content, inTabs && { paddingBottom: TAB_BAR_CLEARANCE }];
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={contentStyle}
       keyboardShouldPersistTaps="handled"
+      refreshControl={
+        pull ? (
+          <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={color.neutral[600]} />
+        ) : undefined
+      }
       // iOS: header kính trong suốt → nội dung tự lùi xuống dưới header khi chưa cuộn.
       contentInsetAdjustmentBehavior={Platform.OS === 'ios' ? 'automatic' : 'never'}
     >

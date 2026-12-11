@@ -2,7 +2,7 @@
 import { formatPhoneVn } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { useBookings, useClients } from '@/data/store';
+import { ownerStore, useBookings, useClients } from '@/data/store';
 import { Avatar } from '@/ui/Avatar';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, QueryView } from '@/ui/QueryView';
@@ -20,7 +20,7 @@ export function ClientsScreen() {
   const clients = useMemo(() => all.filter((c) => matchClient(c, term)), [all, term]);
 
   return (
-    <Screen inTabs>
+    <Screen inTabs onRefresh={ownerStore.poll}>
       <Title>{commonStrings.tabs.clients}</Title>
       <TextField label={s.search} value={term} onChangeText={setTerm} autoCorrect={false} />
       <QueryView state={query} onRetry={query.retry}>

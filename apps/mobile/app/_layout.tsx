@@ -12,7 +12,9 @@ import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { auth, useAuth } from '@/data/auth';
+import { useLiveRefresh } from '@/data/live-refresh';
 import { ownerStore } from '@/data/store';
+import { dataSource } from '@/lib/env';
 import { commonStrings } from '@/ui/strings';
 import { color, fontFiles } from '@/ui/tokens';
 
@@ -39,6 +41,8 @@ function useSessionWatcher() {
     }
     previous.current = session.status;
   }, [session.status]);
+  // Khách báo đã chuyển / hết hạn giữ chỗ phải hiện ở "Cần xử lý" mà không cần mở lại app.
+  useLiveRefresh(dataSource === 'supabase' && session.status === 'signedIn', ownerStore.poll);
 }
 
 export default function RootLayout() {
