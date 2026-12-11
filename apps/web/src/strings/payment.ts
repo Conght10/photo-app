@@ -1,5 +1,6 @@
 export const paymentStrings = {
   eyebrow: 'Tiền cọc giữ lịch',
+  eyebrowBooking: 'Lịch chụp của bạn',
   withPhotographer: (name: string) => `với ${name}`,
   scanTitle: 'Quét bằng app ngân hàng',
   manualTitle: 'Hoặc chuyển khoản thủ công',
@@ -18,10 +19,17 @@ export const paymentStrings = {
   recipientWarning:
     'Hãy kiểm tra đúng tên người nhận trong ứng dụng ngân hàng trước khi chuyển khoản.',
   claim: 'Tôi đã chuyển khoản',
-  mock: 'Dữ liệu minh hoạ — Shotbook không giữ tiền.',
+  claiming: 'Đang gửi…',
+  claimFailed: 'Chưa gửi được. Kiểm tra mạng rồi thử lại.',
+  claimRateLimited: 'Bạn đã báo nhiều lần. Thợ sẽ kiểm tra, đợi một chút nhé.',
+  claimTooLate: 'Lịch này không còn chờ cọc. Tải lại trang để xem trạng thái mới.',
+  cancelPolicy: 'Chính sách huỷ',
+  contact: 'Liên hệ thợ:',
+  noCustody: 'Bạn chuyển khoản thẳng cho thợ — Shotbook không giữ tiền.',
   status: {
     awaiting_deposit: 'Vui lòng chuyển khoản tiền cọc để giữ lịch.',
-    pending_confirmation: 'Bạn đã báo chuyển khoản. Thợ sẽ kiểm tra và xác nhận.',
+    // Gói không cần cọc (BF-02): chờ thợ duyệt, khách chưa chuyển gì.
+    pending_confirmation: 'Thợ sẽ xem và xác nhận lịch của bạn.',
     confirmed: 'Lịch đã được xác nhận.',
     expired: 'Hết thời gian giữ lịch. Nếu bạn đã chuyển khoản, hãy liên hệ thợ.',
     cancelled: 'Lịch đã bị huỷ.',

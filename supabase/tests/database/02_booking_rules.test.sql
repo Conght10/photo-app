@@ -42,7 +42,8 @@ select is((select status from public.bookings b join r on r.res ->> 'publicToken
             where r.name = 'r1'), 'awaiting_deposit', 'status awaiting_deposit');
 select is((select hold_expires_at from public.bookings b join r on r.res ->> 'publicToken' = b.public_token
             where r.name = 'r1'), now() + interval '6 hours', 'default hold is 6 hours (BR-09)');
-select is((select count(*)::int from public.notifications_outbox where kind = 'booking_created'), 1,
+select is((select count(*)::int from public.notifications_outbox
+            where kind = 'booking_created' and user_id = '00000000-0000-0000-0000-00000000000a'), 1,
   'owner notified via outbox');
 
 -- ---------------------------------------------------------------- chặn giờ (BR-02, BR-03, BR-04)

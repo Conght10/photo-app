@@ -35,8 +35,27 @@ export const bookingStrings = {
   depositBar: 'Cọc giữ lịch',
   submit: 'Giữ lịch',
   nextStep: 'Bước tiếp theo: chuyển cọc bằng mã VietQR. Thợ xác nhận khi nhận được tiền.',
-  preview: 'Bản xem trước — chưa gửi thông tin cho thợ.',
+  sending: 'Đang giữ lịch…',
+  captchaWaiting: 'Đợi phần xác minh bên dưới hoàn tất rồi bấm lại nhé.',
+  captchaFailed: 'Chưa tải được phần xác minh. Tải lại trang rồi thử lại.',
   nameRequired: 'Nhập họ tên.',
   phoneInvalid: 'Số điện thoại chưa đúng (vd. 0912 345 678).',
   privacyRequired: 'Bạn cần đồng ý để tiếp tục.',
 } as const;
+
+/** Mã lỗi từ API (docs/04) → câu tiếng Việt nói rõ chuyện gì và làm gì tiếp. */
+const bookingErrors: Record<string, string> = {
+  SLOT_TAKEN: 'Giờ này vừa có người đặt. Chọn giờ khác nhé.',
+  HOLD_LIMIT:
+    'Chưa giữ lịch được: số điện thoại này đang có lịch chờ cọc, hoặc thợ đang kín lịch chờ. Liên hệ thợ qua Zalo nhé.',
+  TOO_SOON: 'Giờ này quá gần, thợ cần được báo trước. Chọn giờ muộn hơn nhé.',
+  TOO_FAR: 'Chỉ đặt được trong vòng 180 ngày tới.',
+  CAPTCHA: 'Chưa xác minh được. Làm lại phần xác minh rồi bấm Giữ lịch.',
+  RATE_LIMITED: 'Bạn gửi hơi nhiều lần. Đợi một lúc rồi thử lại nhé.',
+  VALIDATION: 'Thông tin chưa hợp lệ. Kiểm tra lại họ tên và số điện thoại.',
+  NOT_FOUND: 'Gói chụp này không còn nhận đặt. Quay lại trang thợ để chọn gói khác.',
+};
+
+export function bookingErrorText(code: string | null): string {
+  return (code && bookingErrors[code]) || 'Chưa gửi được. Kiểm tra kết nối mạng rồi thử lại.';
+}

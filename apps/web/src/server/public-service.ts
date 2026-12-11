@@ -1,0 +1,233 @@
+import {
+  addDays,
+  computeSlots,
+  createBookingRequestSchema,
+  diffDays,
+  epochToLocalDate,
+  isErrorCode,
+  publicTokenSchema,
+  slotsQuerySchema,
+  slugSchema,
+  zonedToEpoch,
+  type ErrorCode,
+  type LocalDate,
+} from '@shotbook/shared';
+import { z } from 'zod';
+import { toBookingView, type PublicBookingView } from './booking-view';
+import type { Rpc } from './postgrest';
+import type { Limiter } from './rate-limit';
+import { fail, ok, type ApiResult } from './result';
+import type { CaptchaVerifier } from './turnstile';
+
+/**
+ * Nghiệp vụ của các route công khai (docs/04 §1). Không phụ thuộc Next.js: nhận RPC, captcha và
+ * rate limit qua tham số để test được. Chỉ gọi RPC `public_*`; không đọc bảng trực tiếp.
+ */
+export type PublicDeps = {
+  rpc: Rpc;
+  verifyCaptcha: CaptchaVerifier;
+  limit: Limiter;
+  now: () => Date;
+};
+
+/** Phiên bản chính sách quyền riêng tư khách đồng ý ở W3 (lưu bookings.privacy_version). */
+export const PRIVACY_VERSION = 'privacy-2026-12';
+/** Không cho xem/đặt quá 180 ngày tới (docs/04). */
+const MAX_DAYS_AHEAD = 180;
+
+const rpcErrorSchema = z.object({ ok: z.literal(false), error: z.string() });
+
+/** `{ok:false,error}` của rpc_error → mã ổn định; mã lạ → INTERNAL (không lộ chi tiết). */
+function rpcFailure(raw: unknown): ErrorCode {
+  const e = rpcErrorSchema.safeParse(raw);
+  return e.success && isErrorCode(e.data.error) ? e.data.error : 'INTERNAL';
+}
+
+// ---------------------------------------------------------------- hồ sơ (W1)
+const profileRpcSchema = z.object({
+  ok: z.literal(true),
+  profile: z.object({
+    slug: z.string(),
+    displayName: z.string(),
+    bio: z.string().nullable(),
+    avatarUrl: z.string().nullable(),
+    timezone: z.string(),
+    cancelPolicy: z.string().nullable(),
+    acceptsDeposit: z.boolean(),
+  }),
+  packages: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+      priceVnd: z.number().int(),
+      durationMin: z.number().int(),
+      depositPercent: z.number().int(),
+      depositVnd: z.number().int(),
+    }),
+  ),
+});
+const redirectRpcSchema = z.object({ ok: z.literal(true), redirectTo: z.string() });
+
+export type PublicProfile = z.infer<typeof profileRpcSchema>['profile'] & {
+  packages: z.infer<typeof profileRpcSchema>['packages'];
+};
+export type ProfileResult =
+  { kind: 'profile'; profile: PublicProfile } | { kind: 'redirect'; slug: string };
+
+export async function getProfile(
+  deps: PublicDeps,
+  slug: string,
+): Promise<ApiResult<ProfileResult>> {
+  if (!slugSchema.safeParse(slug).success) return fail('NOT_FOUND');
+  const raw = await deps.rpc('public_get_profile', { p_slug: slug });
+  const redirect = redirectRpcSchema.safeParse(raw);
+  // BF-12: slug cũ trong 90 ngày → chuyển hướng 308
+  if (redirect.success) return ok({ kind: 'redirect', slug: redirect.data.redirectTo });
+  const parsed = profileRpcSchema.safeParse(raw);
+  if (!parsed.success) return fail(rpcFailure(raw));
+  return ok({
+    kind: 'profile',
+    profile: { ...parsed.data.profile, packages: parsed.data.packages },
+  });
+}
+
+// ---------------------------------------------------------------- giờ trống (W2)
+const busyRpcSchema = z.object({
+  ok: z.literal(true),
+  timeZone: z.string(),
+  bufferMin: z.number().int(),
+  minNoticeHours: z.number().int(),
+  rules: z.array(
+    z.object({ weekday: z.number().int(), startTime: z.string(), endTime: z.string() }),
+  ),
+  timeOff: z.array(z.object({ startsAt: z.string(), endsAt: z.string() })),
+  busy: z.array(z.object({ startsAt: z.string(), endsAt: z.string() })),
+});
+
+export type SlotsResult = {
+  timeZone: string;
+  packageId: string;
+  days: { date: LocalDate; slots: string[] }[];
+};
+
+export async function getSlots(
+  deps: PublicDeps,
+  query: Record<string, string | undefined>,
+): Promise<ApiResult<SlotsResult>> {
+  const q = slotsQuerySchema.safeParse(query);
+  if (!q.success) return fail('VALIDATION');
+  const profile = await getProfile(deps, q.data.slug);
+  if (!profile.ok || profile.data.kind !== 'profile') return fail('NOT_FOUND');
+  const { timezone, packages } = profile.data.profile;
+  const pkg = packages.find((p) => p.id === q.data.packageId);
+  if (!pkg) return fail('NOT_FOUND');
+
+  const now = deps.now();
+  const today = epochToLocalDate(now.getTime(), timezone);
+  // Kẹp khoảng vào [hôm nay, hôm nay + 180 ngày] — so ngày bằng diffDays, không so chuỗi.
+  const from: LocalDate = diffDays(today, q.data.from) < 0 ? today : q.data.from;
+  const last = addDays(today, MAX_DAYS_AHEAD);
+  const to: LocalDate = diffDays(last, q.data.to) > 0 ? last : q.data.to;
+  if (diffDays(from, to) < 0) return ok({ timeZone: timezone, packageId: pkg.id, days: [] });
+
+  const raw = await deps.rpc('public_get_busy', {
+    p_slug: q.data.slug,
+    p_from: new Date(zonedToEpoch(from, 0, timezone)).toISOString(),
+    p_to: new Date(zonedToEpoch(addDays(to, 1), 0, timezone)).toISOString(),
+  });
+  const busy = busyRpcSchema.safeParse(raw);
+  if (!busy.success) return fail(rpcFailure(raw));
+  const toRange = (r: { startsAt: string; endsAt: string }) => ({
+    startsAt: new Date(r.startsAt),
+    endsAt: new Date(r.endsAt),
+  });
+  const slots = computeSlots({
+    timeZone: busy.data.timeZone,
+    rules: busy.data.rules,
+    timeOff: busy.data.timeOff.map(toRange),
+    busy: busy.data.busy.map(toRange),
+    durationMin: pkg.durationMin,
+    bufferMin: busy.data.bufferMin,
+    minNoticeHours: busy.data.minNoticeHours,
+    now,
+    fromDate: from,
+    toDate: to,
+  });
+  const days = (Object.keys(slots).sort() as LocalDate[]).map((date) => ({
+    date,
+    slots: slots[date] ?? [],
+  }));
+  return ok({ timeZone: busy.data.timeZone, packageId: pkg.id, days });
+}
+
+// ---------------------------------------------------------------- đặt lịch (W3, BF-02)
+const createdRpcSchema = z.object({
+  ok: z.literal(true),
+  publicToken: z.string(),
+  status: z.string(),
+});
+
+export async function createBooking(
+  deps: PublicDeps,
+  body: unknown,
+  ip: string,
+): Promise<ApiResult<{ publicToken: string; status: string }>> {
+  const parsed = createBookingRequestSchema.safeParse(body);
+  if (!parsed.success) return fail('VALIDATION');
+  const b = parsed.data;
+  // Thứ tự theo docs/04: zod → Turnstile → rate limit → DB.
+  if (!(await deps.verifyCaptcha(b.turnstileToken, ip))) return fail('CAPTCHA');
+  if (!(await deps.limit('bookingIp', ip))) return fail('RATE_LIMITED');
+  if (!(await deps.limit('bookingPhone', b.client.phone))) return fail('RATE_LIMITED');
+
+  // Giá/cọc KHÔNG nhận từ client: RPC tính lại từ packages (BR-01).
+  const raw = await deps.rpc('public_create_booking', {
+    p_slug: b.slug,
+    p_package_id: b.packageId,
+    p_starts_at: b.startsAt,
+    p_client: {
+      name: b.client.name,
+      phone: b.client.phone,
+      zalo: b.client.zalo ?? '',
+      email: b.client.email ?? '',
+    },
+    p_location: b.location ?? null,
+    p_note: b.note ?? null,
+    p_privacy_version: PRIVACY_VERSION,
+  });
+  const created = createdRpcSchema.safeParse(raw);
+  if (!created.success) return fail(rpcFailure(raw));
+  return ok({ publicToken: created.data.publicToken, status: created.data.status }, 201);
+}
+
+// ---------------------------------------------------------------- xem booking (W4)
+const bookingRpcSchema = z.object({ ok: z.literal(true), booking: z.unknown() });
+
+export async function getBooking(
+  deps: PublicDeps,
+  token: string,
+): Promise<ApiResult<PublicBookingView>> {
+  // Token sai định dạng cũng trả 404 như token không tồn tại (không cho dò — T8).
+  if (!publicTokenSchema.safeParse(token).success) return fail('NOT_FOUND');
+  const raw = await deps.rpc('public_get_booking', { p_token: token });
+  const parsed = bookingRpcSchema.safeParse(raw);
+  if (!parsed.success) return fail(rpcFailure(raw) === 'NOT_FOUND' ? 'NOT_FOUND' : 'INTERNAL');
+  const view = toBookingView(parsed.data.booking);
+  return view ? ok(view) : fail('INTERNAL');
+}
+
+// ---------------------------------------------------------------- báo đã chuyển (BF-03)
+const claimedRpcSchema = z.object({ ok: z.literal(true), holdExpiresAt: z.string().nullable() });
+
+export async function claimPaid(
+  deps: PublicDeps,
+  token: string,
+): Promise<ApiResult<{ holdExpiresAt: string | null }>> {
+  if (!publicTokenSchema.safeParse(token).success) return fail('NOT_FOUND');
+  if (!(await deps.limit('claimToken', token))) return fail('RATE_LIMITED');
+  const raw = await deps.rpc('public_claim_paid', { p_token: token });
+  const parsed = claimedRpcSchema.safeParse(raw);
+  if (!parsed.success) return fail(rpcFailure(raw));
+  return ok({ holdExpiresAt: parsed.data.holdExpiresAt });
+}

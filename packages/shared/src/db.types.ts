@@ -853,6 +853,10 @@ export type Database = {
       system_expire_holds: { Args: { p_owner?: string }; Returns: number };
       system_hard_delete: { Args: Record<PropertyKey, never>; Returns: number };
       system_purge: { Args: Record<PropertyKey, never>; Returns: Json };
+      system_rate_limit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number };
+        Returns: boolean;
+      };
     };
     Enums: {
       [_ in never]: never;

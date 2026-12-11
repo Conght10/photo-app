@@ -1,6 +1,7 @@
 export const profileStrings = {
   packagesHeading: 'Chọn gói chụp',
-  duration: 'giờ',
+  hours: (min: number) => `${String(min / 60).replace('.', ',')} giờ`,
+  noDeposit: 'Không cần cọc — thợ xác nhận lịch trực tiếp',
   deposit: 'Cọc',
   emptyPackages: 'Thợ chưa mở lịch đặt.',
   contact: 'Liên hệ qua Zalo',
