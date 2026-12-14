@@ -53,6 +53,31 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       db = { ...db, packages: [...db.packages, pkg] };
       return ok;
     },
+    async savePackage({ id, ...rest }) {
+      if (id) {
+        if (!db.packages.some((p) => p.id === id)) return fail('NOT_FOUND');
+        db = { ...db, packages: db.packages.map((p) => (p.id === id ? { ...p, ...rest } : p)) };
+      } else {
+        db = { ...db, packages: [...db.packages, { id: newId('p'), ...rest }] };
+      }
+      return ok;
+    },
+    async archivePackage(id) {
+      if (!db.packages.some((p) => p.id === id)) return fail('NOT_FOUND');
+      db = { ...db, packages: db.packages.filter((p) => p.id !== id) };
+      return ok;
+    },
+    async setAvailability(rules) {
+      db = { ...db, availability: [...rules] };
+      return ok;
+    },
+    async setDayOff(day, off) {
+      const days = new Set(db.timeOffDays);
+      if (off) days.add(day);
+      else days.delete(day);
+      db = { ...db, timeOffDays: days };
+      return ok;
+    },
     async registerDevice() {
       db = { ...db, profile: { ...db.profile, pushEnabled: true } };
       return ok;

@@ -52,6 +52,15 @@ export type Result<T = undefined> = { ok: true; value: T } | { ok: false; error:
 /** Bản nháp đã kiểm tra ở M7; server vẫn tính lại giá từ packages (BR-01). */
 export type ManualBookingInput = ManualBookingDraft;
 
+export type PackageInput = {
+  /** Có id = sửa, không có = tạo mới. */
+  id?: string;
+  name: string;
+  priceVnd: number;
+  durationMin: number;
+  depositPercent: number;
+};
+
 export type FirstPackageInput = { name: string; priceVnd: number; durationMin: number };
 
 /**
@@ -65,6 +74,14 @@ export interface OwnerRepository {
   completeOnboarding(input: { slug: string; displayName: string }): Promise<Result>;
   /** Gói đầu tiên + giờ rảnh mặc định T2–T7 09:00–18:00 nếu chưa có (BF-01 bước 2/3). */
   createFirstPackage(input: FirstPackageInput): Promise<Result>;
+  /** Tạo/sửa gói (ghi thẳng bảng packages nhờ RLS; giá cọc vẫn do server tính lại, BR-01). */
+  savePackage(input: PackageInput): Promise<Result>;
+  /** Ẩn gói (active=false); booking cũ giữ nguyên snapshot tên/giá. */
+  archivePackage(id: string): Promise<Result>;
+  /** Thay toàn bộ giờ rảnh theo tuần. Mỗi ngày tối đa vài khoảng, end > start, không chồng nhau. */
+  setAvailability(rules: AvailabilityRule[]): Promise<Result>;
+  /** Đánh dấu/bỏ đánh dấu cả một ngày nghỉ (LocalDate theo múi giờ hồ sơ). */
+  setDayOff(day: string, off: boolean): Promise<Result>;
   updateBank(input: { bin: string; accountNo: string; accountName: string }): Promise<Result>;
   setBookingStatus(
     id: string,

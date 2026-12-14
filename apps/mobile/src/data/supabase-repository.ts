@@ -157,6 +157,66 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       }
     },
 
+    async savePackage({ id, name, priceVnd, durationMin, depositPercent }) {
+      try {
+        const row = {
+          name,
+          price_vnd: priceVnd,
+          duration_min: durationMin,
+          deposit_percent: depositPercent,
+        };
+        const res = id
+          ? await db.from('packages').update(row).eq('id', id).select('id')
+          : await db.from('packages').insert(row).select('id');
+        if (res.error)
+          return { ok: false, error: res.error.code === '23514' ? 'VALIDATION' : 'NETWORK' };
+        return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async archivePackage(id) {
+      try {
+        const res = await db.from('packages').update({ active: false }).eq('id', id).select('id');
+        if (res.error) return { ok: false, error: 'NETWORK' };
+        return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async setAvailability(rules) {
+      try {
+        // Xoá rồi chèn lại; lỗi giữa chừng thì load() lần sau cho thấy trạng thái thật.
+        const del = await db.from('availability_rules').delete().not('id', 'is', null);
+        if (del.error) return { ok: false, error: 'NETWORK' };
+        if (!rules.length) return { ok: true, value: undefined };
+        const ins = await db
+          .from('availability_rules')
+          .insert(rules.map((r) => ({ weekday: r.weekday, start_time: r.start, end_time: r.end })));
+        if (ins.error)
+          return { ok: false, error: ins.error.code === '23514' ? 'VALIDATION' : 'NETWORK' };
+        return { ok: true, value: undefined };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async setDayOff(day, off) {
+      try {
+        // Múi giờ cố định +07:00 (Asia/Ho_Chi_Minh, không có DST) — khớp timeOffDays() của mappers.
+        const start = `${day}T00:00:00+07:00`;
+        const end = new Date(Date.parse(start) + 24 * 3600 * 1000).toISOString();
+        const res = off
+          ? await db.from('time_off').insert({ starts_at: start, ends_at: end })
+          : await db.from('time_off').delete().gte('starts_at', start).lte('ends_at', end);
+        return res.error ? { ok: false, error: 'NETWORK' } : { ok: true, value: undefined };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
     async updateBank({ bin, accountNo, accountName }) {
       return done(
         await rpc(db, 'owner_update_bank', {

@@ -86,6 +86,13 @@ export const ownerStore = {
     write((r) => r.completeOnboarding(input)),
   createFirstPackage: (input: Parameters<OwnerRepository['createFirstPackage']>[0]) =>
     write((r) => r.createFirstPackage(input)),
+  savePackage: (input: Parameters<OwnerRepository['savePackage']>[0]) =>
+    write((r) => r.savePackage(input)),
+  archivePackage: (id: string) => write((r) => r.archivePackage(id)),
+  setAvailability: (rules: Parameters<OwnerRepository['setAvailability']>[0]) =>
+    write((r) => r.setAvailability(rules)),
+  setDayOff: (...args: Parameters<OwnerRepository['setDayOff']>) =>
+    write((r) => r.setDayOff(...args)),
   updateBank: (input: Parameters<OwnerRepository['updateBank']>[0]) =>
     write((r) => r.updateBank(input)),
   setBookingStatus: (...args: Parameters<OwnerRepository['setBookingStatus']>) =>
