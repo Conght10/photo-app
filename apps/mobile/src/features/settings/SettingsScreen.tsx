@@ -30,8 +30,8 @@ export function SettingsScreen() {
           onPress={later}
         />
         <ListRow label={s.share} onPress={() => router.push('/share')} />
-        <ListRow label={s.packages} onPress={later} />
-        <ListRow label={s.availability} onPress={later} />
+        <ListRow label={s.packages} onPress={() => router.push('/owner-packages')} />
+        <ListRow label={s.availability} onPress={() => router.push('/owner-availability')} />
         <ListRow label={s.bookingRules} value={s.bookingRulesValue} onPress={later} />
       </ListGroup>
       <ListGroup title={s.groupMoney}>

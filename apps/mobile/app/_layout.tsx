@@ -18,6 +18,7 @@ import { ownerStore, useStoreStatus } from '@/data/store';
 import { dataSource } from '@/lib/env';
 import { commonStrings } from '@/ui/strings';
 import { color, fontFiles } from '@/ui/tokens';
+import { ownerSettingsStrings as ownerSettings } from '@/features/settings/owner-strings';
 
 const t = commonStrings.screens;
 
@@ -84,6 +85,8 @@ export default function RootLayout() {
         <Stack.Screen name="booking/new" options={{ title: t.newBooking, presentation: 'modal' }} />
         <Stack.Screen name="client/[id]" options={{ title: t.client }} />
         <Stack.Screen name="bank-account" options={{ title: t.bankAccount }} />
+        <Stack.Screen name="owner-packages" options={{ title: ownerSettings.packagesTitle }} />
+        <Stack.Screen name="owner-availability" options={{ title: ownerSettings.availabilityTitle }} />
         <Stack.Screen name="share" options={{ title: t.share }} />
       </Stack>
     </SafeAreaProvider>
