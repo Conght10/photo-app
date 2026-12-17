@@ -5,9 +5,14 @@ import {
   type BankAccountInput,
 } from '@shotbook/shared';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Choice } from '@/ui/Choice';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CheckIcon, ChevronRightIcon } from '@/ui/icons';
+import { ListGroup, ListRow } from '@/ui/ListRow';
+import { SearchField } from '@/ui/SearchField';
+import { Sheet } from '@/ui/Sheet';
 import { ErrorText } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
+import { color, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { bankStrings as s } from './bank-strings';
 
 type Errors = Partial<Record<keyof BankAccountInput, string>>;
@@ -39,6 +44,7 @@ export function useBankForm(onSubmit: (v: BankAccountInput) => void): {
   submit: () => void;
 } {
   const [search, setSearch] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [bin, setBin] = useState<string | null>(null);
   const [accountNo, setAccountNo] = useState('');
   const [accountName, setAccountName] = useState('');
@@ -49,8 +55,9 @@ export function useBankForm(onSubmit: (v: BankAccountInput) => void): {
     const list = q
       ? BANKS.filter((b) => `${b.shortName} ${b.name}`.toLowerCase().includes(q))
       : BANKS;
-    return list.slice(0, 8);
+    return list;
   }, [search]);
+  const picked = BANKS.find((b) => b.bin === bin);
 
   const submit = () => {
     const r = validateBankForm({ bin, accountNo, accountName });
@@ -64,14 +71,48 @@ export function useBankForm(onSubmit: (v: BankAccountInput) => void): {
 
   const fields = (
     <>
-      <TextField label={s.bankSearch} value={search} onChangeText={setSearch} autoCorrect={false} />
-      <Choice
-        label={s.bank}
-        value={bin}
-        options={banks.map((b) => ({ value: b.bin, label: b.shortName }))}
-        onChange={setBin}
-      />
-      {errors.bin ? <ErrorText>{errors.bin}</ErrorText> : null}
+      <View style={styles.field}>
+        <Text style={styles.label}>{s.bank}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={s.bank}
+          accessibilityValue={{ text: picked?.shortName ?? s.bankPick }}
+          onPress={() => setPickerOpen(true)}
+          style={[styles.picker, errors.bin ? styles.pickerError : null]}
+        >
+          <Text style={[styles.pickerText, picked ? null : styles.placeholder]}>
+            {picked?.shortName ?? s.bankPick}
+          </Text>
+          <ChevronRightIcon size={16} color={color.neutral[600]} />
+        </Pressable>
+        {errors.bin ? <ErrorText>{errors.bin}</ErrorText> : null}
+      </View>
+      <Sheet visible={pickerOpen} title={s.bankPick} onClose={() => setPickerOpen(false)}>
+        <View style={styles.sheetBody}>
+          <SearchField
+            label={s.bankSearch}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+          />
+          {banks.length === 0 ? <Text style={styles.noMatch}>{s.bankNoMatch}</Text> : null}
+          <ListGroup plain>
+            {banks.map((b) => (
+              <ListRow
+                key={b.bin}
+                label={b.shortName}
+                value={b.name}
+                {...(b.bin === bin ? { trailing: <CheckIcon size={16} color={color.ink} /> } : {})}
+                onPress={() => {
+                  setBin(b.bin);
+                  setPickerOpen(false);
+                  setSearch('');
+                }}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      </Sheet>
       <TextField
         label={s.accountNo}
         value={accountNo}
@@ -92,3 +133,24 @@ export function useBankForm(onSubmit: (v: BankAccountInput) => void): {
   );
   return { fields, submit };
 }
+
+const styles = StyleSheet.create({
+  field: { gap: 6 },
+  label: { ...text.chip, color: color.neutral[900] },
+  picker: {
+    minHeight: minTouch + 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: color.border.input,
+    borderRadius: radius.inner,
+    paddingHorizontal: spacing[4],
+    backgroundColor: color.secondary,
+  },
+  pickerError: { borderColor: color.border.inputError },
+  pickerText: { ...text.body },
+  placeholder: { color: color.disabledFg },
+  sheetBody: { gap: spacing[3], paddingVertical: spacing[2] },
+  noMatch: { ...text.secondary },
+});

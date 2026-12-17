@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { ownerStore, useAvailability, useStoreStatus, useTimeOffDays } from '@/data/store';
 import type { AvailabilityRule } from '@/data/types';
+import { formatMonthTitle, weekdayLong } from '@/lib/datetime';
 import { Banner } from '@/ui/Banner';
-import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/ui/icons';
+import { ListGroup } from '@/ui/ListRow';
 import { EmptyState, ErrorState, Skeleton } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { Body, SectionHeader, Strong } from '@/ui/Text';
+import { Sheet } from '@/ui/Sheet';
+import { SectionHeader } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
+import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
-import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
+import { color, minTouch, radius, spacing, text } from '@/ui/tokens';
+import type { LocalDate } from '@shotbook/shared';
 import { ownerSettingsStrings as s } from './owner-strings';
 import { validateAvailability } from './owner-validation';
 
@@ -25,38 +30,68 @@ const localDate = (date: Date) =>
   }).format(date);
 const monthDate = (year: number, month: number) => new Date(Date.UTC(year, month, 1));
 const todayParts = localDate(new Date()).split('-').map(Number);
+const DEFAULT_RANGE = { start: '09:00', end: '18:00' } as const;
+// Hiển thị Thứ 2 → Chủ nhật; chỉ số vẫn là weekday gốc (0 = Chủ nhật) để dữ liệu không đổi.
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 
-const header = { back: true, eyebrow: commonStrings.tabs.settings, title: s.availabilityTitle, titleLong: true } as const;
+const header = { back: true, eyebrow: commonStrings.tabs.settings, title: s.availabilityTitle } as const;
 
+const sortRanges = (ranges: AvailabilityRule[]) =>
+  [...ranges].sort((a, b) => a.start.localeCompare(b.start));
+const summary = (ranges: AvailabilityRule[]) =>
+  ranges.length === 0 ? s.noRanges : sortRanges(ranges).map((r) => `${r.start}–${r.end}`).join(', ');
+
+/**
+ * Lưu: mọi thay đổi (bật/tắt thứ, sửa giờ, đặt ngày nghỉ) được lưu NGAY khi bấm, báo bằng Toast.
+ * Không còn nút "Lưu giờ rảnh" ở đáy để tránh hiểu nhầm nút chỉ áp dụng cho một phần màn.
+ */
 export function OwnerAvailabilityScreen() {
   const status = useStoreStatus();
   const availability = useAvailability();
   const daysOff = useTimeOffDays();
+  const toast = useToast();
   const [rules, setRules] = useState<AvailabilityRule[]>([]);
   const [month, setMonth] = useState(() =>
     monthDate(todayParts[0] ?? 2026, (todayParts[1] ?? 1) - 1),
   );
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [editingDay, setEditingDay] = useState<number | null>(null);
+  const [draft, setDraft] = useState<AvailabilityRule[]>([]);
   useEffect(() => setRules(availability.map((r) => ({ ...r }))), [availability]);
-  const validation = validateAvailability(rules);
 
-  const save = async () => {
-    if (validation) return;
-    setSaving(true);
+  const persist = async (next: AvailabilityRule[]): Promise<boolean> => {
     setError(null);
-    setNotice(null);
-    const result = await ownerStore.setAvailability(rules);
-    setSaving(false);
-    if (result.ok) setNotice(s.availabilitySaved);
-    else setError(s.availabilitySaveError);
+    setRules(next);
+    const result = await ownerStore.setAvailability(next);
+    if (result.ok) {
+      toast.show(s.availabilitySaved);
+      return true;
+    }
+    setRules(availability.map((r) => ({ ...r })));
+    setError(s.availabilitySaveError);
+    return false;
+  };
+  const toggleWeekday = (weekday: number, on: boolean) => {
+    const others = rules.filter((r) => r.weekday !== weekday);
+    void persist(on ? [...others, { weekday, ...DEFAULT_RANGE }] : others);
+  };
+  const openDay = (weekday: number) => {
+    setDraft(sortRanges(rules.filter((r) => r.weekday === weekday)).map((r) => ({ ...r })));
+    setEditingDay(weekday);
+  };
+  const draftError =
+    editingDay === null
+      ? null
+      : validateAvailability([...rules.filter((r) => r.weekday !== editingDay), ...draft]);
+  const finishDay = async () => {
+    if (editingDay === null || draftError) return;
+    const ok = await persist([...rules.filter((r) => r.weekday !== editingDay), ...draft]);
+    if (ok) setEditingDay(null);
   };
   const toggleDay = async (day: string) => {
     setError(null);
-    setNotice(null);
     const result = await ownerStore.setDayOff(day, !daysOff.has(day));
-    if (result.ok) setNotice(s.daySaved);
+    if (result.ok) toast.show(s.daySaved);
     else setError(s.dayError);
   };
 
@@ -74,99 +109,119 @@ export function OwnerAvailabilityScreen() {
       </Screen>
     );
   }
+  const dayName = editingDay === null ? '' : (s.weekday[editingDay] ?? '');
   return (
-    <Screen
-      {...header}
-      bottomBar={
-        <BottomBar>
+    <Screen {...header}>
+      {error ? <Banner tone="danger" text={error} /> : null}
+      <ListGroup title={s.weeklyGroup}>
+        {WEEK_ORDER.map((weekday) => {
+          const ranges = rules.filter((r) => r.weekday === weekday);
+          return (
+            <DayRow
+              key={weekday}
+              name={s.weekday[weekday] ?? ''}
+              hours={summary(ranges)}
+              on={ranges.length > 0}
+              onOpen={() => openDay(weekday)}
+              onToggle={(on) => toggleWeekday(weekday, on)}
+            />
+          );
+        })}
+      </ListGroup>
+      <DaysOffCalendar month={month} setMonth={setMonth} daysOff={daysOff} onToggle={toggleDay} />
+      <Sheet visible={editingDay !== null} title={dayName} onClose={() => setEditingDay(null)}>
+        <View style={styles.sheetBody}>
+          {draft.length === 0 ? <Text style={styles.muted}>{s.noRanges}</Text> : null}
+          {draft.map((range, index) => (
+            <View style={styles.range} key={index}>
+              <View style={styles.time}>
+                <TextField
+                  label={s.start}
+                  value={range.start}
+                  onChangeText={(v) =>
+                    setDraft(draft.map((r, i) => (i === index ? { ...r, start: v } : r)))
+                  }
+                  placeholder={DEFAULT_RANGE.start}
+                  keyboardType="numbers-and-punctuation"
+                  numeric
+                  maxLength={5}
+                />
+              </View>
+              <View style={styles.time}>
+                <TextField
+                  label={s.end}
+                  value={range.end}
+                  onChangeText={(v) =>
+                    setDraft(draft.map((r, i) => (i === index ? { ...r, end: v } : r)))
+                  }
+                  placeholder={DEFAULT_RANGE.end}
+                  keyboardType="numbers-and-punctuation"
+                  numeric
+                  maxLength={5}
+                />
+              </View>
+              <Button
+                label={s.removeRange}
+                variant="dangerText"
+                compact
+                accessibilityLabel={s.removeRangeA11y(dayName)}
+                onPress={() => setDraft(draft.filter((_, i) => i !== index))}
+              />
+            </View>
+          ))}
+          <Button
+            label={s.addRange}
+            variant="secondary"
+            compact
+            onPress={() =>
+              setDraft([...draft, { weekday: editingDay ?? 0, ...DEFAULT_RANGE }])
+            }
+          />
+          {draftError ? <Banner tone="danger" text={draftError} /> : null}
           <Button
             size="lg"
-            label={s.saveAvailability}
-            onPress={() => void save()}
-            disabled={!!validation}
-            loading={saving}
+            label={s.done}
+            disabled={!!draftError}
+            onPress={() => void finishDay()}
           />
-        </BottomBar>
-      }
-    >
-      {notice ? <Banner tone="info" text={notice} /> : null}
-      {error ? <Banner tone="danger" text={error} /> : null}
-      {s.weekday.map((name, weekday) => (
-        <WeekdayCard
-          key={weekday}
-          weekday={weekday}
-          name={name}
-          rules={rules}
-          onChange={setRules}
-        />
-      ))}
-      {validation ? <Banner tone="danger" text={validation} /> : null}
-      <DaysOffCalendar month={month} setMonth={setMonth} daysOff={daysOff} onToggle={toggleDay} />
+        </View>
+      </Sheet>
     </Screen>
   );
 }
 
-function WeekdayCard({
-  weekday,
+function DayRow({
   name,
-  rules,
-  onChange,
+  hours,
+  on,
+  onOpen,
+  onToggle,
 }: {
-  weekday: number;
   name: string;
-  rules: AvailabilityRule[];
-  onChange: (rules: AvailabilityRule[]) => void;
+  hours: string;
+  on: boolean;
+  onOpen: () => void;
+  onToggle: (on: boolean) => void;
 }) {
-  const ranges = rules.filter((rule) => rule.weekday === weekday);
-  const replace = (index: number, field: 'start' | 'end', value: string) => {
-    onChange([
-      ...rules.filter((rule) => rule.weekday !== weekday),
-      ...ranges.map((r, i) => (i === index ? { ...r, [field]: value } : r)),
-    ]);
-  };
   return (
-    <Card>
-      <Strong>{name}</Strong>
-      {ranges.length === 0 ? (
-        <Body muted>{s.noRanges}</Body>
-      ) : (
-        ranges.map((range, index) => (
-          <View style={styles.range} key={`${weekday}-${index}`}>
-            <View style={styles.time}>
-              <TextField
-                label={s.start}
-                value={range.start}
-                onChangeText={(v) => replace(index, 'start', v)}
-                placeholder={s.startPlaceholder}
-                maxLength={5}
-              />
-            </View>
-            <View style={styles.time}>
-              <TextField
-                label={s.end}
-                value={range.end}
-                onChangeText={(v) => replace(index, 'end', v)}
-                placeholder={s.endPlaceholder}
-                maxLength={5}
-              />
-            </View>
-            <Button
-              label={s.removeRange}
-              variant="dangerText"
-              compact
-              accessibilityLabel={`${s.removeRange} ${name}`}
-              onPress={() => onChange(rules.filter((r) => r !== range))}
-            />
-          </View>
-        ))
-      )}
-      <Button
-        label={s.addRange}
-        variant="secondary"
-        compact
-        onPress={() => onChange([...rules, { weekday, start: '09:00', end: '18:00' }])}
+    <View style={styles.dayRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${name}, ${hours}`}
+        onPress={onOpen}
+        style={styles.dayTexts}
+      >
+        <Text style={text.rowPrimary}>{name}</Text>
+        <Text style={[text.secondary, text.numeric]}>{hours}</Text>
+      </Pressable>
+      <Switch
+        value={on}
+        onValueChange={onToggle}
+        accessibilityLabel={name}
+        trackColor={{ false: color.divider, true: color.ink }}
+        thumbColor={color.white}
       />
-    </Card>
+    </View>
   );
 }
 
@@ -183,60 +238,88 @@ function DaysOffCalendar({
 }) {
   const year = month.getUTCFullYear();
   const index = month.getUTCMonth();
+  const prefix = `${year}-${String(index + 1).padStart(2, '0')}`;
   const count = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
   const firstWeekday = new Date(Date.UTC(year, index, 1)).getUTCDay();
+  const offThisMonth = [...daysOff].filter((d) => d.startsWith(prefix)).length;
   return (
     <View style={styles.daysOff}>
-      <SectionHeader>{`${s.daysOff} · ${s.monthNames[index]} ${year}`}</SectionHeader>
+      <SectionHeader>{s.daysOff}</SectionHeader>
       <Card>
         <View style={styles.monthNav}>
-          <Button
-            label={s.previousMonth}
-            compact
-            variant="secondary"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.previousMonth}
             onPress={() => setMonth(monthDate(year, index - 1))}
-          />
-          <Button
-            label={s.nextMonth}
-            compact
-            variant="secondary"
+            style={styles.arrow}
+          >
+            <ChevronLeftIcon size={20} color={color.ink} />
+          </Pressable>
+          <Text accessibilityRole="header" style={text.cardTitle}>
+            {formatMonthTitle(`${prefix}-01` as LocalDate)}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.nextMonth}
             onPress={() => setMonth(monthDate(year, index + 1))}
-          />
+            style={styles.arrow}
+          >
+            <ChevronRightIcon size={20} color={color.ink} />
+          </Pressable>
         </View>
         <View style={styles.grid}>
           {Array.from({ length: firstWeekday }, (_, i) => (
             <View key={`blank-${i}`} style={styles.day} />
           ))}
           {Array.from({ length: count }, (_, i) => {
-            const day = `${year}-${String(index + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+            const day = `${prefix}-${String(i + 1).padStart(2, '0')}`;
             const off = daysOff.has(day);
+            const label = `${weekdayLong(day as LocalDate)} ${i + 1}/${index + 1}`;
             return (
               <Pressable
                 key={day}
                 accessibilityRole="button"
-                accessibilityLabel={`${day} · ${off ? s.dayOff : s.workingDay}`}
+                accessibilityLabel={s.dayLabel(label, off)}
                 accessibilityState={{ selected: off }}
                 onPress={() => onToggle(day)}
                 style={styles.day}
               >
                 <View style={[styles.dayInner, off && styles.dayOff]}>
-                  <Text style={[styles.dayText, off && styles.dayOffText]}>{String(i + 1)}</Text>
+                  <Text style={[text.body, text.numeric, off && styles.dayOffText]}>
+                    {String(i + 1)}
+                  </Text>
                 </View>
               </Pressable>
             );
           })}
         </View>
-        {daysOff.size ? <Body muted>{s.dayOffCount(daysOff.size)}</Body> : <EmptyState text={s.workingDay} />}
+        {daysOff.size === 0 ? (
+          <EmptyState text={s.noDaysOff} />
+        ) : (
+          <Text style={text.secondary}>{s.dayOffCount(offThisMonth)}</Text>
+        )}
+        <Text style={text.caption}>{s.daysOffNote}</Text>
       </Card>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  dayRow: {
+    minHeight: minTouch + 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    paddingHorizontal: spacing[3],
+  },
+  dayTexts: { flex: 1, gap: 2, justifyContent: 'center', minHeight: minTouch },
+  sheetBody: { gap: spacing[3], paddingVertical: spacing[2] },
+  muted: { ...text.secondary },
   range: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing[2] },
   time: { flex: 1 },
   daysOff: { gap: spacing[2] },
-  monthNav: { flexDirection: 'row', justifyContent: 'space-between' },
+  monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  arrow: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   day: { width: '14.285%', minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   dayInner: {
@@ -247,6 +330,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayOff: { backgroundColor: color.ink },
-  dayText: { ...text.numeric, ...fonts.semibold, fontSize: 15, color: color.neutral[900] },
   dayOffText: { color: color.white },
 });

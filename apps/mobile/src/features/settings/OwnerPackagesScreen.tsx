@@ -1,35 +1,43 @@
+import { computeDepositVnd, formatVnd } from '@shotbook/shared';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ownerStore, usePackages, useStoreStatus } from '@/data/store';
 import type { OwnerPackage } from '@/data/types';
+import { formatDuration, formatPackageMeta } from '@/lib/datetime';
+import { formatMoneyInput } from '@/lib/money-input';
 import { Banner } from '@/ui/Banner';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
+import { ListGroup, ListRow } from '@/ui/ListRow';
+import { MoneyField } from '@/ui/MoneyField';
 import { EmptyState, ErrorState, Skeleton } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { Strong } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
+import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
-import { spacing, text } from '@/ui/tokens';
+import { spacing } from '@/ui/tokens';
 import { ownerSettingsStrings as s } from './owner-strings';
 import { validatePackage, type PackageErrors, type PackageFields } from './owner-validation';
 
-const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const blank: PackageFields = { name: '', price: '', duration: '60', deposit: '30' };
-/** Thanh nổi có hai nút (chính + phụ) → chừa thêm chỗ. */
+const digits = (value: string) => value.replace(/\D/g, '');
+const asInt = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
 
 const header = { back: true, eyebrow: commonStrings.tabs.settings, title: s.packagesTitle } as const;
 
 export function OwnerPackagesScreen() {
   const status = useStoreStatus();
   const packages = usePackages();
+  const toast = useToast();
   const [editing, setEditing] = useState<OwnerPackage | null | false>(false);
   const [fields, setFields] = useState<PackageFields>(blank);
   const [errors, setErrors] = useState<PackageErrors>({});
-  const [notice, setNotice] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   const begin = (item?: OwnerPackage) => {
     setEditing(item ?? null);
@@ -37,17 +45,18 @@ export function OwnerPackagesScreen() {
       item
         ? {
             name: item.name,
-            price: String(item.priceVnd),
+            price: formatMoneyInput(String(item.priceVnd)),
             duration: String(item.durationMin),
             deposit: String(item.depositPercent),
           }
         : blank,
     );
     setErrors({});
-    setNotice(null);
+    setFailed(false);
   };
   const save = async () => {
-    const result = validatePackage(fields);
+    // Ô giá có dấu chấm nhóm nghìn → chỉ lấy chữ số trước khi kiểm tra; luật kiểm tra giữ nguyên.
+    const result = validatePackage({ ...fields, price: digits(fields.price) });
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -61,22 +70,20 @@ export function OwnerPackagesScreen() {
     setSaving(false);
     if (response.ok) {
       setEditing(false);
-      setNotice(s.saved);
+      toast.show(s.saved);
     } else setFailed(true);
   };
-  const archive = (item: OwnerPackage) =>
-    Alert.alert(s.archiveTitle, s.archiveBody, [
-      { text: s.cancel, style: 'cancel' },
-      {
-        text: s.confirmArchive,
-        style: 'destructive',
-        onPress: () =>
-          void ownerStore.archivePackage(item.id).then((r) => {
-            if (r.ok) setNotice(s.archived);
-            else setFailed(true);
-          }),
-      },
-    ]);
+  const archive = async () => {
+    if (!editing) return;
+    setArchiving(true);
+    const r = await ownerStore.archivePackage(editing.id);
+    setArchiving(false);
+    setConfirmArchive(false);
+    if (r.ok) {
+      setEditing(false);
+      toast.show(s.archived);
+    } else setFailed(true);
+  };
 
   if (status === 'loading' || status === 'idle') {
     return (
@@ -97,7 +104,8 @@ export function OwnerPackagesScreen() {
   return (
     <Screen
       {...header}
-      // Đang sửa: nút quay lại (icon) đóng trình sửa thay vì rời màn — không có nút "Huỷ" ở đáy.
+      title={editor ? (editing ? s.editPackage : s.addPackage) : s.packagesTitle}
+      // Đang sửa: nút quay lại (icon) đóng trình sửa thay vì rời màn.
       back={editor ? () => setEditing(false) : true}
       {...(editor ? { backLabel: s.cancel } : {})}
       bottomBar={
@@ -112,47 +120,72 @@ export function OwnerPackagesScreen() {
         )
       }
     >
-      {notice ? <Banner tone="info" text={notice} /> : null}
       {failed ? <Banner tone="danger" text={s.saveError} /> : null}
       {editor ? (
-        <PackageEditor
-          isEditing={!!editing}
-          fields={fields}
-          errors={errors}
-          setFields={setFields}
-        />
+        <>
+          <PackageEditor fields={fields} errors={errors} setFields={setFields} />
+          {editing ? (
+            <View style={styles.archive}>
+              <Button
+                label={s.archive}
+                variant="dangerText"
+                compact
+                onPress={() => setConfirmArchive(true)}
+              />
+            </View>
+          ) : null}
+        </>
       ) : packages.length === 0 ? (
         <EmptyState text={s.emptyPackages} />
       ) : (
-        packages.map((item) => (
-          <PackageCard
-            key={item.id}
-            item={item}
-            onEdit={() => begin(item)}
-            onArchive={() => archive(item)}
-          />
-        ))
+        <ListGroup>
+          {packages.map((item) => (
+            <ListRow
+              key={item.id}
+              label={item.name}
+              value={formatPackageMeta(item)}
+              onPress={() => begin(item)}
+            />
+          ))}
+        </ListGroup>
       )}
+      <ConfirmDialog
+        visible={confirmArchive}
+        title={s.archiveTitle}
+        body={s.archiveBody}
+        confirmLabel={s.confirmArchive}
+        cancelLabel={s.cancel}
+        tone="danger"
+        loading={archiving}
+        onConfirm={() => void archive()}
+        onCancel={() => setConfirmArchive(false)}
+      />
     </Screen>
   );
 }
 
 function PackageEditor({
-  isEditing,
   fields,
   errors,
   setFields,
 }: {
-  isEditing: boolean;
   fields: PackageFields;
   errors: PackageErrors;
   setFields: (next: PackageFields) => void;
 }) {
   const update = (key: keyof PackageFields, value: string) =>
     setFields({ ...fields, [key]: value });
+  const price = asInt(digits(fields.price));
+  const minutes = asInt(fields.duration);
+  const percent = asInt(fields.deposit);
+  const durationHint =
+    minutes !== null && minutes >= 15 && minutes <= 960 ? formatDuration(minutes) : undefined;
+  const depositHint =
+    price !== null && price > 0 && percent !== null && percent >= 1 && percent <= 100
+      ? s.depositHint(formatVnd(computeDepositVnd(price, percent)))
+      : undefined;
   return (
     <Card>
-      <Strong>{isEditing ? s.editPackage : s.addPackage}</Strong>
       <TextField
         label={s.name}
         value={fields.name}
@@ -160,12 +193,11 @@ function PackageEditor({
         error={errors.name ?? null}
         maxLength={80}
       />
-      <TextField
+      <MoneyField
         label={s.price}
         value={fields.price}
-        onChangeText={(v) => update('price', v)}
+        onChangeValue={(formatted) => update('price', formatted)}
         error={errors.price ?? null}
-        keyboardType="number-pad"
       />
       <TextField
         label={s.duration}
@@ -173,6 +205,8 @@ function PackageEditor({
         onChangeText={(v) => update('duration', v)}
         error={errors.duration ?? null}
         keyboardType="number-pad"
+        numeric
+        {...(durationHint ? { hint: durationHint } : {})}
       />
       <TextField
         label={s.deposit}
@@ -180,35 +214,13 @@ function PackageEditor({
         onChangeText={(v) => update('deposit', v)}
         error={errors.deposit ?? null}
         keyboardType="number-pad"
+        numeric
+        {...(depositHint ? { hint: depositHint } : {})}
       />
     </Card>
   );
 }
 
-function PackageCard({
-  item,
-  onEdit,
-  onArchive,
-}: {
-  item: OwnerPackage;
-  onEdit: () => void;
-  onArchive: () => void;
-}) {
-  return (
-    <Card>
-      <Strong>{item.name}</Strong>
-      <Text style={styles.meta}>
-        {`${money.format(item.priceVnd)} ₫ · ${item.durationMin} phút · cọc ${item.depositPercent}%`}
-      </Text>
-      <View style={styles.actions}>
-        <Button label={s.editPackage} variant="secondary" compact onPress={onEdit} />
-        <Button label={s.archive} variant="dangerText" compact onPress={onArchive} />
-      </View>
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
-  meta: { ...text.body, ...text.numeric },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  archive: { alignItems: 'center', paddingTop: spacing[2] },
 });
