@@ -13,6 +13,22 @@
     "android": {
       "package": "app.shotbook.mobile"
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-web-browser", "expo-notifications"]
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-notifications"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "81a75831-e4a6-420e-b77e-fab41ac69027"
+      }
+    },
+    "owner": "htcong10"
   }
 }
