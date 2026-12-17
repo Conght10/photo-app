@@ -3,10 +3,10 @@ export const DEFAULT_DEPOSIT_PERCENT = 30;
 
 export const onboardingStrings = {
   progress: (step: number) => `Bước ${step}/3`,
-  step1Title: 'Tên & link đặt lịch',
+  step1Title: 'Tên và link đặt lịch',
   step1Intro: 'Khách sẽ thấy tên này và đặt lịch qua link bên dưới.',
   displayName: 'Tên hiển thị',
-  displayNamePlaceholder: 'Vd. Nguyễn An Photography',
+  displayNamePlaceholder: 'Ví dụ: Nguyễn An Photography',
   displayNameRequired: 'Nhập tên hiển thị.',
   linkPreview: 'Link đặt lịch của bạn',
   editSlug: 'Sửa link',
@@ -20,26 +20,28 @@ export const onboardingStrings = {
   step2Title: 'Gói chụp đầu tiên',
   step2Intro: 'Một gói là đủ để khách đặt được ngay. Thêm gói khác sau.',
   packageName: 'Tên gói',
-  packageNamePlaceholder: 'Vd. Chân dung ngoài trời',
+  packageNamePlaceholder: 'Ví dụ: Chân dung ngoài trời',
   packageNameRequired: 'Nhập tên gói.',
   price: 'Giá (₫)',
   pricePlaceholder: '1.500.000',
   pricePreview: (price: string, deposit: string) =>
-    `Khách thấy ${price} · cọc ${DEFAULT_DEPOSIT_PERCENT}% = ${deposit}`,
+    `Khách thấy giá ${price}, cọc ${DEFAULT_DEPOSIT_PERCENT}% (${deposit})`,
   priceInvalid: 'Giá phải là số nguyên dương.',
   duration: 'Thời lượng',
-  /** BF-01: giờ rảnh mặc định T2–T7 09:00–18:00 (data/types.ts DEFAULT_AVAILABILITY). */
-  defaultHours: 'Giờ rảnh mặc định: T2–T7, 09:00–18:00. Sửa sau trong Cài đặt.',
+  packageSaveLost:
+    'Chưa cập nhật được gói vừa tạo. Hãy để nguyên thông tin đã nhập trước đó để tiếp tục, rồi sửa gói trong Cài đặt › Gói chụp.',
+  /** BF-01: giờ rảnh mặc định Thứ 2–Thứ 7, 09:00–18:00 (data/types.ts DEFAULT_AVAILABILITY). */
+  defaultHours: 'Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Cài đặt.',
   step3Title: 'Tài khoản nhận cọc',
   step3Body: 'Khách chuyển cọc thẳng vào tài khoản của bạn qua mã VietQR. Shotbook không giữ tiền.',
   later: 'Để sau',
   bankReauthLater:
-    'Đã quá 10 phút từ lúc đăng nhập nên cần xác thực lại. Bấm "Để sau" rồi thêm trong Cài đặt › Nhận cọc.',
-  laterNote: 'Nếu để sau, khách chưa cọc được cho tới khi bạn thêm. App sẽ nhắc ở màn Hôm nay.',
+    'Đã quá 10 phút kể từ lúc đăng nhập nên chưa lưu được. Bấm "Để sau", rồi thêm trong Cài đặt › Tài khoản nhận cọc.',
+  laterNote: 'Nếu để sau, khách chưa thể cọc cho đến khi bạn thêm tài khoản. Shotbook sẽ nhắc bạn ở màn Hôm nay.',
   finish: 'Hoàn tất',
   leaveA11y: 'Thoát thiết lập',
   leaveTitle: 'Thoát thiết lập?',
-  leaveBody: 'Bạn sẽ được đăng xuất. Lần sau đăng nhập lại, app đưa bạn về đúng bước đang làm dở.',
+  leaveBody: 'Bạn sẽ bị đăng xuất. Lần sau đăng nhập, bạn quay lại đúng bước đang làm dở.',
   leaveStay: 'Ở lại',
-  leaveConfirm: 'Thoát',
+  leaveConfirm: 'Đăng xuất',
 } as const;

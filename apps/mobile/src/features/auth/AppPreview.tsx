@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import { LinkIcon } from '@/ui/icons';
-import { backdrop, color, fonts, radius, spacing, surface, text } from '@/ui/tokens';
+import { backdrop, color, radius, spacing, surface, text } from '@/ui/tokens';
 import { authStrings as s } from './strings';
 
 const p = s.preview;
@@ -88,8 +88,8 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
   },
-  date: { ...text.eyebrow, fontSize: 10, lineHeight: 14 },
-  today: { ...text.display, marginTop: -spacing[2], fontSize: 24, lineHeight: 30 },
+  date: { ...text.eyebrow },
+  today: { ...text.cardTitle, marginTop: -spacing[2] },
   claim: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -101,25 +101,25 @@ const styles = StyleSheet.create({
     borderColor: color.claimedCard.border,
   },
   claimTexts: { flex: 1, gap: 2 },
-  claimLabel: { ...fonts.semibold, fontSize: 11, color: color.warm.label },
-  amount: { ...text.numeric, ...fonts.bold, fontSize: 15, color: color.neutral[900] },
+  claimLabel: { ...text.caption, color: color.warm.label },
+  amount: { ...text.rowPrimary, ...text.numeric },
   confirm: {
     paddingHorizontal: spacing[3],
     paddingVertical: 8,
     borderRadius: radius.pill,
     backgroundColor: color.ink,
   },
-  confirmText: { ...fonts.bold, fontSize: 12, color: color.white },
+  confirmText: { ...text.chip, color: color.white },
   // Nền đặc: trên Android bóng elevation lộ xuyên qua nền trong mờ thành một khối sáng thụt vào sau các hàng.
   list: { ...surface.cardSolid, borderRadius: radius.inner },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], padding: spacing[3] },
   rowBorder: { borderTopWidth: 1, borderTopColor: color.divider },
-  time: { ...text.numeric, width: 42, fontSize: 14, color: color.neutral[900] },
+  time: { ...text.chip, ...text.numeric, color: color.neutral[900], width: 44 },
   rowTexts: { flex: 1 },
-  title: { ...fonts.semibold, fontSize: 12, color: color.neutral[900] },
-  client: { ...fonts.medium, fontSize: 11, color: color.neutral[600] },
+  title: { ...text.chip, color: color.neutral[900] },
+  client: { ...text.caption },
   chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
-  chipText: { ...fonts.bold, fontSize: 10 },
+  chipText: { ...text.caption, ...text.numeric },
   share: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.card.border,
   },
-  link: { ...fonts.medium, flex: 1, fontSize: 11, color: color.neutral[800] },
+  link: { ...text.secondary, flex: 1, color: color.neutral[800] },
   shareBtn: {
     paddingHorizontal: spacing[3],
     paddingVertical: 7,
     borderRadius: radius.pill,
     backgroundColor: color.secondary,
   },
-  shareText: { ...fonts.semibold, fontSize: 11, color: color.neutral[900] },
+  shareText: { ...text.chip, color: color.neutral[900] },
 });

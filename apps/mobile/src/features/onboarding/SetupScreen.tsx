@@ -2,26 +2,29 @@
 import { computeDepositVnd, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
-import { Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { auth, useAuth } from '@/data/auth';
 import { pushDevice } from '@/data/push';
 import { ownerStore } from '@/data/store';
 import { useBankForm } from '@/features/settings/BankForm';
 import { formatDuration } from '@/lib/datetime';
 import { appUrl, dataSource } from '@/lib/env';
-import { formatMoneyInput, parsePositiveVnd } from '@/lib/money-input';
+import { parsePositiveVnd } from '@/lib/money-input';
 import { Banner } from '@/ui/Banner';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Checkbox } from '@/ui/Checkbox';
 import { Choice } from '@/ui/Choice';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
+import { MoneyField } from '@/ui/MoneyField';
+import { ProgressBar } from '@/ui/ProgressBar';
 import { Screen } from '@/ui/Screen';
 import { TopBarAction } from '@/ui/ScreenTopBar';
-import { Body, ErrorText, SectionHeader } from '@/ui/Text';
+import { ErrorText, SectionHeader } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { commonStrings } from '@/ui/strings';
-import { color, fonts, radius, spacing, text } from '@/ui/tokens';
+import { color, fonts, spacing, text } from '@/ui/tokens';
 import { suggestSlug } from './slug';
 import { DEFAULT_DEPOSIT_PERCENT, onboardingStrings as s } from './strings';
 import { useSlugStatus, type SlugStatus as SlugState } from './use-slug-status';
@@ -36,24 +39,12 @@ function firstStep(): Step {
 }
 
 /** Thoát thiết lập = đăng xuất rồi về màn giới thiệu; lần sau đăng nhập lại sẽ vào đúng bước còn thiếu (BF-01). */
-function leaveSetup() {
-  Alert.alert(s.leaveTitle, s.leaveBody, [
-    { text: s.leaveStay, style: 'cancel' },
-    {
-      text: s.leaveConfirm,
-      style: 'destructive',
-      onPress: () => {
-        // Gỡ token của máy này trước, khi phiên còn hiệu lực (giống Cài đặt › Đăng xuất).
-        void pushDevice
-          .release()
-          .then(() => auth.signOut())
-          .then(() => {
-            ownerStore.clear();
-            router.replace('/login');
-          });
-      },
-    },
-  ]);
+async function signOutOfSetup() {
+  // Gỡ token của máy này trước, khi phiên còn hiệu lực (giống Cài đặt › Đăng xuất).
+  await pushDevice.release();
+  await auth.signOut();
+  ownerStore.clear();
+  router.replace('/login');
 }
 
 /** Gói đã tạo ở bước 2 (để quay lại từ bước 3 thì sửa gói đó, không tạo thêm gói trùng). */
@@ -62,6 +53,8 @@ type SavedPackage = { id: string | null; name: string; price: string; duration: 
 export function SetupScreen() {
   const [step, setStep] = useState<Step>(firstStep);
   const saved = useRef<SavedPackage | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const finish = () => router.replace('/share?from=setup');
   // Bước 1 (và bước 2 khi hồ sơ đã có trên server — không quay lại bước 1, slug đổi ở Cài đặt, luật 30 ngày BF-12) → thoát thiết lập.
   const back =
@@ -69,7 +62,7 @@ export function SetupScreen() {
       ? () => setStep(2)
       : step === 2 && dataSource === 'mock'
         ? () => setStep(1)
-        : leaveSetup;
+        : () => setLeaving(true);
   // Nút Back phần cứng làm đúng như nút quay lại trên màn hình.
   const backRef = useRef(back);
   backRef.current = back;
@@ -80,9 +73,31 @@ export function SetupScreen() {
     });
     return () => sub.remove();
   }, []);
-  if (step === 1) return <StepProfile onNext={() => setStep(2)} onBack={back} />;
-  if (step === 2) return <StepPackage saved={saved} onNext={() => setStep(3)} onBack={back} />;
-  return <StepBank onDone={finish} onBack={back} />;
+  return (
+    <>
+      {step === 1 ? (
+        <StepProfile onNext={() => setStep(2)} onBack={back} />
+      ) : step === 2 ? (
+        <StepPackage saved={saved} onNext={() => setStep(3)} onBack={back} />
+      ) : (
+        <StepBank onDone={finish} onBack={back} />
+      )}
+      <ConfirmDialog
+        visible={leaving}
+        tone="danger"
+        title={s.leaveTitle}
+        body={s.leaveBody}
+        confirmLabel={s.leaveConfirm}
+        cancelLabel={s.leaveStay}
+        loading={signingOut}
+        onCancel={() => setLeaving(false)}
+        onConfirm={() => {
+          setSigningOut(true);
+          void signOutOfSetup().finally(() => setSigningOut(false));
+        }}
+      />
+    </>
+  );
 }
 
 /** Khung chung cho mỗi bước: eyebrow tiến trình → tiêu đề → một dòng giải thích → nội dung; nút ở thanh nổi. */
@@ -113,16 +128,7 @@ function StepFrame({
       eyebrow={s.progress(step)}
       title={title}
       subtitle={intro}
-      headerExtra={
-        <View
-          style={styles.track}
-          accessibilityRole="progressbar"
-          accessibilityLabel={s.progress(step)}
-          accessibilityValue={{ min: 0, max: 3, now: step }}
-        >
-          <View style={[styles.fill, { width: `${(step / 3) * 100}%` }]} />
-        </View>
-      }
+      headerExtra={<ProgressBar percent={(step / 3) * 100} accessibilityLabel={s.progress(step)} />}
       bottomBar={<BottomBar>{bar}</BottomBar>}
     >
       {children}
@@ -184,7 +190,7 @@ function StepProfile({ onNext, onBack }: { onNext: () => void; onBack: () => voi
         </>
       }
     >
-      <Card>
+      <Card style={styles.preview}>
         <TextField
           label={s.displayName}
           value={name}
@@ -192,8 +198,6 @@ function StepProfile({ onNext, onBack }: { onNext: () => void; onBack: () => voi
           placeholder={s.displayNamePlaceholder}
           error={errors.name ?? null}
         />
-      </Card>
-      <Card style={styles.preview}>
         <SectionHeader>{s.linkPreview}</SectionHeader>
         <Text style={styles.previewUrl} numberOfLines={1}>
           {host}/<Text style={styles.previewSlug}>{effectiveSlug || '…'}</Text>
@@ -222,10 +226,10 @@ function StepProfile({ onNext, onBack }: { onNext: () => void; onBack: () => voi
         ) : null}
         {errors.slug && slugState !== 'ok' ? <ErrorText>{errors.slug}</ErrorText> : null}
       </Card>
-      <Card>
+      <View>
         <Checkbox label={s.terms} checked={agreed} onChange={setAgreed} />
         {errors.terms ? <ErrorText>{errors.terms}</ErrorText> : null}
-      </Card>
+      </View>
     </StepFrame>
   );
 }
@@ -275,6 +279,16 @@ function StepPackage({
     setSaveError(null);
     const input = { name: name.trim(), priceVnd, durationMin: Number(duration) };
     const prev = saved.current;
+    const unchanged =
+      prev !== null &&
+      prev.name === name &&
+      prev.price === price &&
+      prev.duration === duration;
+    if (prev && !prev.id && !unchanged) {
+      setSaving(false);
+      setSaveError(s.packageSaveLost);
+      return;
+    }
     // Quay lại từ bước 3: sửa gói vừa tạo thay vì tạo thêm gói trùng.
     const r = prev
       ? prev.id
@@ -320,15 +334,14 @@ function StepPackage({
           placeholder={s.packageNamePlaceholder}
           error={errors.name ?? null}
         />
-        <TextField
+        <MoneyField
           label={s.price}
           value={price}
-          onChangeText={(t) => {
-            setPrice(formatMoneyInput(t));
+          onChangeValue={(formatted, vnd) => {
+            setPrice(formatted);
             // Hết lỗi ngay khi giá trị hợp lệ.
-            if (parsePositiveVnd(t) !== null) setErrors((e) => ({ ...(e.name ? { name: e.name } : {}) }));
+            if (vnd !== null) setErrors((e) => ({ ...(e.name ? { name: e.name } : {}) }));
           }}
-          keyboardType="number-pad"
           placeholder={s.pricePlaceholder}
           error={errors.price ?? null}
           {...(priceVnd !== null
@@ -385,21 +398,13 @@ function StepBank({ onDone, onBack }: { onDone: () => void; onBack: () => void }
       }
     >
       <Card>{fields}</Card>
-      <Body muted>{s.laterNote}</Body>
+      <Banner tone="info" text={s.laterNote} />
     </StepFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  track: {
-    height: 8,
-    marginTop: spacing[2],
-    borderRadius: radius.pill,
-    backgroundColor: color.divider,
-    overflow: 'hidden',
-  },
-  fill: { height: 8, borderRadius: radius.pill, backgroundColor: color.ink },
-  preview: { gap: spacing[1] },
+  preview: { gap: spacing[3] },
   previewUrl: { ...text.body, ...text.numeric, ...fonts.regular, color: color.neutral[600] },
   previewSlug: { ...fonts.bold, color: color.neutral[900] },
   status: { ...text.secondary },

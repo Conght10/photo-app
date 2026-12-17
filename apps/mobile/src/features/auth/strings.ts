@@ -1,6 +1,5 @@
 export const authStrings = {
   appName: 'Shotbook',
-  tagline: 'Lịch chụp & cọc VietQR cho thợ ảnh',
   /**
    * M1 — trang giới thiệu & đăng ký. Chỉ nói điều app làm được thật (docs/00, BF-01..04);
    * không số liệu, đánh giá hay giá bán chưa chốt (CLAUDE.md §3).
@@ -10,14 +9,14 @@ export const authStrings = {
   heroTitle: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
   heroBody: 'Gửi một link, khách tự chọn giờ và giữ chỗ bằng VietQR.',
   preview: {
-    a11y: 'Minh hoạ màn Hôm nay trong app: buổi chụp trong ngày, khách báo đã chuyển cọc VietQR và nút chia sẻ link đặt lịch.',
+    a11y: 'Minh hoạ màn Hôm nay trong app: buổi chụp trong ngày, khách báo đã chuyển cọc và nút chia sẻ link đặt lịch.',
     today: 'Hôm nay',
-    date: 'Thứ năm, 18/12',
-    claimed: 'Khách báo đã chuyển cọc',
-    amount: '450.000 ₫ · VietQR',
-    confirm: 'Xác nhận',
+    date: 'Thứ năm 18/12',
+    claimed: 'Chờ bạn xác nhận cọc',
+    amount: '450.000 ₫ · cọc',
+    confirm: 'Xác nhận cọc',
     sessions: [
-      { time: '09:00', title: 'Chân dung ngoài trời', client: 'Lan Anh', status: 'Đã cọc' },
+      { time: '09:00', title: 'Chân dung ngoài trời', client: 'Lan Anh', status: 'Đã xác nhận' },
       { time: '15:00', title: 'Ảnh gia đình', client: 'Minh Quân', status: 'Chờ cọc' },
     ],
     link: 'shotbook.app/ten-cua-ban',
@@ -37,33 +36,32 @@ export const authStrings = {
   back: 'Quay lại',
   signUpTitle: 'Tạo tài khoản',
   signUpBody:
-    'Nhập email để nhận mã xác nhận 6 số. Sau đó bạn thiết lập trang đặt lịch trong 3 bước.',
+    'Nhập email, Shotbook sẽ gửi mã 6 số. Sau đó bạn thiết lập trang đặt lịch trong 3 bước.',
   signInTitle: 'Đăng nhập',
   signInBody: 'Nhập email bạn đã đăng ký. Shotbook gửi mã 6 số, không cần mật khẩu.',
   emailPlaceholder: 'ban@example.com',
-  codeTitle: 'Nhập mã 6 số',
+  codeTitle: 'Nhập mã trong email',
   email: 'Email',
   emailInvalid: 'Email chưa đúng định dạng.',
   sendCode: 'Gửi mã',
-  codeSentTo: (email: string) => `Mã 6 số đã gửi tới ${email}. Mã có hiệu lực 10 phút.`,
-  code: 'Mã xác thực',
+  codeSentTo: (email: string) => `Shotbook đã gửi mã tới ${email}. Mã dùng được trong 10 phút.`,
+  code: 'Mã 6 số trong email',
   codeInvalid: 'Mã gồm 6 chữ số.',
   /** Thông điệp trung tính — không tiết lộ email có tồn tại hay không (M1). */
   codeRejected: 'Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.',
-  verify: 'Xác nhận',
+  verify: 'Xác nhận mã',
   resend: 'Gửi lại mã',
   resendIn: (time: string) => `Gửi lại mã sau ${time}`,
-  checkSpam: 'Không thấy email? Kiểm tra mục Spam/Quảng cáo.',
+  checkSpam: 'Không thấy email? Xem mục Spam hoặc Quảng cáo.',
   changeEmail: 'Đổi email',
-  reauthTitle: 'Xác thực lại',
   reauthBody:
-    'Để bảo vệ tiền cọc, bạn cần xác thực lại (mã gửi tới email hoặc Google) trước khi đổi thông tin quan trọng.',
+    'Để bảo vệ tiền cọc, hãy đăng nhập lại bằng mã gửi tới email hoặc bằng Google trước khi đổi thông tin quan trọng.',
   /** Theo hướng dẫn nhận diện của Google: "Tiếp tục với Google" + logo chữ G nhiều màu. */
   continueWithGoogle: 'Tiếp tục với Google',
   or: 'hoặc',
-  rateLimited: 'Bạn thử hơi nhiều lần. Đợi vài phút rồi thử lại.',
+  rateLimited: 'Bạn đã thử quá nhiều lần. Đợi vài phút rồi thử lại.',
   network: 'Chưa kết nối được. Kiểm tra mạng rồi thử lại.',
   wrongAccount:
-    'Tài khoản Google vừa chọn không phải tài khoản đang dùng. Đã đăng xuất để an toàn, hãy đăng nhập lại.',
-  loadFailed: 'Chưa tải được dữ liệu tài khoản.',
+    'Đây không phải tài khoản Google bạn đang dùng. Bạn đã được đăng xuất, hãy đăng nhập lại.',
+  loadFailed: 'Chưa tải được tài khoản của bạn. Thử lại nhé.',
 } as const;
