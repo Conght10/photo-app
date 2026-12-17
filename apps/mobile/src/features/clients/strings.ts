@@ -1,8 +1,9 @@
 export const clientsStrings = {
   count: (n: number) => `${n} khách`,
   clientEyebrow: 'Khách',
-  search: 'Tìm theo tên hoặc SĐT',
-  empty: 'Chưa có khách nào.',
+  search: 'Tìm theo tên hoặc số điện thoại',
+  empty: 'Chưa có khách nào. Khách sẽ hiện ở đây khi có người đặt lịch.',
+  createBooking: 'Tạo lịch',
   noMatch: 'Không tìm thấy khách phù hợp.',
   sessions: (n: number) => `${n} buổi chụp`,
   notFound: 'Không tìm thấy khách này.',
