@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { color, fontSize, fonts, minTouch, radius, spacing } from '@/ui/tokens';
+import { color, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { authStrings as s } from './strings';
 
 /**
@@ -35,6 +35,7 @@ export function GoogleButton({
   );
 }
 
+/* eslint-disable no-restricted-syntax -- logo Google nguyên bản: màu thương hiệu bắt buộc theo hướng dẫn nhận diện của Google */
 function GoogleG() {
   return (
     <View aria-hidden>
@@ -60,6 +61,8 @@ function GoogleG() {
   );
 }
 
+/* eslint-enable no-restricted-syntax */
+
 /** Đường kẻ "hoặc" giữa Google và email. */
 export function OrDivider() {
   return (
@@ -84,8 +87,8 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  label: { ...fonts.semibold, fontSize: fontSize.base, color: color.google.text },
+  label: { ...text.buttonMd, color: color.google.text },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   line: { flex: 1, height: 1, backgroundColor: color.divider },
-  or: { ...fonts.medium, fontSize: fontSize.sm, color: color.neutral[600] },
+  or: { ...text.secondary },
 });

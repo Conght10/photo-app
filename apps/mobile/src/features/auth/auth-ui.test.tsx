@@ -19,7 +19,7 @@ async function toCodeStep() {
   await fireEvent.press(screen.getByText('Dùng thử ngay'));
   await fireEvent.changeText(screen.getByLabelText('Email'), ' An@Example.com ');
   await fireEvent.press(screen.getByText('Gửi mã'));
-  await screen.findByLabelText('Mã xác thực');
+  await screen.findByLabelText('Mã 6 số trong email');
 }
 
 describe('LoginScreen (M1)', () => {
@@ -45,15 +45,15 @@ describe('LoginScreen (M1)', () => {
 
   it('auto-verifies a full code and goes to setup', async () => {
     await toCodeStep();
-    expect(screen.getByText(/đã gửi tới an@example\.com/)).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '123456');
+    expect(screen.getByText(/đã gửi mã tới an@example\.com/)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Mã 6 số trong email'), '123456');
     await act(async () => {});
     expect(router.replace).toHaveBeenCalledWith('/setup');
   });
 
   it('shows a neutral error and rate-limits resend', async () => {
     await toCodeStep();
-    await fireEvent.changeText(screen.getByLabelText('Mã xác thực'), '000000');
+    await fireEvent.changeText(screen.getByLabelText('Mã 6 số trong email'), '000000');
     expect(
       await screen.findByText('Mã không đúng hoặc đã hết hạn. Thử lại hoặc gửi mã mới.'),
     ).toBeTruthy();

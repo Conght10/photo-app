@@ -6,7 +6,7 @@ import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { SectionHeader } from '@/ui/Text';
 import { CalendarIcon, LinkIcon, QrIcon } from '@/ui/icons';
-import { color, fonts, radius, spacing, text } from '@/ui/tokens';
+import { color, radius, spacing, text } from '@/ui/tokens';
 import { AppPreview } from './AppPreview';
 import { authStrings as s } from './strings';
 
@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.ink,
   },
-  markText: { ...fonts.display, fontSize: 18, color: color.white },
-  brandName: { ...fonts.display, fontSize: 18, color: color.neutral[900] },
+  markText: { ...text.cardTitle, color: color.white },
+  brandName: { ...text.cardTitle },
   hero: { gap: spacing[2] },
-  heroBody: { ...text.body, fontSize: 16, lineHeight: 24, color: color.neutral[600] },
-  group: { gap: spacing[2] },
-  list: { gap: spacing[4] },
+  heroBody: { ...text.body, color: color.neutral[600] },
+  group: { gap: spacing[3] },
+  list: { gap: spacing[3] },
   item: { flexDirection: 'row', gap: spacing[3], alignItems: 'center' },
   benefitIcon: {
     width: 40,
@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.inkTint,
   },
-  itemTitle: { flex: 1, ...fonts.bold, fontSize: 16, color: color.neutral[900] },
+  itemTitle: { flex: 1, ...text.rowPrimary },
 });

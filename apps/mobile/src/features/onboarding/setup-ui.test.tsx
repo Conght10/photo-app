@@ -1,4 +1,3 @@
-import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { mockData } from '@/data/store';
 import { SetupScreen } from './SetupScreen';
@@ -28,7 +27,7 @@ describe('SetupScreen (M2)', () => {
     await fireEvent.press(screen.getByText('Tiếp tục'));
     expect(await screen.findByText('Bước 2/3')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Giá (₫)'), '1.500.000');
-    expect(screen.getByText(/Khách thấy 1\.500\.000.*cọc 30% = 450\.000/)).toBeTruthy();
+    expect(screen.getByText(/Khách thấy giá 1\.500\.000.*cọc 30% \(450\.000/)).toBeTruthy();
   });
 
   it('BF-01: saves the profile and the first package before moving on', async () => {
@@ -39,7 +38,7 @@ describe('SetupScreen (M2)', () => {
     await screen.findByText('Bước 2/3');
     expect(mockData.snapshot().profile).toMatchObject({ displayName: 'Hà Linh', slug: 'ha-linh' });
     expect(
-      screen.getByText('Giờ rảnh mặc định: T2–T7, 09:00–18:00. Sửa sau trong Cài đặt.'),
+      screen.getByText('Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Cài đặt.'),
     ).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Tên gói'), 'Ảnh thẻ');
@@ -57,17 +56,12 @@ describe('SetupScreen (M2)', () => {
 
 describe('SetupScreen back navigation', () => {
   it('step 1 back asks before leaving setup', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await render(<SetupScreen />);
     await fireEvent.press(screen.getByLabelText('Thoát thiết lập'));
-    expect(alert).toHaveBeenCalledWith(
-      'Thoát thiết lập?',
-      expect.any(String),
-      expect.arrayContaining([expect.objectContaining({ text: 'Thoát' })]),
-    );
-    alert.mockRestore();
+    expect(screen.getByText('Thoát thiết lập?')).toBeTruthy();
+    expect(screen.getByText('Đăng xuất')).toBeTruthy();
+    expect(screen.getByText('Ở lại')).toBeTruthy();
   });
-
   it('step 3 back returns to step 2 and keeps the package (no duplicate)', async () => {
     await render(<SetupScreen />);
     await fireEvent.changeText(screen.getByLabelText('Tên hiển thị'), 'Hà Linh');

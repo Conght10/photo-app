@@ -10,7 +10,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { OtpInput } from '@/ui/OtpInput';
 import { Screen } from '@/ui/Screen';
-import { Body, ErrorText } from '@/ui/Text';
+import { ErrorText } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { color, fonts, minTouch, spacing, text } from '@/ui/tokens';
 import { GoogleButton, OrDivider } from './GoogleButton';
@@ -69,7 +69,6 @@ export function LoginScreen() {
               <OrDivider />
             </>
           ) : null}
-          {routeError ? <ErrorText>{routeError}</ErrorText> : null}
           <TextField
             label={s.email}
             value={otp.email}
@@ -84,6 +83,7 @@ export function LoginScreen() {
             autoFocus={!googleAuthEnabled}
             error={otp.error}
           />
+          {routeError ? <ErrorText>{routeError}</ErrorText> : null}
         </Card>
         <Pressable
           accessibilityRole="button"
@@ -124,11 +124,12 @@ export function LoginScreen() {
       </Card>
       <Button
         label={otp.cooldown > 0 ? s.resendIn(formatCooldown(otp.cooldown)) : s.resend}
-        variant="secondary"
+        variant="ghost"
+        compact
         disabled={otp.cooldown > 0}
         onPress={otp.resend}
       />
-      <Body muted>{s.checkSpam}</Body>
+      <Text style={styles.spam}>{s.checkSpam}</Text>
     </Screen>
   );
 }
@@ -148,7 +149,8 @@ function AuthHeader({ title, body }: { title: string; body: string }) {
 
 const styles = StyleSheet.create({
   header: { gap: spacing[2] },
-  headerBody: { ...text.bodyMuted, fontSize: 15 },
+  headerBody: { ...text.body, color: color.neutral[600] },
+  spam: { ...text.caption },
   switchRow: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   switchMuted: { ...text.bodyMuted },
   switchLink: { ...fonts.bold, color: color.link },
