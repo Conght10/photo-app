@@ -4,18 +4,22 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { auth, useAuth } from '@/data/auth';
 import { ownerStore, useProfile } from '@/data/store';
-import { EmailOtpFlow } from '@/features/auth/EmailOtpFlow';
 import { GoogleButton, OrDivider } from '@/features/auth/GoogleButton';
 import { authErrorText } from '@/features/auth/otp';
 import { authStrings } from '@/features/auth/strings';
+import { formatCooldown, useEmailOtp } from '@/features/auth/use-email-otp';
 import { googleAuthEnabled } from '@/lib/env';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { BottomBar } from '@/ui/BottomBar';
 import { Card } from '@/ui/Card';
+import { OtpInput } from '@/ui/OtpInput';
 import { Screen } from '@/ui/Screen';
-import { Body, ErrorText, Strong } from '@/ui/Text';
+import { Body, ErrorText, SectionHeader } from '@/ui/Text';
+import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
+import { StyleSheet, Text, View } from 'react-native';
+import { spacing, text } from '@/ui/tokens';
 import { useBankForm } from './BankForm';
 import { bankStrings as s } from './bank-strings';
 
@@ -27,6 +31,15 @@ export function BankAccountScreen() {
   const [step, setStep] = useState<Step>({ kind: 'reauth' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const otp = useEmailOtp({
+    fixedEmail: session.user?.email ?? undefined,
+    expectUserId: session.user?.id,
+    onVerified: () => {
+      setError(null);
+      setStep({ kind: 'form' });
+    },
+  });
   const form = useBankForm((value) => setStep({ kind: 'review', value }));
   const current = profile.bank ? findBank(profile.bank.bin) : undefined;
   const user = session.user;
@@ -49,6 +62,7 @@ export function BankAccountScreen() {
     const r = await ownerStore.updateBank(value);
     setBusy(false);
     if (r.ok) {
+      toast.show(s.saved);
       router.back();
       return;
     }
@@ -57,7 +71,17 @@ export function BankAccountScreen() {
   };
 
   const bar =
-    step.kind === 'form' ? (
+    step.kind === 'reauth' ? (
+      user?.email ? (
+        <BottomBar>
+          {otp.sent ? (
+            <Button size="lg" label={authStrings.verify} loading={otp.busy} onPress={() => otp.verify()} />
+          ) : (
+            <Button size="lg" label={authStrings.sendCode} loading={otp.busy} onPress={otp.send} />
+          )}
+        </BottomBar>
+      ) : undefined
+    ) : step.kind === 'form' ? (
       <BottomBar>
         <Button size="lg" label={s.review} onPress={form.submit} />
       </BottomBar>
@@ -71,7 +95,6 @@ export function BankAccountScreen() {
     <Screen
       eyebrow={commonStrings.tabs.settings}
       title={s.bankTitle}
-      titleLong
       {...(profile.bank && current
         ? {
             subtitle: s.bankCurrent(
@@ -86,7 +109,7 @@ export function BankAccountScreen() {
     >
       {step.kind === 'reauth' ? (
         <>
-          <Banner tone="info" text={authStrings.reauthBody} />
+          <Banner tone="info" text={s.reauthBody} />
           {error ? <ErrorText>{error}</ErrorText> : null}
           <Card>
             {canUseGoogle ? (
@@ -96,14 +119,33 @@ export function BankAccountScreen() {
               </>
             ) : null}
             {user?.email ? (
-              <EmailOtpFlow
-                fixedEmail={user.email}
-                expectUserId={user.id}
-                onVerified={() => {
-                  setError(null);
-                  setStep({ kind: 'form' });
-                }}
-              />
+              otp.sent ? (
+                <>
+                  <Body muted>{authStrings.codeSentTo(otp.email)}</Body>
+                  <OtpInput
+                    label={authStrings.code}
+                    value={otp.code}
+                    onChange={otp.setCode}
+                    invalid={!!otp.error}
+                  />
+                  {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
+                  <Button
+                    label={
+                      otp.cooldown > 0
+                        ? authStrings.resendIn(formatCooldown(otp.cooldown))
+                        : authStrings.resend
+                    }
+                    variant="ghost"
+                    disabled={otp.cooldown > 0}
+                    onPress={otp.resend}
+                  />
+                </>
+              ) : (
+                <>
+                  <Body>{s.reauthMailTo(user.email)}</Body>
+                  {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
+                </>
+              )
             ) : null}
           </Card>
         </>
@@ -116,9 +158,10 @@ export function BankAccountScreen() {
           {/* BR-12: cảnh báo mất tiền cọc luôn nổi bật, đặt trên thông tin sẽ lưu */}
           <Banner tone="danger" text={s.reviewBody} />
           <Card>
-            <Strong>{findBank(step.value.bin)?.shortName ?? step.value.bin}</Strong>
-            <Body>{step.value.accountNo}</Body>
-            <Body>{step.value.accountName}</Body>
+            <SectionHeader>{s.reviewCard}</SectionHeader>
+            <ReviewRow label={s.bank} value={findBank(step.value.bin)?.shortName ?? step.value.bin} />
+            <ReviewRow label={s.accountNo} value={step.value.accountNo} numeric />
+            <ReviewRow label={s.accountName} value={step.value.accountName} />
           </Card>
           {error ? <ErrorText>{error}</ErrorText> : null}
         </>
@@ -126,3 +169,16 @@ export function BankAccountScreen() {
     </Screen>
   );
 }
+
+function ReviewRow({ label, value, numeric = false }: { label: string; value: string; numeric?: boolean }) {
+  return (
+    <View style={styles.reviewRow}>
+      <Text style={text.caption}>{label}</Text>
+      <Text style={[text.rowPrimary, numeric && text.numeric]}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  reviewRow: { gap: spacing[1] },
+});
