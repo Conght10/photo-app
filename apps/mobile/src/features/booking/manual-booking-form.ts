@@ -104,7 +104,7 @@ export function validateManualBooking(
   let paidVnd = 0;
   if (v.depositState === 'paid') {
     const paid = parsePositiveVnd(v.depositReceived);
-    if (paid === null) errors.depositReceived = s.priceInvalid;
+    if (paid === null) errors.depositReceived = s.depositAmountError;
     else paidVnd = paid;
   }
 

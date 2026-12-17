@@ -58,7 +58,7 @@ describe('ManualBookingScreen (M7, BF-06)', () => {
     await renderLoaded();
     await fireEvent.press(screen.getByText(client.name));
     await fireEvent.press(screen.getByText('Giờ khác'));
-    await fireEvent.changeText(screen.getByLabelText('Giờ bắt đầu (HH:MM)'), '10:00');
+    await fireEvent.changeText(screen.getByLabelText('Giờ bắt đầu'), '10:00');
     await fireEvent.press(screen.getByText('Lưu lịch'));
     expect(screen.getByText('Trùng với lịch của Lê Minh (09:00–11:00).')).toBeTruthy();
     expect(mockData.snapshot().bookings).toHaveLength(1);
@@ -66,7 +66,7 @@ describe('ManualBookingScreen (M7, BF-06)', () => {
 
   it('prefills the received deposit with the package deposit', async () => {
     await renderLoaded();
-    await fireEvent.press(screen.getByText('Đã cọc'));
+    await fireEvent.press(screen.getByText('Khách đã cọc rồi'));
     expect(screen.getByLabelText('Số tiền đã nhận (₫)').props.value).toBe('450.000');
   });
 

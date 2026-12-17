@@ -5,12 +5,13 @@ import type { OwnerBooking } from '@/lib/booking-model';
 import { formatTime } from '@/lib/datetime';
 import { Card } from '@/ui/Card';
 import { BellIcon } from '@/ui/icons';
-import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
+import { color, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { bookingStrings as s } from './strings';
 
 /**
- * Điểm nhấn E1 ở M5: khách báo đã chuyển → hiện đúng thứ cần đối chiếu với app ngân hàng
- * (số cọc, mã nội dung CK, giờ báo). Không nói "đã thanh toán" — chỉ thợ xác nhận (ADR-006).
+ * Điểm nhấn E1 ở chi tiết lịch: khách báo đã chuyển → đúng thứ cần đối chiếu với app ngân hàng
+ * (số cọc, nội dung chuyển khoản). Trạng thái đã nằm ở chip dưới tên; ở đây chỉ có lời của khách.
+ * Không nói "đã thanh toán" — chỉ thợ xác nhận (ADR-006).
  */
 export function ClaimedPanel({
   booking,
@@ -21,14 +22,16 @@ export function ClaimedPanel({
 }) {
   return (
     <Card variant="claimed">
-      <View style={styles.titleRow}>
-        <BellIcon size={16} color={color.warm.label} />
-        <Text style={styles.title}>{s.claimedTitle}</Text>
-      </View>
       {booking.claimedPaidAt ? (
-        <Text style={styles.at}>{s.claimedAt(formatTime(booking.claimedPaidAt))}</Text>
+        <View style={styles.titleRow}>
+          <BellIcon size={16} color={color.warm.label} />
+          <Text style={styles.title}>{s.claimedTitle(formatTime(booking.claimedPaidAt))}</Text>
+        </View>
       ) : null}
-      <Text style={styles.amount}>{formatVnd(booking.depositVnd)}</Text>
+      <View>
+        <Text style={styles.amount}>{formatVnd(booking.depositVnd)}</Text>
+        <Text style={styles.amountCaption}>{s.claimedAmountCaption}</Text>
+      </View>
       <View style={styles.codeRow}>
         <View style={styles.codeBox}>
           <Text style={styles.codeLabel}>{s.transferCode}</Text>
@@ -53,28 +56,22 @@ export function ClaimedPanel({
 }
 
 const styles = StyleSheet.create({
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { ...text.sectionLabel, color: color.warm.label },
-  at: { ...text.bodyMuted, color: color.warm.muted },
-  amount: { ...text.bigNumber, fontSize: 36, lineHeight: 40 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
+  title: { ...text.rowPrimary, flexShrink: 1, color: color.warm.label },
+  amount: text.keyNumber,
+  amountCaption: { ...text.caption, color: color.warm.muted },
   codeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
-    padding: 10,
-    paddingLeft: 14,
+    padding: spacing[3],
+    paddingLeft: spacing[4],
     borderRadius: radius.inner,
     backgroundColor: color.white,
   },
-  codeBox: { flex: 1, gap: 2 },
-  codeLabel: { ...text.bodyMuted, fontSize: 12, lineHeight: 16 },
-  code: {
-    ...fonts.display,
-    fontSize: 18,
-    lineHeight: 24,
-    letterSpacing: 0.7,
-    color: color.neutral[900],
-  },
+  codeBox: { flex: 1, gap: spacing[1] },
+  codeLabel: text.caption,
+  code: { ...text.cardTitle, ...text.numeric, fontWeight: text.cardTitle.fontWeight },
   copy: {
     minHeight: minTouch,
     paddingHorizontal: spacing[4],
@@ -83,6 +80,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.warm.button,
   },
   pressed: { opacity: 0.7 },
-  copyText: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
-  hint: { ...fonts.medium, fontSize: 14, lineHeight: 20, color: color.warm.body },
+  copyText: { ...text.buttonMd, color: color.neutral[900] },
+  hint: { ...text.secondary, color: color.warm.body },
 });
