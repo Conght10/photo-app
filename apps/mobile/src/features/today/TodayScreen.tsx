@@ -2,7 +2,7 @@
 import { epochToLocalDate, formatVnd, type LocalDate } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ConfirmDepositDialog } from '@/features/booking/ConfirmDepositDialog';
 import { copyAndOpenZalo, openZalo } from '@/features/booking/contact';
 import { bookingStrings } from '@/features/booking/strings';
@@ -19,7 +19,6 @@ import {
 import { computeNeedsAction, pickNextUp, type NeedsActionItem } from '@/lib/needs-action';
 import { summarizeToday } from '@/lib/today-summary';
 import { ownerStore, useBookings, useProfile } from '@/data/store';
-import { Avatar } from '@/ui/Avatar';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
@@ -27,8 +26,9 @@ import { Screen } from '@/ui/Screen';
 import { Card } from '@/ui/Card';
 import { ScheduleRow } from '@/features/booking/ScheduleRow';
 import { SectionHeader } from '@/ui/Text';
+import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
-import { color, fonts, spacing, text } from '@/ui/tokens';
+import { spacing } from '@/ui/tokens';
 import { NeedsActionCard } from './NeedsActionCard';
 import { NextUpCard } from './NextUpCard';
 import { todayStrings as s } from './strings';
@@ -51,17 +51,8 @@ export function TodayScreen({ nowMs = Date.now() }: { nowMs?: number }) {
       inTabs
       onRefresh={ownerStore.poll}
       eyebrow={s.dateEyebrow(weekdayLong(today), Number(today.slice(8)), Number(today.slice(5, 7)))}
-      {...(sessionsToday !== null ? { title: s.headline(sessionsToday) } : {})}
-      headerRight={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={s.profileA11y}
-          onPress={() => router.push('/settings')}
-          style={styles.profile}
-        >
-          <Avatar name={profile.displayName} size={44} />
-        </Pressable>
-      }
+      title={s.title}
+      {...(sessionsToday !== null ? { subtitle: s.sessionCount(sessionsToday) } : {})}
     >
       {/* E1 — bảo mật (BR-12) và "khách chưa thể cọc" luôn ở trên cùng */}
       {bankRecentlyChanged ? (
@@ -106,7 +97,7 @@ function TodayContent({
   today: LocalDate;
   appUrl: string;
 }) {
-  const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
   const [confirming, setConfirming] = useState<OwnerBooking | null>(null);
   const open = (b: OwnerBooking) => router.push(`/booking/${b.id}`);
 
@@ -137,7 +128,7 @@ function TodayContent({
       amountVnd === undefined ? {} : { amountVnd },
     );
     if (!r.ok && r.error !== 'NETWORK') void ownerStore.refresh();
-    setNotice(r.ok ? doneText : commonStrings.repoErrors[r.error]);
+    toast.show(r.ok ? doneText : commonStrings.repoErrors[r.error]);
   };
 
   const act = ({ booking, reason }: NeedsActionItem) => {
@@ -164,7 +155,7 @@ function TodayContent({
             `${appUrl}/b/${booking.publicToken}`,
           ),
         );
-        setNotice(s.done.reminded);
+        toast.show(s.done.reminded);
         return;
       }
     }
@@ -172,12 +163,8 @@ function TodayContent({
 
   const claimedNeeds = needs.filter((n) => n.reason === 'claimed');
   const otherNeeds = needs.filter((n) => n.reason !== 'claimed');
-  const pendingCount = needs.filter((n) => n.reason === 'pending').length;
-
   return (
     <>
-      {notice ? <Banner tone="info" text={notice} /> : null}
-
       {needs.length > 0 ? (
         <View style={styles.section}>
           <SectionHeader>{s.needsAction(needs.length)}</SectionHeader>
@@ -214,9 +201,9 @@ function TodayContent({
         />
       ) : null}
 
-      <View style={styles.bento}>
-        <StatCard label={s.stats.pending} value={s.stats.pendingValue(pendingCount)} />
-        <StatCard label={s.stats.collected} value={formatVnd(summary.collectedThisMonthVnd)} />
+      <View style={styles.collected}>
+        <Text>{s.stats.collected(Number(today.slice(5, 7)))}</Text>
+        <Text>{formatVnd(summary.collectedThisMonthVnd)}</Text>
       </View>
 
       {upcoming.length > 0 ? (
@@ -257,23 +244,8 @@ function TodayContent({
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <Card style={styles.stat}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
-  profile: { minWidth: 44, minHeight: 44 },
   section: { gap: spacing[3] },
   rows: { paddingVertical: spacing[1], paddingHorizontal: spacing[4], gap: 0 },
-  bento: { flexDirection: 'row', gap: spacing[3] },
-  stat: { flex: 1, padding: spacing[4], gap: 6 },
-  statLabel: { ...text.bodyMuted, fontSize: 13 },
-  statValue: { ...fonts.display, fontSize: 22, lineHeight: 30, fontVariant: ['tabular-nums'], color: color.neutral[900] },
+  collected: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing[3] },
 });

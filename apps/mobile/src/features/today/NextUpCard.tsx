@@ -6,7 +6,7 @@ import { formatTime } from '@/lib/datetime';
 import { Card } from '@/ui/Card';
 import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
 import { ChatIcon, PhoneIcon, PinIcon } from '@/ui/icons';
-import { color, fonts, spacing, text } from '@/ui/tokens';
+import { color, spacing, text } from '@/ui/tokens';
 import { todayStrings as s } from './strings';
 
 /** Điểm nhấn E2 (docs/19 §3): buổi chụp tiếp theo — giờ lớn + liên hệ/chỉ đường trong 1 chạm. */
@@ -69,9 +69,9 @@ const styles = StyleSheet.create({
   eyebrow: { ...text.sectionLabel, color: color.ink },
   timeRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing[2] },
   time: text.bigNumber,
-  until: { ...text.numeric, ...fonts.medium, fontSize: 16, color: color.neutral[600] },
-  who: { gap: 4 },
-  name: { ...fonts.bold, fontSize: 17, color: color.neutral[900] },
+  until: { ...text.rowPrimary, ...text.numeric, color: color.neutral[600] },
+  who: { gap: spacing[1] },
+  name: { ...text.rowPrimary, color: color.neutral[900] },
   meta: { ...text.bodyMuted },
   actions: contactRowStyle,
 });

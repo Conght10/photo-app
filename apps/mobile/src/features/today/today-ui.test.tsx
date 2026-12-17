@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { MOCK_NOW } from '@/mocks/data';
 import { mockData } from '@/data/store';
+import { ToastProvider } from '@/ui/Toast';
 import { TodayScreen } from './TodayScreen';
 
 jest.mock('expo-router', () => ({
@@ -14,7 +15,11 @@ afterEach(() => {
 });
 
 async function renderLoaded() {
-  await render(<TodayScreen nowMs={MOCK_NOW} />);
+  await render(
+    <ToastProvider>
+      <TodayScreen nowMs={MOCK_NOW} />
+    </ToastProvider>,
+  );
   await act(async () => {
     jest.runAllTimers();
   });
@@ -27,6 +32,8 @@ describe('TodayScreen (M3)', () => {
     // Thẻ E1 hiện số cọc + mã nội dung CK để đối chiếu, không hiện tổng tiền (docs/19 §2)
     expect(screen.getByText('450.000 ₫')).toBeTruthy();
     expect(screen.getByText('SBK7M2Q9')).toBeTruthy();
+    expect(screen.getByText('Chờ bạn xác nhận cọc')).toBeTruthy();
+    expect(screen.getByText(/Nội dung chuyển khoản/)).toBeTruthy();
     expect(screen.getByText('Bật thông báo để không lỡ lịch mới')).toBeTruthy();
   });
 

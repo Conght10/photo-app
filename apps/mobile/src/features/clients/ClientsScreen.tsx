@@ -8,6 +8,7 @@ import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
+import { Button } from '@/ui/Button';
 import { commonStrings } from '@/ui/strings';
 import { matchClient } from './match-client';
 import { clientsStrings as s } from './strings';
@@ -29,7 +30,10 @@ export function ClientsScreen() {
       <QueryView state={query} onRetry={query.retry}>
         {(bookings) =>
           clients.length === 0 ? (
-            <EmptyState text={term ? s.noMatch : s.empty} />
+            <EmptyState
+              text={term ? s.noMatch : s.empty}
+              action={!term ? <Button compact label={s.createBooking} onPress={() => router.push('/booking/new')} /> : undefined}
+            />
           ) : (
             <ListGroup>
               {clients.map((c) => (

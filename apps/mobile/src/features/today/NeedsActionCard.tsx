@@ -1,10 +1,10 @@
 import { formatVnd } from '@shotbook/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { bookingStrings } from '@/features/booking/strings';
 import { formatDayShort, formatTime, formatTimeRange, toLocalDate } from '@/lib/datetime';
 import type { NeedsActionItem } from '@/lib/needs-action';
 import { Avatar } from '@/ui/Avatar';
 import { Card } from '@/ui/Card';
+import { StatusChip } from '@/ui/StatusChip';
 import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { todayStrings as s } from './strings';
 
@@ -29,7 +29,7 @@ export function NeedsActionCard({ item, onOpen, onAction, last = false }: Props)
     return (
       <Card variant="claimed">
         <View style={styles.claimedHead}>
-          <Text style={styles.claimedLabel}>{s.claimedLabel}</Text>
+          <StatusChip status="awaiting_deposit" claimed />
           {booking.claimedPaidAt ? (
             <Text style={styles.claimedTime}>{formatTime(booking.claimedPaidAt)}</Text>
           ) : null}
@@ -54,7 +54,7 @@ export function NeedsActionCard({ item, onOpen, onAction, last = false }: Props)
           <View style={styles.body}>
             <Text style={styles.amount}>{formatVnd(booking.depositVnd)}</Text>
             <Text style={styles.code}>
-              {bookingStrings.transferCode} <Text style={styles.codeValue}>{booking.depositCode}</Text>
+              {s.transferContent} <Text style={styles.codeValue}>{booking.depositCode}</Text>
             </Text>
           </View>
           <Pressable
@@ -108,21 +108,20 @@ export function NeedsActionCard({ item, onOpen, onAction, last = false }: Props)
 
 const styles = StyleSheet.create({
   claimedHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  claimedLabel: { ...text.sectionLabel, color: color.warm.label },
-  claimedTime: { ...text.numeric, fontSize: 13, color: color.warm.muted },
+  claimedTime: { ...text.numeric, color: color.warm.muted },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   claimedSub: { ...text.bodyMuted, color: color.warm.body },
   inner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],
-    padding: 12,
-    paddingLeft: 14,
+    padding: spacing[3],
+    paddingLeft: spacing[4],
     borderRadius: radius.inner,
     backgroundColor: color.white,
   },
-  amount: { ...fonts.display, fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'], color: color.neutral[900] },
-  code: { ...text.bodyMuted, fontSize: 13, lineHeight: 18 },
+  amount: { ...text.keyNumber, color: color.neutral[900] },
+  code: text.caption,
   codeValue: { ...fonts.bold, color: color.neutral[900] },
   confirm: {
     minHeight: minTouch,
@@ -133,14 +132,14 @@ const styles = StyleSheet.create({
     backgroundColor: color.ink,
   },
   confirmPressed: { backgroundColor: color.inkPressed },
-  confirmText: { ...fonts.bold, fontSize: 15, color: color.white },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: 12 },
+  confirmText: { ...text.buttonMd, color: color.white },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] },
   line: { borderBottomWidth: 1, borderBottomColor: color.divider },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  body: { flex: 1, gap: 2 },
-  name: { ...fonts.bold, fontSize: 16, color: color.neutral[900] },
-  detail: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
-  when: { ...text.bodyMuted, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
+  body: { flex: 1, gap: spacing[1] },
+  name: { ...text.rowPrimary, color: color.neutral[900] },
+  detail: { ...text.secondary, color: color.neutral[900] },
+  when: text.numeric,
   action: {
     minHeight: minTouch,
     minWidth: 64,
@@ -151,5 +150,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.secondary,
   },
   actionPressed: { backgroundColor: color.divider },
-  actionText: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
+  actionText: { ...text.chip, color: color.neutral[900] },
 });
