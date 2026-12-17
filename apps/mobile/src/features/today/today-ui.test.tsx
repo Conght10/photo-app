@@ -1,4 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { formatVnd } from '@shotbook/shared';
+import { router } from 'expo-router';
+import { bookingStrings } from '@/features/booking/strings';
 import { MOCK_NOW } from '@/mocks/data';
 import { mockData } from '@/data/store';
 import { ToastProvider } from '@/ui/Toast';
@@ -37,19 +40,20 @@ describe('TodayScreen (M3)', () => {
     expect(screen.getByText('Bật thông báo để không lỡ lịch mới')).toBeTruthy();
   });
 
-  it('confirms a claimed deposit from the card in two steps without opening the detail', async () => {
+  it('confirms a claimed deposit from the card in two taps without opening the detail', async () => {
     await renderLoaded();
     await fireEvent.press(screen.getByLabelText('Xác nhận đã nhận cọc của Trần Bảo'));
-    expect(screen.getByText('Bạn đã thấy tiền vào tài khoản với nội dung SBK7M2Q9?')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Xác nhận đã nhận'));
+    expect(screen.getByText(bookingStrings.depositTitle)).toBeTruthy();
+    // Chưa chạm nút trong hộp thì chưa ghi nhận (ADR-006: cọc do thợ bấm tay)
     expect(mockData.snapshot().bookings.find((b) => b.id === 'k7m2q9')?.status).toBe(
       'awaiting_deposit',
     );
-    await fireEvent.press(screen.getByText('Xác nhận đã nhận'));
+    await fireEvent.press(screen.getByText(bookingStrings.depositConfirm(formatVnd(450000))));
     const confirmed = mockData.snapshot().bookings.find((b) => b.id === 'k7m2q9');
     expect(confirmed?.status).toBe('confirmed');
     expect(confirmed?.paidVnd).toBe(450000);
     expect(await screen.findByText('Đã xác nhận cọc của Trần Bảo.')).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it('approves a pending booking in one tap', async () => {
