@@ -11,12 +11,13 @@ import { authStrings } from '@/features/auth/strings';
 import { googleAuthEnabled } from '@/lib/env';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
+import { BottomBar } from '@/ui/BottomBar';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
-import { Body, ErrorText, Strong, Title } from '@/ui/Text';
+import { Body, ErrorText, Strong } from '@/ui/Text';
 import { commonStrings } from '@/ui/strings';
-import { BankForm } from './BankForm';
-import { settingsStrings as s } from './strings';
+import { useBankForm } from './BankForm';
+import { bankStrings as s } from './bank-strings';
 
 type Step = { kind: 'reauth' } | { kind: 'form' } | { kind: 'review'; value: BankAccountInput };
 
@@ -26,6 +27,7 @@ export function BankAccountScreen() {
   const [step, setStep] = useState<Step>({ kind: 'reauth' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const form = useBankForm((value) => setStep({ kind: 'review', value }));
   const current = profile.bank ? findBank(profile.bank.bin) : undefined;
   const user = session.user;
   const canUseGoogle = googleAuthEnabled && (user?.providers.includes('google') ?? false);
@@ -54,57 +56,71 @@ export function BankAccountScreen() {
     setError(commonStrings.repoErrors[r.error]);
   };
 
-  return (
-    <Screen>
-      <Title>{s.bankTitle}</Title>
-      {profile.bank && current ? (
-        <Body muted>
-          {s.bankCurrent(current.shortName, profile.bank.accountLast4, profile.bank.accountName)}
-        </Body>
-      ) : null}
+  const bar =
+    step.kind === 'form' ? (
+      <BottomBar>
+        <Button size="lg" label={s.review} onPress={form.submit} />
+      </BottomBar>
+    ) : step.kind === 'review' ? (
+      <BottomBar>
+        <Button size="lg" label={s.save} loading={busy} onPress={() => void save(step.value)} />
+      </BottomBar>
+    ) : undefined;
 
+  return (
+    <Screen
+      eyebrow={commonStrings.tabs.settings}
+      title={s.bankTitle}
+      titleLong
+      {...(profile.bank && current
+        ? {
+            subtitle: s.bankCurrent(
+              current.shortName,
+              profile.bank.accountLast4,
+              profile.bank.accountName,
+            ),
+          }
+        : {})}
+      back={step.kind === 'review' ? () => setStep({ kind: 'form' }) : true}
+      bottomBar={bar}
+    >
       {step.kind === 'reauth' ? (
         <>
           <Banner tone="info" text={authStrings.reauthBody} />
           {error ? <ErrorText>{error}</ErrorText> : null}
-          {canUseGoogle ? (
-            <>
-              <GoogleButton onPress={() => void reauthWithGoogle()} loading={busy} />
-              <OrDivider />
-            </>
-          ) : null}
-          {user?.email ? (
-            <EmailOtpFlow
-              fixedEmail={user.email}
-              expectUserId={user.id}
-              onVerified={() => {
-                setError(null);
-                setStep({ kind: 'form' });
-              }}
-            />
-          ) : null}
+          <Card>
+            {canUseGoogle ? (
+              <>
+                <GoogleButton onPress={() => void reauthWithGoogle()} loading={busy} />
+                <OrDivider />
+              </>
+            ) : null}
+            {user?.email ? (
+              <EmailOtpFlow
+                fixedEmail={user.email}
+                expectUserId={user.id}
+                onVerified={() => {
+                  setError(null);
+                  setStep({ kind: 'form' });
+                }}
+              />
+            ) : null}
+          </Card>
         </>
       ) : null}
 
-      {step.kind === 'form' ? (
-        <BankForm submitLabel={s.review} onSubmit={(value) => setStep({ kind: 'review', value })} />
-      ) : null}
+      {step.kind === 'form' ? <Card>{form.fields}</Card> : null}
 
       {step.kind === 'review' ? (
         <>
+          {/* BR-12: cảnh báo mất tiền cọc luôn nổi bật, đặt trên thông tin sẽ lưu */}
+          <Banner tone="danger" text={s.reviewBody} />
           <Card>
             <Strong>{findBank(step.value.bin)?.shortName ?? step.value.bin}</Strong>
             <Body>{step.value.accountNo}</Body>
             <Body>{step.value.accountName}</Body>
           </Card>
-          <Banner tone="danger" text={s.reviewBody} />
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button label={s.save} loading={busy} onPress={() => void save(step.value)} />
-          <Button
-            label={commonStrings.back}
-            variant="secondary"
-            onPress={() => setStep({ kind: 'form' })}
-          />
         </>
       ) : null}
     </Screen>

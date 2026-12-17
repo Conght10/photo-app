@@ -1,5 +1,7 @@
+import { useLocalSearchParams } from 'expo-router';
 import { ShareScreen } from '@/features/share/ShareScreen';
 
 export default function ShareRoute() {
-  return <ShareScreen />;
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  return <ShareScreen afterSetup={from === 'setup'} />;
 }

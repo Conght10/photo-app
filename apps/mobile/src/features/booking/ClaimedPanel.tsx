@@ -3,7 +3,9 @@ import * as Clipboard from 'expo-clipboard';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatTime } from '@/lib/datetime';
-import { color, fontSize, fonts, minTouch, radius, spacing } from '@/ui/tokens';
+import { Card } from '@/ui/Card';
+import { BellIcon } from '@/ui/icons';
+import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { bookingStrings as s } from './strings';
 
 /**
@@ -18,8 +20,14 @@ export function ClaimedPanel({
   onCopied: () => void;
 }) {
   return (
-    <View style={styles.panel} accessibilityRole="summary">
-      <Text style={styles.title}>🔔 {s.claimedTitle}</Text>
+    <Card variant="claimed">
+      <View style={styles.titleRow}>
+        <BellIcon size={16} color={color.warm.label} />
+        <Text style={styles.title}>{s.claimedTitle}</Text>
+      </View>
+      {booking.claimedPaidAt ? (
+        <Text style={styles.at}>{s.claimedAt(formatTime(booking.claimedPaidAt))}</Text>
+      ) : null}
       <Text style={styles.amount}>{formatVnd(booking.depositVnd)}</Text>
       <View style={styles.codeRow}>
         <View style={styles.codeBox}>
@@ -39,43 +47,42 @@ export function ClaimedPanel({
           <Text style={styles.copyText}>{s.copyCode}</Text>
         </Pressable>
       </View>
-      {booking.claimedPaidAt ? (
-        <Text style={styles.hint}>{s.claimedAt(formatTime(booking.claimedPaidAt))}</Text>
-      ) : null}
       <Text style={styles.hint}>{s.claimedHint}</Text>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: {
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { ...text.sectionLabel, color: color.warm.label },
+  at: { ...text.bodyMuted, color: color.warm.muted },
+  amount: { ...text.bigNumber, fontSize: 36, lineHeight: 40 },
+  codeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing[2],
-    padding: spacing[4],
-    borderRadius: radius.card,
-    backgroundColor: color.warningBg,
-    borderWidth: 1,
-    borderColor: color.warning,
+    padding: 10,
+    paddingLeft: 14,
+    borderRadius: radius.inner,
+    backgroundColor: color.white,
   },
-  title: { ...fonts.semibold, fontSize: fontSize.sm, color: color.warningFg },
-  amount: {
+  codeBox: { flex: 1, gap: 2 },
+  codeLabel: { ...text.bodyMuted, fontSize: 12, lineHeight: 16 },
+  code: {
     ...fonts.display,
-    fontSize: 32,
-    lineHeight: 40,
+    fontSize: 18,
+    lineHeight: 24,
+    letterSpacing: 0.7,
     color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
   },
-  codeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  codeBox: { flex: 1, padding: spacing[2], borderRadius: 8, backgroundColor: color.surface },
-  codeLabel: { ...fonts.regular, fontSize: fontSize.xs, color: color.neutral[600] },
-  code: { ...fonts.bold, fontSize: fontSize.lg, letterSpacing: 1.5, color: color.neutral[900] },
   copy: {
     minHeight: minTouch,
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[4],
     justifyContent: 'center',
-    borderRadius: radius.button,
-    backgroundColor: color.surface,
+    borderRadius: radius.pill,
+    backgroundColor: color.warm.button,
   },
   pressed: { opacity: 0.7 },
-  copyText: { ...fonts.semibold, fontSize: fontSize.sm, color: color.neutral[900] },
-  hint: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[800] },
+  copyText: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
+  hint: { ...fonts.medium, fontSize: 14, lineHeight: 20, color: color.warm.body },
 });

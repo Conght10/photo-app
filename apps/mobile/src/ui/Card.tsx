@@ -1,18 +1,23 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { color, radius, spacing } from './tokens';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { spacing, surface } from './tokens';
+import { useReduceTransparency } from './useReduceTransparency';
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
+type Props = {
+  children: ReactNode;
+  /** `claimed` = thẻ tiền E1 (khách báo đã chuyển): nền ấm + viền hổ phách. Mỗi màn chỉ một thẻ E1 nổi. */
+  variant?: 'default' | 'claimed';
+  style?: StyleProp<ViewStyle>;
+};
+
+/** Thẻ trắng trong mờ, bo 24, bóng nhẹ, KHÔNG blur. Bật "Giảm độ trong suốt" → trắng đặc. */
+export function Card({ children, variant = 'default', style }: Props) {
+  const solid = useReduceTransparency();
+  const base =
+    variant === 'claimed' ? surface.claimedCard : solid ? surface.cardSolid : surface.card;
+  return <View style={[base, styles.pad, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing[2],
-    padding: spacing[4],
-    backgroundColor: color.white,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: color.neutral[100],
-  },
+  pad: { gap: spacing[3], padding: 18 },
 });

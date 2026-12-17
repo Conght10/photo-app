@@ -1,34 +1,82 @@
 import { formatVnd } from '@shotbook/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { bookingStrings } from '@/features/booking/strings';
 import { formatDayShort, formatTime, formatTimeRange, toLocalDate } from '@/lib/datetime';
 import type { NeedsActionItem } from '@/lib/needs-action';
 import { Avatar } from '@/ui/Avatar';
-import { color, fontSize, fonts, minTouch, radius, spacing } from '@/ui/tokens';
+import { Card } from '@/ui/Card';
+import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { todayStrings as s } from './strings';
 
 type Props = {
   item: NeedsActionItem;
   onOpen: () => void;
   onAction: () => void;
+  /** Hàng cuối trong thẻ gộp: bỏ đường kẻ dưới (chỉ áp cho hàng thường, không phải E1). */
+  last?: boolean;
 };
 
 /**
- * Thẻ hành động (docs/19 §4): ai → cần làm gì → nút làm ngay. "Khách báo đã chuyển" là điểm nhấn E1:
- * nền vàng nhạt, hiện SỐ CỌC + MÃ NỘI DUNG CK để đối chiếu trong app ngân hàng (không hiện tổng tiền).
+ * Việc cần làm (docs/19 §4). "Khách báo đã chuyển" là điểm nhấn E1: thẻ ấm riêng, SỐ CỌC + MÃ NỘI DUNG CK để đối chiếu
+ * trong app ngân hàng + nút Xác nhận ngay trên thẻ (không hiện tổng tiền). Việc khác là hàng gọn: đặt nhiều hàng
+ * trong MỘT `Card` ở nơi dùng.
  */
-export function NeedsActionCard({ item, onOpen, onAction }: Props) {
+export function NeedsActionCard({ item, onOpen, onAction, last = false }: Props) {
   const { booking, reason } = item;
-  const urgent = reason === 'claimed';
   const when = `${formatDayShort(toLocalDate(booking.startsAt))} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
+
+  if (reason === 'claimed') {
+    return (
+      <Card variant="claimed">
+        <View style={styles.claimedHead}>
+          <Text style={styles.claimedLabel}>{s.claimedLabel}</Text>
+          {booking.claimedPaidAt ? (
+            <Text style={styles.claimedTime}>{formatTime(booking.claimedPaidAt)}</Text>
+          ) : null}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={when}
+          onPress={onOpen}
+          style={styles.who}
+        >
+          <Avatar name={booking.clientName} size={44} tone="warm" />
+          <View style={styles.body}>
+            <Text style={styles.name} numberOfLines={1}>
+              {booking.clientName}
+            </Text>
+            <Text style={styles.claimedSub} numberOfLines={2}>
+              {s.claimedSub(booking.packageName)}
+            </Text>
+          </View>
+        </Pressable>
+        <View style={styles.inner}>
+          <View style={styles.body}>
+            <Text style={styles.amount}>{formatVnd(booking.depositVnd)}</Text>
+            <Text style={styles.code}>
+              {bookingStrings.transferCode} <Text style={styles.codeValue}>{booking.depositCode}</Text>
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.actionA11y.claimed(booking.clientName)}
+            onPress={onAction}
+            style={({ pressed }) => [styles.confirm, pressed && styles.confirmPressed]}
+          >
+            <Text style={styles.confirmText}>{s.action.claimed}</Text>
+          </Pressable>
+        </View>
+      </Card>
+    );
+  }
+
   const detail =
-    reason === 'claimed'
-      ? s.reason.claimed(formatVnd(booking.depositVnd), booking.depositCode)
-      : reason === 'expiring'
-        ? s.reason.expiring(booking.holdExpiresAt ? formatTime(booking.holdExpiresAt) : '')
-        : s.reason[reason];
+    reason === 'expiring'
+      ? s.reason.expiring(booking.holdExpiresAt ? formatTime(booking.holdExpiresAt) : '')
+      : s.reason[reason];
 
   return (
-    <View style={[styles.card, urgent && styles.urgent]}>
+    <View style={[styles.row, !last && styles.line]}>
       <Pressable
         accessibilityRole="button"
         accessibilityHint={when}
@@ -40,8 +88,7 @@ export function NeedsActionCard({ item, onOpen, onAction }: Props) {
           <Text style={styles.name} numberOfLines={1}>
             {booking.clientName}
           </Text>
-          <Text style={[styles.detail, urgent && styles.detailUrgent]} numberOfLines={2}>
-            {urgent ? '🔔 ' : ''}
+          <Text style={styles.detail} numberOfLines={2}>
             {detail}
           </Text>
           <Text style={styles.when}>{when}</Text>
@@ -51,61 +98,58 @@ export function NeedsActionCard({ item, onOpen, onAction }: Props) {
         accessibilityRole="button"
         accessibilityLabel={s.actionA11y[reason](booking.clientName)}
         onPress={onAction}
-        style={({ pressed }) => [
-          styles.action,
-          urgent ? styles.actionPrimary : styles.actionSecondary,
-          pressed && styles.pressed,
-        ]}
+        style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
       >
-        <Text style={[styles.actionText, urgent && styles.actionTextPrimary]}>
-          {s.action[reason]}
-        </Text>
+        <Text style={styles.actionText}>{s.action[reason]}</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  claimedHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  claimedLabel: { ...text.sectionLabel, color: color.warm.label },
+  claimedTime: { ...text.numeric, fontSize: 13, color: color.warm.muted },
+  who: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  claimedSub: { ...text.bodyMuted, color: color.warm.body },
+  inner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[2],
-    paddingVertical: spacing[3],
-    paddingLeft: spacing[3],
-    paddingRight: spacing[3],
-    backgroundColor: color.surface,
-    borderRadius: radius.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
+    gap: spacing[3],
+    padding: 12,
+    paddingLeft: 14,
+    borderRadius: radius.inner,
+    backgroundColor: color.white,
   },
-  urgent: { backgroundColor: color.warningBg, borderWidth: 1, borderColor: color.warning },
-  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  body: { flex: 1, gap: 2 },
-  name: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  detail: {
-    ...fonts.medium,
-    fontSize: fontSize.sm,
-    color: color.neutral[800],
-    fontVariant: ['tabular-nums'],
-  },
-  detailUrgent: { color: color.warningFg },
-  when: {
-    ...fonts.regular,
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-    fontVariant: ['tabular-nums'],
-  },
-  action: {
+  amount: { ...fonts.display, fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'], color: color.neutral[900] },
+  code: { ...text.bodyMuted, fontSize: 13, lineHeight: 18 },
+  codeValue: { ...fonts.bold, color: color.neutral[900] },
+  confirm: {
     minHeight: minTouch,
-    minWidth: 76,
-    paddingHorizontal: spacing[3],
-    borderRadius: radius.button,
+    paddingHorizontal: 20,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: color.ink,
   },
-  actionPrimary: { backgroundColor: color.primary },
-  actionSecondary: { backgroundColor: color.neutral[100] },
-  pressed: { opacity: 0.7 },
-  actionText: { ...fonts.semibold, fontSize: fontSize.sm, color: color.neutral[900] },
-  actionTextPrimary: { color: color.white },
+  confirmPressed: { backgroundColor: color.inkPressed },
+  confirmText: { ...fonts.bold, fontSize: 15, color: color.white },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: 12 },
+  line: { borderBottomWidth: 1, borderBottomColor: color.divider },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  body: { flex: 1, gap: 2 },
+  name: { ...fonts.bold, fontSize: 16, color: color.neutral[900] },
+  detail: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
+  when: { ...text.bodyMuted, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
+  action: {
+    minHeight: minTouch,
+    minWidth: 64,
+    paddingHorizontal: spacing[4],
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.secondary,
+  },
+  actionPressed: { backgroundColor: color.divider },
+  actionText: { ...fonts.semibold, fontSize: 14, color: color.neutral[900] },
 });

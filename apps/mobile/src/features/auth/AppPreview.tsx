@@ -1,20 +1,22 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import { LinkIcon } from '@/ui/icons';
-import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
+import { backdrop, color, fonts, radius, spacing, surface, text } from '@/ui/tokens';
 import { authStrings as s } from './strings';
 
 const p = s.preview;
+const CHIP = [color.status.success, color.status.warning] as const;
 
 /**
- * Khung điện thoại minh hoạ màn Hôm nay (M3): lịch trong ngày, thẻ khách báo đã chuyển cọc,
- * nút chia sẻ link. Dựng tĩnh bằng token thật; tên/giá là ví dụ, có chú thích "Minh hoạ".
+ * Khung điện thoại minh hoạ màn Hôm nay (M3, ADR-019): nền gradient, thẻ khách báo đã chuyển cọc (ấm),
+ * lịch trong ngày trong một thẻ, nút chia sẻ link. Dựng tĩnh bằng token thật; tên/giá là ví dụ, nhãn truy cập nói rõ là minh hoạ.
  */
 export function AppPreview() {
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityLabel={p.a11y} style={styles.phone}>
         <View style={styles.notch} />
-        <View style={styles.screen}>
+        <LinearGradient colors={[...backdrop.app.linear3]} style={styles.screen}>
           <Text style={styles.date}>{p.date}</Text>
           <Text style={styles.today}>{p.today}</Text>
 
@@ -29,20 +31,21 @@ export function AppPreview() {
           </View>
 
           <View style={styles.list}>
-            {p.sessions.map((x, i) => (
-              <View key={x.time} style={[styles.row, i > 0 && styles.rowBorder]}>
-                <Text style={styles.time}>{x.time}</Text>
-                <View style={styles.rowTexts}>
-                  <Text style={styles.title}>{x.title}</Text>
-                  <Text style={styles.client}>{x.client}</Text>
+            {p.sessions.map((x, i) => {
+              const tone = CHIP[i === 0 ? 0 : 1];
+              return (
+                <View key={x.time} style={[styles.row, i > 0 && styles.rowBorder]}>
+                  <Text style={styles.time}>{x.time}</Text>
+                  <View style={styles.rowTexts}>
+                    <Text style={styles.title}>{x.title}</Text>
+                    <Text style={styles.client}>{x.client}</Text>
+                  </View>
+                  <View style={[styles.chip, { backgroundColor: tone.bg }]}>
+                    <Text style={[styles.chipText, { color: tone.fg }]}>{x.status}</Text>
+                  </View>
                 </View>
-                <View style={[styles.chip, i === 0 ? styles.chipOk : styles.chipWait]}>
-                  <Text style={[styles.chipText, i === 0 ? styles.okText : styles.waitText]}>
-                    {x.status}
-                  </Text>
-                </View>
-              </View>
-            ))}
+              );
+            })}
           </View>
 
           <View style={styles.share}>
@@ -54,27 +57,21 @@ export function AppPreview() {
               <Text style={styles.shareText}>{p.share}</Text>
             </View>
           </View>
-        </View>
+        </LinearGradient>
       </View>
-      <Text style={styles.caption}>{p.caption}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: spacing[2], marginTop: spacing[4] },
+  wrap: { alignItems: 'center', gap: spacing[2] },
   phone: {
-    width: '86%',
+    width: '88%',
     maxWidth: 320,
     padding: 8,
     paddingTop: 10,
     borderRadius: 36,
-    backgroundColor: color.neutral[900],
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 6,
+    backgroundColor: color.phoneFrame,
   },
   notch: {
     alignSelf: 'center',
@@ -89,64 +86,40 @@ const styles = StyleSheet.create({
     padding: spacing[3],
     paddingTop: spacing[4],
     borderRadius: 28,
-    backgroundColor: color.neutral[50],
+    overflow: 'hidden',
   },
-  date: { ...fonts.medium, fontSize: 11, color: color.neutral[600] },
-  today: {
-    ...fonts.display,
-    marginTop: -spacing[2],
-    fontSize: fontSize.xl,
-    color: color.neutral[900],
-  },
+  date: { ...text.eyebrow, fontSize: 10, lineHeight: 14 },
+  today: { ...text.display, marginTop: -spacing[2], fontSize: 24, lineHeight: 30 },
   claim: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
     padding: spacing[3],
-    borderRadius: radius.card,
-    backgroundColor: color.warningBg,
+    borderRadius: radius.inner,
+    backgroundColor: color.claimedCard.bg,
     borderWidth: 1,
-    borderColor: color.warning,
+    borderColor: color.claimedCard.border,
   },
   claimTexts: { flex: 1, gap: 2 },
-  claimLabel: { ...fonts.medium, fontSize: 11, color: color.warningFg },
-  amount: {
-    ...fonts.semibold,
-    fontSize: fontSize.sm,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
+  claimLabel: { ...fonts.semibold, fontSize: 11, color: color.warm.label },
+  amount: { ...text.numeric, ...fonts.bold, fontSize: 15, color: color.neutral[900] },
   confirm: {
     paddingHorizontal: spacing[3],
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: color.primary,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: color.ink,
   },
-  confirmText: { ...fonts.semibold, fontSize: fontSize.xs, color: color.white },
-  list: {
-    borderRadius: radius.card,
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
+  confirmText: { ...fonts.bold, fontSize: 12, color: color.white },
+  // Nền đặc: trên Android bóng elevation lộ xuyên qua nền trong mờ thành một khối sáng thụt vào sau các hàng.
+  list: { ...surface.cardSolid, borderRadius: radius.inner },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], padding: spacing[3] },
-  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.neutral[200] },
-  time: {
-    ...fonts.semibold,
-    width: 40,
-    fontSize: fontSize.sm,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
+  rowBorder: { borderTopWidth: 1, borderTopColor: color.divider },
+  time: { ...text.numeric, width: 42, fontSize: 14, color: color.neutral[900] },
   rowTexts: { flex: 1 },
-  title: { ...fonts.semibold, fontSize: fontSize.xs, color: color.neutral[900] },
-  client: { ...fonts.regular, fontSize: 11, color: color.neutral[600] },
-  chip: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.pill },
-  chipOk: { backgroundColor: color.successBg },
-  chipWait: { backgroundColor: color.neutral[100] },
-  chipText: { ...fonts.medium, fontSize: 10 },
-  okText: { color: color.successFg },
-  waitText: { color: color.neutral[800] },
+  title: { ...fonts.semibold, fontSize: 12, color: color.neutral[900] },
+  client: { ...fonts.medium, fontSize: 11, color: color.neutral[600] },
+  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
+  chipText: { ...fonts.bold, fontSize: 10 },
   share: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -154,17 +127,16 @@ const styles = StyleSheet.create({
     padding: spacing[2],
     paddingLeft: spacing[3],
     borderRadius: radius.pill,
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
+    backgroundColor: color.card.bg,
+    borderWidth: 1,
+    borderColor: color.card.border,
   },
   link: { ...fonts.medium, flex: 1, fontSize: 11, color: color.neutral[800] },
   shareBtn: {
     paddingHorizontal: spacing[3],
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: radius.pill,
-    backgroundColor: color.neutral[100],
+    backgroundColor: color.secondary,
   },
   shareText: { ...fonts.semibold, fontSize: 11, color: color.neutral[900] },
-  caption: { ...fonts.regular, fontSize: fontSize.xs, color: color.neutral[600] },
 });

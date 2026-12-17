@@ -2,24 +2,86 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Token ADR-019 (giữ đồng bộ với packages/shared/src/theme.ts). */
+:root {
+  --color-ink: #2a3380;
+  --color-ink-pressed: #1f2766;
+  --color-text: #1b1d2e;
+  --color-text-muted: #565a6e;
+  --color-divider: #ececf2;
+  --color-secondary: #eeeff6;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 8px 24px rgba(30, 30, 70, 0.05);
+  --claimed-card-bg: rgba(255, 248, 238, 0.94);
+  --claimed-card-border: #f0d2a6;
+  --glass-shadow: 0 10px 30px rgba(30, 30, 70, 0.12);
+  --backdrop-app:
+    radial-gradient(130% 45% at 0% 0%, #d9ddf5 0%, transparent 70%),
+    radial-gradient(90% 40% at 100% 40%, #f8dcc8 0%, transparent 70%),
+    linear-gradient(180deg, #ececf6 0%, #f5f0ea 100%);
+  --backdrop-customer: linear-gradient(180deg, #f6f4f0, #f5f0ea);
+  /* Vệt tím/đào của trang khách: chỉ đặt DƯỚI ảnh hero (.backdrop-customer-glow). */
+  --backdrop-customer-glow:
+    radial-gradient(90% 40% at 0% 0%, #d9ddf5 0%, transparent 70%),
+    radial-gradient(80% 40% at 100% 30%, #f8dcc8 0%, transparent 70%);
+}
+
 html {
   color-scheme: light;
 }
 body {
   margin: 0;
   background: #ffffff;
-  color: #141414;
+  color: #1b1d2e;
 }
 
-/* Lớp kính (ADR-016): chỉ cho thanh nổi/header, không cho nội dung. Trình duyệt không hỗ trợ → nền gần đặc. */
+/* Nền gradient mọi màn (ADR-019). Tĩnh, không animation. */
+.backdrop-app {
+  background: var(--backdrop-app);
+  background-color: #f5f0ea;
+}
+.backdrop-customer {
+  background: var(--backdrop-customer);
+  background-color: #f5f0ea;
+}
+.backdrop-customer-glow {
+  background-image: var(--backdrop-customer-glow);
+}
+
+/* Thẻ trong mờ, KHÔNG blur. Giảm độ trong suốt → trắng đặc. */
+.card-soft {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 24px;
+}
+.card-claimed {
+  background: var(--claimed-card-bg);
+  border: 1px solid var(--claimed-card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 24px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card-soft {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+  .card-claimed {
+    background: #fff8ee;
+  }
+}
+
+/* Lớp kính (ADR-016/019): chỉ cho lớp nổi (thanh CTA/tab/sheet), không cho nội dung. Trình duyệt không hỗ trợ → nền gần đặc. */
 .glass {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(20, 20, 20, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(27, 29, 46, 0.08);
+  box-shadow: var(--glass-shadow);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background: rgba(255, 255, 255, 0.72);
-    border-color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(255, 255, 255, 0.9);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
   }
@@ -31,10 +93,29 @@ body {
     backdrop-filter: none;
   }
 }
-/* Tiêu đề: cùng họ font với nội dung, nét ExtraBold, chữ khít nhẹ (ADR-017). */
+/* Tiêu đề / số chính: Plus Jakarta Sans ExtraBold, chữ khít nhẹ (ADR-020). */
 .font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+/* Eyebrow (ADR-019, font Jakarta theo ADR-020) / nhãn nhóm (font hệ thống). */
+.text-eyebrow {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.text-section-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 button,
 input,

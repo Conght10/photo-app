@@ -1,19 +1,13 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
+import { color, fonts, minTouch, radius, spacing, text } from './tokens';
 
 type Tone = 'warning' | 'danger' | 'neutral' | 'info';
 
-const BG: Record<Tone, string> = {
-  warning: color.warningBg,
-  danger: color.dangerBg,
-  neutral: color.neutral[100],
-  info: color.infoBg,
-};
-const FG: Record<Tone, string> = {
-  warning: color.neutral[900],
-  danger: color.dangerFg,
-  neutral: color.neutral[800],
-  info: color.neutral[900],
+const PAIR: Record<Tone, { bg: string; fg: string }> = {
+  warning: color.status.warning,
+  danger: color.status.danger,
+  neutral: color.status.neutral,
+  info: { bg: color.secondary, fg: color.ink },
 };
 
 export function Banner({
@@ -25,15 +19,16 @@ export function Banner({
   tone?: Tone;
   onPress?: () => void;
 }) {
+  const { bg, fg } = PAIR[tone];
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}
       onPress={onPress}
       disabled={!onPress}
-      style={[styles.box, { backgroundColor: BG[tone] }]}
+      style={[styles.box, { backgroundColor: bg }]}
     >
-      <Text style={[styles.text, { color: FG[tone] }]}>{text}</Text>
-      {onPress ? <Text style={[styles.chevron, { color: FG[tone] }]}>›</Text> : null}
+      <Text style={[styles.text, { color: fg }]}>{text}</Text>
+      {onPress ? <Text style={[styles.chevron, { color: fg }]}>›</Text> : null}
     </Pressable>
   );
 }
@@ -44,10 +39,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[2],
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],
-    borderRadius: radius.card,
+    borderRadius: radius.inner,
   },
-  text: { ...fonts.semibold, flex: 1, fontSize: fontSize.sm },
-  chevron: { ...fonts.regular, fontSize: fontSize.lg },
+  text: { ...text.chip, flex: 1 },
+  chevron: { ...fonts.regular, fontSize: 20, lineHeight: 24 },
 });

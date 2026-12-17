@@ -1,23 +1,44 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
+import { color, fonts, minTouch, radius, spacing, text } from './tokens';
 
-type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel'> & {
+type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel' | 'editable'> & {
   label: string;
   error?: string | null;
   hint?: string;
+  /** Hậu tố cố định bên phải trong ô (vd. "₫"). */
+  suffix?: string;
+  /** Vô hiệu: mờ, không gõ được. */
+  disabled?: boolean;
+  /** Chữ số tabular (tiền, giờ). */
+  numeric?: boolean;
 };
 
-/** Ô nhập có nhãn; lỗi hiển thị ngay dưới ô (docs/05 §3). */
-export function TextField({ label, error, hint, ...input }: Props) {
+/** Ô nhập có nhãn; lỗi hiển thị ngay dưới ô (docs/05 §3). Nền #EEEFF6 bo 16, đặt được trong thẻ. */
+export function TextField({ label, error, hint, suffix, disabled = false, numeric = false, ...input }: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={color.neutral[400]}
-        style={[styles.input, error ? styles.inputError : null]}
-        {...input}
-      />
+      <View>
+        <TextInput
+          accessibilityLabel={label}
+          accessibilityState={{ disabled }}
+          placeholderTextColor={color.disabledFg}
+          editable={!disabled}
+          style={[
+            styles.input,
+            numeric ? styles.numeric : null,
+            suffix ? styles.inputWithSuffix : null,
+            disabled ? styles.inputDisabled : null,
+            error ? styles.inputError : null,
+          ]}
+          {...input}
+        />
+        {suffix ? (
+          <Text style={styles.suffix} pointerEvents="none" importantForAccessibility="no">
+            {suffix}
+          </Text>
+        ) : null}
+      </View>
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -30,20 +51,33 @@ export function TextField({ label, error, hint, ...input }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing[1] },
-  label: { ...fonts.semibold, color: color.neutral[800], fontSize: fontSize.sm },
+  wrap: { gap: 6 },
+  label: { ...text.chip, color: color.neutral[900] },
   input: {
     ...fonts.regular,
-    minHeight: minTouch,
+    minHeight: minTouch + 4,
     borderWidth: 1,
-    borderColor: color.neutral[200],
-    borderRadius: radius.card,
-    paddingHorizontal: spacing[3],
-    fontSize: fontSize.base,
+    borderColor: color.border.input,
+    borderRadius: radius.inner,
+    paddingHorizontal: spacing[4],
+    ...text.body,
     color: color.neutral[900],
-    backgroundColor: color.white,
+    backgroundColor: color.secondary,
   },
-  inputError: { borderColor: color.danger },
-  error: { ...fonts.regular, color: color.danger, fontSize: fontSize.sm },
-  hint: { ...fonts.regular, color: color.neutral[600], fontSize: fontSize.sm },
+  numeric: { fontVariant: ['tabular-nums'] },
+  inputWithSuffix: { paddingRight: spacing[10] },
+  inputDisabled: { backgroundColor: color.disabledBg, color: color.disabledFg },
+  inputError: { borderColor: color.border.inputError },
+  suffix: {
+    ...text.body,
+    position: 'absolute',
+    right: spacing[4],
+    top: 0,
+    bottom: 0,
+    textAlignVertical: 'center',
+    lineHeight: minTouch + 4,
+    color: color.neutral[600],
+  },
+  error: { ...text.secondary, color: color.status.danger.fg },
+  hint: { ...text.caption },
 });

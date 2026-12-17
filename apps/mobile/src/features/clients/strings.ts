@@ -1,4 +1,6 @@
 export const clientsStrings = {
+  count: (n: number) => `${n} khách`,
+  clientEyebrow: 'Khách',
   search: 'Tìm theo tên hoặc SĐT',
   empty: 'Chưa có khách nào.',
   noMatch: 'Không tìm thấy khách phù hợp.',

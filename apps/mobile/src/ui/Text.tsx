@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { color, fontSize, spacing, fonts } from './tokens';
+import { color, text } from './tokens';
 
+/** Tiêu đề trong nội dung (không phải header màn hình — dùng `Screen title`). */
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <Text accessibilityRole="header" style={styles.title}>
+    <Text accessibilityRole="header" style={text.titlePushed}>
       {children}
     </Text>
   );
 }
 
+/** Nhãn nhóm: 12 / 700 / HOA / muted. */
 export function SectionHeader({ children }: { children: ReactNode }) {
   return (
-    <Text accessibilityRole="header" style={styles.section}>
+    <Text accessibilityRole="header" style={text.sectionLabel}>
       {children}
     </Text>
   );
@@ -35,16 +37,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  error: { ...fonts.regular, fontSize: fontSize.sm, color: color.dangerFg },
-  title: { ...fonts.display, fontSize: 28, lineHeight: 36, color: color.neutral[900] },
-  section: {
-    ...fonts.bold,
-    marginTop: spacing[2],
-    fontSize: fontSize.sm,
-    color: color.neutral[600],
-    textTransform: 'uppercase',
-  },
-  body: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[800] },
-  muted: { ...fonts.regular, color: color.neutral[600], fontSize: fontSize.sm },
-  strong: { ...fonts.bold, fontSize: fontSize.base, color: color.neutral[900] },
+  error: { ...text.secondary, color: color.status.danger.fg },
+  body: { ...text.body },
+  muted: { ...text.secondary },
+  strong: { ...text.rowPrimary },
 });

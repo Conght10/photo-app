@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { QueryState } from '@/lib/query-state';
 import { Button } from './Button';
+import { EmptyState } from './EmptyState';
 import { Body, Strong } from './Text';
 import { commonStrings } from './strings';
 import { color, radius, spacing } from './tokens';
@@ -21,6 +22,8 @@ export function QueryView<T>({ state, onRetry, isEmpty, empty, children }: Props
   if (isEmpty?.(state.data) && empty) return <>{empty}</>;
   return <>{children(state.data)}</>;
 }
+
+export { EmptyState };
 
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
@@ -42,15 +45,6 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
       <Strong>{commonStrings.errorTitle}</Strong>
       <Body muted>{commonStrings.errorBody}</Body>
       <Button label={commonStrings.retry} variant="secondary" compact onPress={onRetry} />
-    </View>
-  );
-}
-
-export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
-  return (
-    <View style={styles.center}>
-      <Body muted>{text}</Body>
-      {action}
     </View>
   );
 }

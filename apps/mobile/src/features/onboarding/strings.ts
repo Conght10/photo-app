@@ -37,4 +37,9 @@ export const onboardingStrings = {
     'Đã quá 10 phút từ lúc đăng nhập nên cần xác thực lại. Bấm "Để sau" rồi thêm trong Cài đặt › Nhận cọc.',
   laterNote: 'Nếu để sau, khách chưa cọc được cho tới khi bạn thêm. App sẽ nhắc ở màn Hôm nay.',
   finish: 'Hoàn tất',
+  leaveA11y: 'Thoát thiết lập',
+  leaveTitle: 'Thoát thiết lập?',
+  leaveBody: 'Bạn sẽ được đăng xuất. Lần sau đăng nhập lại, app đưa bạn về đúng bước đang làm dở.',
+  leaveStay: 'Ở lại',
+  leaveConfirm: 'Thoát',
 } as const;

@@ -1,23 +1,27 @@
 // UI: M2 — thiết lập lần đầu (3 bước). docs/19: nút chính ở chân màn (vùng ngón cái), xem trước kết quả ngay.
 import { computeDepositVnd, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { useAuth } from '@/data/auth';
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { auth, useAuth } from '@/data/auth';
+import { pushDevice } from '@/data/push';
 import { ownerStore } from '@/data/store';
 import { useBankForm } from '@/features/settings/BankForm';
 import { formatDuration } from '@/lib/datetime';
 import { appUrl, dataSource } from '@/lib/env';
-import { parsePositiveVnd } from '@/lib/money-input';
+import { formatMoneyInput, parsePositiveVnd } from '@/lib/money-input';
 import { Banner } from '@/ui/Banner';
+import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { Checkbox } from '@/ui/Checkbox';
 import { Choice } from '@/ui/Choice';
 import { Screen } from '@/ui/Screen';
-import { Body, ErrorText, Title } from '@/ui/Text';
+import { TopBarAction } from '@/ui/ScreenTopBar';
+import { Body, ErrorText, SectionHeader } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
+import { color, fonts, radius, spacing, text } from '@/ui/tokens';
 import { suggestSlug } from './slug';
 import { DEFAULT_DEPOSIT_PERCENT, onboardingStrings as s } from './strings';
 import { useSlugStatus, type SlugStatus as SlugState } from './use-slug-status';
@@ -31,34 +35,85 @@ function firstStep(): Step {
   return ownerStore.getState().data ? 2 : 1;
 }
 
-export function SetupScreen() {
-  const [step, setStep] = useState<Step>(firstStep);
-  const finish = () => router.replace('/share');
-  if (step === 1) return <StepProfile onNext={() => setStep(2)} />;
-  // Hồ sơ đã tạo trên server thì không quay lại bước 1 (slug đổi ở Cài đặt, có luật 30 ngày — BF-12).
-  const back = dataSource === 'mock' ? () => setStep(1) : undefined;
-  if (step === 2) return <StepPackage onNext={() => setStep(3)} onBack={back} />;
-  return <StepBank onDone={finish} />;
+/** Thoát thiết lập = đăng xuất rồi về màn giới thiệu; lần sau đăng nhập lại sẽ vào đúng bước còn thiếu (BF-01). */
+function leaveSetup() {
+  Alert.alert(s.leaveTitle, s.leaveBody, [
+    { text: s.leaveStay, style: 'cancel' },
+    {
+      text: s.leaveConfirm,
+      style: 'destructive',
+      onPress: () => {
+        // Gỡ token của máy này trước, khi phiên còn hiệu lực (giống Cài đặt › Đăng xuất).
+        void pushDevice
+          .release()
+          .then(() => auth.signOut())
+          .then(() => {
+            ownerStore.clear();
+            router.replace('/login');
+          });
+      },
+    },
+  ]);
 }
 
-/** Khung chung cho mỗi bước: tiến trình → tiêu đề → một dòng giải thích → nội dung; nút ở chân. */
+/** Gói đã tạo ở bước 2 (để quay lại từ bước 3 thì sửa gói đó, không tạo thêm gói trùng). */
+type SavedPackage = { id: string | null; name: string; price: string; duration: (typeof DURATIONS)[number] };
+
+export function SetupScreen() {
+  const [step, setStep] = useState<Step>(firstStep);
+  const saved = useRef<SavedPackage | null>(null);
+  const finish = () => router.replace('/share?from=setup');
+  // Bước 1 (và bước 2 khi hồ sơ đã có trên server — không quay lại bước 1, slug đổi ở Cài đặt, luật 30 ngày BF-12) → thoát thiết lập.
+  const back =
+    step === 3
+      ? () => setStep(2)
+      : step === 2 && dataSource === 'mock'
+        ? () => setStep(1)
+        : leaveSetup;
+  // Nút Back phần cứng làm đúng như nút quay lại trên màn hình.
+  const backRef = useRef(back);
+  backRef.current = back;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      backRef.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+  if (step === 1) return <StepProfile onNext={() => setStep(2)} onBack={back} />;
+  if (step === 2) return <StepPackage saved={saved} onNext={() => setStep(3)} onBack={back} />;
+  return <StepBank onDone={finish} onBack={back} />;
+}
+
+/** Khung chung cho mỗi bước: eyebrow tiến trình → tiêu đề → một dòng giải thích → nội dung; nút ở thanh nổi. */
 function StepFrame({
   step,
   title,
   intro,
-  footer,
+  bar,
+  back,
+  topRight,
   children,
 }: {
   step: Step;
   title: string;
   intro: string;
-  footer: ReactNode;
+  bar: ReactNode;
+  /** Nút quay lại (icon ở góc trái): bước trước, hoặc thoát thiết lập ở bước đầu. */
+  back: () => void;
+  /** Hành động chữ nhỏ ở góc phải (vd. "Để sau"). */
+  topRight?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Screen footer={footer}>
-      <View style={styles.progressRow}>
-        <Text style={styles.progressText}>{s.progress(step)}</Text>
+    <Screen
+      back={back}
+      {...(step === 1 || (step === 2 && dataSource !== 'mock') ? { backLabel: s.leaveA11y } : {})}
+      topRight={topRight}
+      eyebrow={s.progress(step)}
+      title={title}
+      subtitle={intro}
+      headerExtra={
         <View
           style={styles.track}
           accessibilityRole="progressbar"
@@ -67,15 +122,15 @@ function StepFrame({
         >
           <View style={[styles.fill, { width: `${(step / 3) * 100}%` }]} />
         </View>
-      </View>
-      <Title>{title}</Title>
-      <Body muted>{intro}</Body>
+      }
+      bottomBar={<BottomBar>{bar}</BottomBar>}
+    >
       {children}
     </Screen>
   );
 }
 
-function StepProfile({ onNext }: { onNext: () => void }) {
+function StepProfile({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   // Đăng nhập bằng Google → điền sẵn tên (ADR-018); thợ vẫn sửa được.
   const fullName = useAuth().user?.fullName ?? '';
   const [name, setName] = useState(fullName);
@@ -114,24 +169,32 @@ function StepProfile({ onNext }: { onNext: () => void }) {
   return (
     <StepFrame
       step={1}
+      back={onBack}
       title={s.step1Title}
       intro={s.step1Intro}
-      footer={
+      bar={
         <>
           {saveError ? <ErrorText>{saveError}</ErrorText> : null}
-          <Button label={commonStrings.next} onPress={() => void next()} loading={saving} />
+          <Button
+            size="lg"
+            label={commonStrings.next}
+            onPress={() => void next()}
+            loading={saving}
+          />
         </>
       }
     >
-      <TextField
-        label={s.displayName}
-        value={name}
-        onChangeText={setName}
-        placeholder={s.displayNamePlaceholder}
-        error={errors.name ?? null}
-      />
-      <View style={styles.preview}>
-        <Text style={styles.previewLabel}>{s.linkPreview}</Text>
+      <Card>
+        <TextField
+          label={s.displayName}
+          value={name}
+          onChangeText={setName}
+          placeholder={s.displayNamePlaceholder}
+          error={errors.name ?? null}
+        />
+      </Card>
+      <Card style={styles.preview}>
+        <SectionHeader>{s.linkPreview}</SectionHeader>
         <Text style={styles.previewUrl} numberOfLines={1}>
           {host}/<Text style={styles.previewSlug}>{effectiveSlug || '…'}</Text>
         </Text>
@@ -147,20 +210,22 @@ function StepProfile({ onNext }: { onNext: () => void }) {
             }}
           />
         ) : null}
-      </View>
-      {editingSlug ? (
-        <TextField
-          label={s.slug}
-          value={slug}
-          onChangeText={(t) => setSlug(t.toLowerCase())}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoFocus
-        />
-      ) : null}
-      {errors.slug && slugState !== 'ok' ? <ErrorText>{errors.slug}</ErrorText> : null}
-      <Checkbox label={s.terms} checked={agreed} onChange={setAgreed} />
-      {errors.terms ? <ErrorText>{errors.terms}</ErrorText> : null}
+        {editingSlug ? (
+          <TextField
+            label={s.slug}
+            value={slug}
+            onChangeText={(t) => setSlug(t.toLowerCase())}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoFocus
+          />
+        ) : null}
+        {errors.slug && slugState !== 'ok' ? <ErrorText>{errors.slug}</ErrorText> : null}
+      </Card>
+      <Card>
+        <Checkbox label={s.terms} checked={agreed} onChange={setAgreed} />
+        {errors.terms ? <ErrorText>{errors.terms}</ErrorText> : null}
+      </Card>
     </StepFrame>
   );
 }
@@ -183,12 +248,20 @@ function SlugStatus({ state }: { state: SlugState }) {
   );
 }
 
-function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: (() => void) | undefined }) {
+function StepPackage({
+  saved,
+  onNext,
+  onBack,
+}: {
+  saved: MutableRefObject<SavedPackage | null>;
+  onNext: () => void;
+  onBack: () => void;
+}) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [price, setPrice] = useState('');
-  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>('120');
+  const [name, setName] = useState(saved.current?.name ?? '');
+  const [price, setPrice] = useState(saved.current?.price ?? '');
+  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(saved.current?.duration ?? '120');
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
   const priceVnd = parsePositiveVnd(price);
 
@@ -200,76 +273,87 @@ function StepPackage({ onNext, onBack }: { onNext: () => void; onBack: (() => vo
     if (Object.keys(e).length > 0 || priceVnd === null) return;
     setSaving(true);
     setSaveError(null);
-    const r = await ownerStore.createFirstPackage({
-      name: name.trim(),
-      priceVnd,
-      durationMin: Number(duration),
-    });
+    const input = { name: name.trim(), priceVnd, durationMin: Number(duration) };
+    const prev = saved.current;
+    // Quay lại từ bước 3: sửa gói vừa tạo thay vì tạo thêm gói trùng.
+    const r = prev
+      ? prev.id
+        ? await ownerStore.savePackage({ id: prev.id, ...input, depositPercent: DEFAULT_DEPOSIT_PERCENT })
+        : { ok: true as const }
+      : await ownerStore.createFirstPackage(input);
     setSaving(false);
-    if (r.ok) onNext();
-    else setSaveError(commonStrings.repoErrors[r.error]);
+    if (!r.ok) {
+      setSaveError(commonStrings.repoErrors[r.error]);
+      return;
+    }
+    const id =
+      prev?.id ??
+      ownerStore
+        .getState()
+        .data?.packages.filter((p) => p.name === input.name && p.priceVnd === priceVnd).at(-1)?.id ??
+      null;
+    saved.current = { id, name, price, duration };
+    onNext();
   };
   const nextButton = (
-    <Button label={commonStrings.next} onPress={() => void next()} loading={saving} />
+    <Button size="lg" label={commonStrings.next} onPress={() => void next()} loading={saving} />
   );
 
   return (
     <StepFrame
       step={2}
+      back={onBack}
       title={s.step2Title}
       intro={s.step2Intro}
-      footer={
+      bar={
         <>
           {saveError ? <ErrorText>{saveError}</ErrorText> : null}
-          {onBack ? (
-            <View style={styles.footerRow}>
-              <View style={styles.footerBack}>
-                <Button label={commonStrings.back} variant="secondary" onPress={onBack} />
-              </View>
-              <View style={styles.footerNext}>{nextButton}</View>
-            </View>
-          ) : (
-            nextButton
-          )}
+          {nextButton}
         </>
       }
     >
-      <TextField
-        label={s.packageName}
-        value={name}
-        onChangeText={setName}
-        placeholder={s.packageNamePlaceholder}
-        error={errors.name ?? null}
-      />
-      <TextField
-        label={s.price}
-        value={price}
-        onChangeText={setPrice}
-        keyboardType="number-pad"
-        placeholder={s.pricePlaceholder}
-        error={errors.price ?? null}
-        {...(priceVnd !== null
-          ? {
-              hint: s.pricePreview(
-                formatVnd(priceVnd),
-                formatVnd(computeDepositVnd(priceVnd, DEFAULT_DEPOSIT_PERCENT)),
-              ),
-            }
-          : {})}
-      />
-      <Text style={styles.fieldLabel}>{s.duration}</Text>
-      <Choice
-        label={s.duration}
-        value={duration}
-        options={DURATIONS.map((d) => ({ value: d, label: formatDuration(Number(d)) }))}
-        onChange={setDuration}
-      />
+      <Card>
+        <TextField
+          label={s.packageName}
+          value={name}
+          onChangeText={setName}
+          placeholder={s.packageNamePlaceholder}
+          error={errors.name ?? null}
+        />
+        <TextField
+          label={s.price}
+          value={price}
+          onChangeText={(t) => {
+            setPrice(formatMoneyInput(t));
+            // Hết lỗi ngay khi giá trị hợp lệ.
+            if (parsePositiveVnd(t) !== null) setErrors((e) => ({ ...(e.name ? { name: e.name } : {}) }));
+          }}
+          keyboardType="number-pad"
+          placeholder={s.pricePlaceholder}
+          error={errors.price ?? null}
+          {...(priceVnd !== null
+            ? {
+                hint: s.pricePreview(
+                  formatVnd(priceVnd),
+                  formatVnd(computeDepositVnd(priceVnd, DEFAULT_DEPOSIT_PERCENT)),
+                ),
+              }
+            : {})}
+        />
+        <Text style={styles.fieldLabel}>{s.duration}</Text>
+        <Choice
+          label={s.duration}
+          value={duration}
+          options={DURATIONS.map((d) => ({ value: d, label: formatDuration(Number(d)) }))}
+          onChange={setDuration}
+        />
+      </Card>
       <Banner tone="info" text={s.defaultHours} />
     </StepFrame>
   );
 }
 
-function StepBank({ onDone }: { onDone: () => void }) {
+function StepBank({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { fields, submit } = useBankForm((v) => {
@@ -289,61 +373,38 @@ function StepBank({ onDone }: { onDone: () => void }) {
   return (
     <StepFrame
       step={3}
+      back={onBack}
+      topRight={<TopBarAction label={s.later} onPress={onDone} />}
       title={s.step3Title}
       intro={s.step3Body}
-      footer={
+      bar={
         <>
           {saveError ? <ErrorText>{saveError}</ErrorText> : null}
-          <Button label={s.finish} onPress={submit} loading={saving} />
-          <Button label={s.later} variant="ghost" onPress={onDone} />
+          <Button size="lg" label={s.finish} onPress={submit} loading={saving} />
         </>
       }
     >
-      {fields}
+      <Card>{fields}</Card>
       <Body muted>{s.laterNote}</Body>
     </StepFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  progressText: {
-    ...fonts.semibold,
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-    fontVariant: ['tabular-nums'],
-  },
   track: {
-    flex: 1,
-    height: 4,
+    height: 8,
+    marginTop: spacing[2],
     borderRadius: radius.pill,
-    backgroundColor: color.neutral[200],
+    backgroundColor: color.divider,
     overflow: 'hidden',
   },
-  fill: { height: 4, backgroundColor: color.primary },
-  preview: {
-    gap: spacing[1],
-    padding: spacing[4],
-    paddingBottom: spacing[2],
-    borderRadius: radius.card,
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
-  previewLabel: {
-    ...fonts.bold,
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-    textTransform: 'uppercase',
-  },
-  previewUrl: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[600] },
-  previewSlug: { ...fonts.semibold, color: color.neutral[900] },
-  status: { ...fonts.medium, fontSize: fontSize.sm },
-  ok: { color: color.successFg },
-  bad: { color: color.dangerFg },
+  fill: { height: 8, borderRadius: radius.pill, backgroundColor: color.ink },
+  preview: { gap: spacing[1] },
+  previewUrl: { ...text.body, ...text.numeric, ...fonts.regular, color: color.neutral[600] },
+  previewSlug: { ...fonts.bold, color: color.neutral[900] },
+  status: { ...text.secondary },
+  ok: { color: color.status.success.fg },
+  bad: { color: color.status.danger.fg },
   neutral: { color: color.neutral[600] },
-  fieldLabel: { ...fonts.semibold, color: color.neutral[800], fontSize: fontSize.sm },
-  footerRow: { flexDirection: 'row', gap: spacing[2] },
-  footerBack: { flex: 1 },
-  footerNext: { flex: 2 },
+  fieldLabel: { ...text.chip, color: color.neutral[900] },
 });

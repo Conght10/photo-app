@@ -5,47 +5,58 @@ import { useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { useProfile } from '@/data/store';
 import { Banner } from '@/ui/Banner';
+import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { QrCode } from '@/ui/QrCode';
 import { Screen } from '@/ui/Screen';
-import { Body, Title } from '@/ui/Text';
+import { TopBarAction } from '@/ui/ScreenTopBar';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize, fonts } from '@/ui/tokens';
+import { color, radius, spacing, text } from '@/ui/tokens';
 import { shareStrings as s } from './strings';
 
-export function ShareScreen() {
+export function ShareScreen({ afterSetup = false }: { afterSetup?: boolean }) {
   const profile = useProfile();
   const link = `${profile.appUrl}/${profile.slug}`;
   const [copied, setCopied] = useState(false);
 
   return (
     <Screen
-      footer={
-        <Button label={s.done} variant="secondary" onPress={() => router.replace('/today')} />
+      eyebrow={commonStrings.tabs.settings}
+      title={s.title}
+      titleLong
+      subtitle={s.body}
+      // Sau thiết lập không có màn trước để quay lại → "Xong" ở góc phải; từ Cài đặt → nút quay lại icon.
+      {...(afterSetup
+        ? { topRight: <TopBarAction label={s.done} onPress={() => router.replace('/today')} /> }
+        : { back: true })}
+      bottomBar={
+        <BottomBar>
+          <Button
+            size="lg"
+            label={s.share}
+            onPress={() => {
+              void Share.share({ message: s.shareMessage(link) });
+            }}
+          />
+        </BottomBar>
       }
     >
-      <Title>{s.title}</Title>
-      <Body muted>{s.body}</Body>
       <Card>
         <Text selectable style={styles.link}>
           {link}
         </Text>
+        <Button
+          compact
+          variant="secondary"
+          label={s.copy}
+          onPress={() => {
+            void Clipboard.setStringAsync(link).then(() => setCopied(true));
+          }}
+        />
       </Card>
       {copied ? <Banner tone="info" text={commonStrings.copied} /> : null}
-      <Button
-        label={s.copy}
-        onPress={() => {
-          void Clipboard.setStringAsync(link).then(() => setCopied(true));
-        }}
-      />
-      <Button
-        label={s.share}
-        variant="secondary"
-        onPress={() => {
-          void Share.share({ message: s.shareMessage(link) });
-        }}
-      />
+      {/* Mã cần quét: luôn nằm trên nền trắng đặc (ADR-019), không trong mờ */}
       <View style={styles.qr}>
         <QrCode value={link} accessibilityLabel={s.qrA11y} />
       </View>
@@ -54,6 +65,12 @@ export function ShareScreen() {
 }
 
 const styles = StyleSheet.create({
-  link: { ...fonts.bold, fontSize: fontSize.lg, color: color.primary },
-  qr: { alignItems: 'center', padding: 16, backgroundColor: color.white, borderRadius: 8 },
+  link: { ...text.body, ...text.numeric, fontSize: 18, lineHeight: 26, color: color.ink },
+  qr: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    padding: spacing[4],
+    backgroundColor: color.white,
+    borderRadius: radius.card,
+  },
 });

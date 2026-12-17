@@ -95,3 +95,125 @@ export function BellIcon({ size = 22, color }: IconProps) {
     </Svg>
   );
 }
+
+export function PhoneIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M5 4.5h3.5l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5z"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}
+
+export function ChatIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"
+        {...stroke(color)}
+      />
+    </Svg>
+  );
+}
+
+export function PinIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M12 20.5s6.5-5.6 6.5-10.5a6.5 6.5 0 0 0-13 0c0 4.9 6.5 10.5 6.5 10.5z" {...stroke(color)} />
+      <Circle cx={12} cy={10} r={2.4} {...stroke(color)} />
+    </Svg>
+  );
+}
+
+export function SearchIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Circle cx={11} cy={11} r={6.5} {...stroke(color)} />
+      <Path d="m16 16 4 4" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Mũi tên quay lại (chevron trái) — dùng trong `BackButton`. */
+export function ChevronLeftIcon({ size = 22, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M15 5l-7 7 7 7" {...stroke(color)} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+export function ChevronRightIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M9 5l7 7-7 7" {...stroke(color)} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+/** Chờ cọc, hết hạn giữ chỗ. */
+export function ClockIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Circle cx={12} cy={12} r={8.5} {...stroke(color)} />
+      <Path d="M12 7.5V12l3 2" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Đã xác nhận, đã chụp xong, ô được chọn. */
+export function CheckIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M5 12.5l4.5 4.5L19 7.5" {...stroke(color)} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+/** Đóng, huỷ. */
+export function CloseIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M6 6l12 12M18 6L6 18" {...stroke(color)} strokeWidth={2} />
+    </Svg>
+  );
+}
+
+/** Chờ bạn duyệt. */
+export function HourglassIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M7 4h10M7 20h10M8 4v3.5a4 4 0 0 0 1.6 3.2L12 12l2.4-1.3A4 4 0 0 0 16 7.5V4M8 20v-3.5a4 4 0 0 1 1.6-3.2L12 12l2.4 1.3A4 4 0 0 1 16 16.5V20" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Khách không đến. */
+export function UserOffIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Circle cx={10} cy={8.5} r={3.5} {...stroke(color)} />
+      <Path d="M3.5 19.5c.6-3.2 3-5 6.5-5 1 0 1.9.15 2.7.45M16 16l5 5M21 16l-5 5" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Cảnh báo, lỗi. */
+export function AlertIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M12 4.5 3.5 19h17zM12 10v4M12 16.8v.01" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Trạng thái trống. */
+export function InboxIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M4 13.5 6.5 5.5h11L20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18zM4 13.5h4.5a3.5 3.5 0 0 0 7 0H20" {...stroke(color)} />
+    </Svg>
+  );
+}

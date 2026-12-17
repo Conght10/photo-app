@@ -10,7 +10,7 @@ import {
 } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { DEFAULT_TZ, formatDayShort, formatDuration, formatTimeRange } from '@/lib/datetime';
 import {
   ownerStore,
@@ -24,12 +24,14 @@ import type { AvailabilityRule } from '@/data/types';
 import { commonStrings } from '@/ui/strings';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
+import { BOTTOM_BAR_SUMMARY_CLEARANCE, BottomBar } from '@/ui/BottomBar';
+import { Card } from '@/ui/Card';
+import { Checkbox } from '@/ui/Checkbox';
 import { Choice } from '@/ui/Choice';
 import { DayStrip } from '@/ui/DayStrip';
 import { Screen } from '@/ui/Screen';
 import { Body, ErrorText, SectionHeader } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { color, fontSize, fonts } from '@/ui/tokens';
 import { ClientPicker } from './ClientPicker';
 import {
   freeStartTimes,
@@ -101,6 +103,16 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
     () => freeStartTimes(values.date, durationMin, rules, existing, nowMs),
     [values.date, durationMin, rules, existing, nowMs],
   );
+  // Ngày làm việc nhưng không còn giờ trống cho gói đang chọn → nhãn "Kín" (ngày nghỉ hiện "Nghỉ").
+  const fullDays = useMemo(
+    () =>
+      new Set(
+        days.filter(
+          (d) => !isDayOff(d) && freeStartTimes(d, durationMin, rules, existing, nowMs).length === 0,
+        ),
+      ),
+    [days, isDayOff, durationMin, rules, existing, nowMs],
+  );
   const outsideHours =
     customTime && !isWithinAvailability(values.date, values.time, durationMin, rules);
 
@@ -149,130 +161,140 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
     else setSaveError(commonStrings.repoErrors[r.error]);
   };
 
+  const packageDeposit = selectedPkg
+    ? formatVnd(computeDepositVnd(selectedPkg.priceVnd, selectedPkg.depositPercent))
+    : undefined;
+
   return (
     <Screen
-      footer={
-        <>
-          <Text style={[styles.summary, !summary && styles.summaryMuted]} numberOfLines={2}>
-            {summary ?? s.summaryIncomplete}
-          </Text>
+      back
+      eyebrow={s.manualEyebrow}
+      title={s.manualHeading}
+      titleLong
+      bottomBarClearance={BOTTOM_BAR_SUMMARY_CLEARANCE}
+      bottomBar={
+        <BottomBar summary={summary ?? s.summaryIncomplete} muted={!summary}>
           {saveError ? <ErrorText>{saveError}</ErrorText> : null}
-          <Button label={s.saveBooking} onPress={() => void save()} loading={saving} />
-        </>
+          <Button size="lg" label={s.saveBooking} onPress={() => void save()} loading={saving} />
+        </BottomBar>
       }
     >
-      <SectionHeader>{s.client}</SectionHeader>
-      <ClientPicker
-        clients={clients}
-        value={values.client}
-        onChange={(client) => set({ client })}
-        error={errors.client}
-      />
+      <Card style={styles.section}>
+        <SectionHeader>{s.client}</SectionHeader>
+        <ClientPicker
+          clients={clients}
+          value={values.client}
+          onChange={(client) => set({ client })}
+          error={errors.client}
+        />
+      </Card>
 
-      <SectionHeader>{s.package}</SectionHeader>
-      <Choice
-        label={s.package}
-        value={values.packageId}
-        options={[
-          ...packages.map((p) => ({ value: p.id, label: p.name })),
-          { value: 'custom', label: s.customPackage },
-        ]}
-        onChange={(packageId) => {
-          set({ packageId, time: customTime ? values.time : '' });
-        }}
-      />
-      {selectedPkg ? (
-        <Body muted>
-          {s.packageMeta(
-            formatVnd(selectedPkg.priceVnd),
-            formatDuration(selectedPkg.durationMin),
-            formatVnd(computeDepositVnd(selectedPkg.priceVnd, selectedPkg.depositPercent)),
-          )}
-        </Body>
-      ) : null}
-      {values.packageId === 'custom' ? (
-        <>
+      <Card style={styles.section}>
+        <SectionHeader>{s.package}</SectionHeader>
+        <Choice
+          label={s.package}
+          value={values.packageId}
+          options={[
+            ...packages.map((p) => ({ value: p.id, label: p.name })),
+            { value: 'custom', label: s.customPackage },
+          ]}
+          onChange={(packageId) => {
+            set({ packageId, time: customTime ? values.time : '' });
+          }}
+        />
+        {selectedPkg ? (
+          <Body muted>
+            {s.packageMeta(
+              formatVnd(selectedPkg.priceVnd),
+              formatDuration(selectedPkg.durationMin),
+              packageDeposit ?? '',
+            )}
+          </Body>
+        ) : null}
+        {values.packageId === 'custom' ? (
+          <>
+            <TextField
+              label={s.customName}
+              value={values.customName}
+              onChangeText={(customName) => set({ customName })}
+            />
+            <TextField
+              label={s.customPrice}
+              value={values.customPrice}
+              onChangeText={(customPrice) => set({ customPrice })}
+              keyboardType="number-pad"
+              error={errors.customPrice ?? null}
+            />
+          </>
+        ) : null}
+        {errors.package ? <ErrorText>{errors.package}</ErrorText> : null}
+      </Card>
+
+      <Card style={styles.section}>
+        <SectionHeader>{s.date}</SectionHeader>
+        <DayStrip
+          days={days}
+          selected={values.date}
+          onSelect={pickDate}
+          isDayOff={isDayOff}
+          isFull={(d) => fullDays.has(d)}
+          a11yLabel={s.dateA11y}
+        />
+      </Card>
+
+      <Card style={styles.section}>
+        <SectionHeader>{s.freeTimes}</SectionHeader>
+        {free.length === 0 && !customTime ? <Body muted>{s.noFreeTimes}</Body> : null}
+        <Choice
+          label={s.freeTimes}
+          value={customTime ? OTHER_TIME : values.time || null}
+          options={[
+            ...free.map((t) => ({ value: t, label: t })),
+            { value: OTHER_TIME, label: s.otherTime },
+          ]}
+          onChange={(t) => {
+            setCustomTime(t === OTHER_TIME);
+            set({ time: t === OTHER_TIME ? '' : t });
+            setErrors(withoutTimeError);
+          }}
+        />
+        {customTime ? (
           <TextField
-            label={s.customName}
-            value={values.customName}
-            onChangeText={(customName) => set({ customName })}
+            label={s.time}
+            value={values.time}
+            onChangeText={(time) => set({ time })}
+            keyboardType="numbers-and-punctuation"
+            placeholder={s.timePlaceholder}
+            maxLength={5}
+            autoFocus
           />
+        ) : null}
+        {errors.time ? <Banner tone="danger" text={errors.time} /> : null}
+        {outsideHours && TIME_RE.test(values.time) ? <Banner text={s.outsideHours} /> : null}
+      </Card>
+
+      <Card style={styles.section}>
+        <Checkbox
+          label={s.depositPaid}
+          hint={s.depositPaidHint}
+          {...(packageDeposit ? { trailing: packageDeposit } : {})}
+          checked={values.depositState === 'paid'}
+          onChange={(on) => pickDeposit(on ? 'paid' : 'none')}
+        />
+        {values.depositState === 'paid' ? (
           <TextField
-            label={s.customPrice}
-            value={values.customPrice}
-            onChangeText={(customPrice) => set({ customPrice })}
+            label={s.depositReceived}
+            value={values.depositReceived}
+            onChangeText={(depositReceived) => set({ depositReceived })}
             keyboardType="number-pad"
-            error={errors.customPrice ?? null}
+            error={errors.depositReceived ?? null}
           />
-        </>
-      ) : null}
-      {errors.package ? <ErrorText>{errors.package}</ErrorText> : null}
-
-      <SectionHeader>{s.dateTime}</SectionHeader>
-      <DayStrip
-        days={days}
-        selected={values.date}
-        onSelect={pickDate}
-        isDimmed={isDayOff}
-        a11yLabel={s.dateA11y}
-      />
-      {free.length === 0 && !customTime ? <Body muted>{s.noFreeTimes}</Body> : null}
-      <Choice
-        label={s.freeTimes}
-        value={customTime ? OTHER_TIME : values.time || null}
-        options={[
-          ...free.map((t) => ({ value: t, label: t })),
-          { value: OTHER_TIME, label: s.otherTime },
-        ]}
-        onChange={(t) => {
-          setCustomTime(t === OTHER_TIME);
-          set({ time: t === OTHER_TIME ? '' : t });
-          setErrors(withoutTimeError);
-        }}
-      />
-      {customTime ? (
-        <TextField
-          label={s.time}
-          value={values.time}
-          onChangeText={(time) => set({ time })}
-          keyboardType="numbers-and-punctuation"
-          placeholder={s.timePlaceholder}
-          maxLength={5}
-          autoFocus
-        />
-      ) : null}
-      {errors.time ? <Banner tone="danger" text={errors.time} /> : null}
-      {outsideHours && TIME_RE.test(values.time) ? <Banner text={s.outsideHours} /> : null}
-
-      <SectionHeader>{s.depositState}</SectionHeader>
-      <Choice
-        label={s.depositState}
-        value={values.depositState}
-        options={[
-          { value: 'none', label: s.depositNone },
-          { value: 'paid', label: s.depositPaid },
-        ]}
-        onChange={pickDeposit}
-      />
-      {values.depositState === 'paid' ? (
-        <TextField
-          label={s.depositReceived}
-          value={values.depositReceived}
-          onChangeText={(depositReceived) => set({ depositReceived })}
-          keyboardType="number-pad"
-          error={errors.depositReceived ?? null}
-        />
-      ) : null}
+        ) : null}
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  summary: {
-    ...fonts.semibold,
-    fontSize: fontSize.sm,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
-  summaryMuted: { ...fonts.regular, color: color.neutral[600] },
+  section: { gap: 10, paddingVertical: 14, paddingHorizontal: 16 },
 });

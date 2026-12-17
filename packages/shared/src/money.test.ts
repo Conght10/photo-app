@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeDepositVnd, formatVnd } from './money';
+import { computeDepositVnd, formatVnd, isValidPackagePriceVnd, MAX_PRICE_VND } from './money';
 
 describe('computeDepositVnd (BR-01)', () => {
   it.each([
@@ -52,5 +52,20 @@ describe('formatVnd', () => {
 
   it('rejects non-integers', () => {
     expect(() => formatVnd(1.5)).toThrow();
+  });
+});
+
+describe('isValidPackagePriceVnd (0 ₫ bị chặn)', () => {
+  it('rejects 0, negatives, fractions and values above the max', () => {
+    expect(isValidPackagePriceVnd(0)).toBe(false);
+    expect(isValidPackagePriceVnd(-1000)).toBe(false);
+    expect(isValidPackagePriceVnd(1500.5)).toBe(false);
+    expect(isValidPackagePriceVnd(Number.NaN)).toBe(false);
+    expect(isValidPackagePriceVnd(MAX_PRICE_VND + 1)).toBe(false);
+  });
+  it('accepts positive integers up to the max', () => {
+    expect(isValidPackagePriceVnd(1)).toBe(true);
+    expect(isValidPackagePriceVnd(1_500_000)).toBe(true);
+    expect(isValidPackagePriceVnd(MAX_PRICE_VND)).toBe(true);
   });
 });

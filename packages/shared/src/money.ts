@@ -37,3 +37,11 @@ export function formatVnd(amountVnd: number): string {
   const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `${sign}${grouped} ₫`;
 }
+
+/**
+ * Giá gói chụp hợp lệ: số nguyên VND, **> 0** (chủ repo chốt: gói 0 ₫ bị chặn ở mọi nơi) và ≤ MAX_PRICE_VND.
+ * Dùng chung cho bước thiết lập 2, màn Gói chụp và nhập tay ở "Tạo lịch". (DB vẫn cho 0 — check 0..1e9 — nên chặn ở app.)
+ */
+export function isValidPackagePriceVnd(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0 && value <= MAX_PRICE_VND;
+}

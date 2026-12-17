@@ -12,6 +12,8 @@ type Props = {
   radius?: number;
   /** Kính dạng tương tác (iOS 26 phản hồi khi chạm) — cho nút nổi. */
   interactive?: boolean;
+  /** Chữ nằm trên kính (thanh CTA có tóm tắt): thêm lớp phủ trắng đậm hơn dưới chữ để giữ tương phản ≥ 4.5:1. */
+  strongTint?: boolean;
 };
 
 /**
@@ -23,6 +25,7 @@ export function GlassSurface({
   style,
   radius = radii.glass,
   interactive = false,
+  strongTint = false,
 }: Props) {
   const reduceTransparency = useReduceTransparency();
   const mode = resolveGlassMode({
@@ -35,6 +38,7 @@ export function GlassSurface({
   if (mode === 'liquid') {
     return (
       <GlassView glassEffectStyle="regular" isInteractive={interactive} style={shape}>
+        {strongTint ? <View style={[StyleSheet.absoluteFill, styles.strongTint]} pointerEvents="none" /> : null}
         {children}
       </GlassView>
     );
@@ -42,7 +46,10 @@ export function GlassSurface({
   if (mode === 'blur') {
     return (
       <BlurView intensity={60} tint="light" style={[shape, styles.blurEdge]}>
-        <View style={[StyleSheet.absoluteFill, styles.blurTint]} pointerEvents="none" />
+        <View
+          style={[StyleSheet.absoluteFill, strongTint ? styles.strongTint : styles.blurTint]}
+          pointerEvents="none"
+        />
         {children}
       </BlurView>
     );
@@ -54,8 +61,10 @@ const styles = StyleSheet.create({
   base: { overflow: 'hidden' },
   blurEdge: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.glass.border },
   blurTint: { backgroundColor: color.glass.tint },
+  strongTint: { backgroundColor: color.glass.tintStrong },
+  // Không có blur thật (Android): nền đặc hoàn toàn, nếu không nội dung cuộn phía sau lộ qua (và bóng elevation lộ vào trong).
   tint: {
-    backgroundColor: color.glass.tintStrong,
+    backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.glass.edge,
   },

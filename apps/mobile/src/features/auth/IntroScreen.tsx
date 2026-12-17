@@ -1,9 +1,12 @@
-// UI: M1 — header → hero → minh hoạ app → 3 lợi ích → 3 bước → CTA ghim ở chân (một nút chính duy nhất).
+// UI: M1 — header → hero → minh hoạ app → 3 lợi ích một dòng → CTA ghim ở chân (một nút chính duy nhất).
 import { StyleSheet, Text, View } from 'react-native';
+import { BOTTOM_BAR_CLEARANCE, BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
+import { SectionHeader } from '@/ui/Text';
 import { CalendarIcon, LinkIcon, QrIcon } from '@/ui/icons';
-import { color, fontSize, fonts, spacing } from '@/ui/tokens';
+import { color, fonts, radius, spacing, text } from '@/ui/tokens';
 import { AppPreview } from './AppPreview';
 import { authStrings as s } from './strings';
 
@@ -18,12 +21,12 @@ export function IntroScreen({
 }) {
   return (
     <Screen
-      backdrop
-      footer={
-        <>
-          <Button label={s.signUpCta} onPress={onSignUp} />
-          <Text style={styles.trust}>{s.trustLine}</Text>
-        </>
+      safeTop
+      bottomBarClearance={BOTTOM_BAR_CLEARANCE}
+      bottomBar={
+        <BottomBar>
+          <Button size="lg" label={s.signUpCta} onPress={onSignUp} />
+        </BottomBar>
       }
     >
       <View style={styles.top}>
@@ -36,123 +39,61 @@ export function IntroScreen({
         <Button compact variant="ghost" label={s.signIn} onPress={onSignIn} />
       </View>
 
-      <Text style={styles.eyebrow}>{s.eyebrow}</Text>
-      <Text accessibilityRole="header" style={styles.hero}>
-        {s.heroTitle}
-      </Text>
-      <Text style={styles.heroBody}>{s.heroBody}</Text>
+      <View style={styles.hero}>
+        <Text style={text.eyebrow}>{s.eyebrow}</Text>
+        <Text accessibilityRole="header" style={text.displayLong}>
+          {s.heroTitle}
+        </Text>
+        <Text style={styles.heroBody}>{s.heroBody}</Text>
+      </View>
 
       <AppPreview />
 
-      <Text accessibilityRole="header" style={styles.section}>
-        {s.benefitsTitle}
-      </Text>
-      <View style={styles.benefits}>
-        {s.benefits.map((b) => {
-          const Icon = BENEFIT_ICON[b.key];
-          return (
-            <View key={b.key} style={styles.benefit}>
-              <View style={styles.benefitIcon}>
-                <Icon size={20} color={color.neutral[900]} />
+      <View style={styles.group}>
+        <SectionHeader>{s.benefitsTitle}</SectionHeader>
+        <Card style={styles.list}>
+          {s.benefits.map((b) => {
+            const Icon = BENEFIT_ICON[b.key];
+            return (
+              <View key={b.key} style={styles.item}>
+                <View style={styles.benefitIcon}>
+                  <Icon size={20} color={color.ink} />
+                </View>
+                <Text style={styles.itemTitle}>{b.title}</Text>
               </View>
-              <View style={styles.stepTexts}>
-                <Text style={styles.stepTitle}>{b.title}</Text>
-                <Text style={styles.stepBody}>{b.body}</Text>
-              </View>
-            </View>
-          );
-        })}
-      </View>
-
-      <Text accessibilityRole="header" style={styles.section}>
-        {s.howTitle}
-      </Text>
-      <View style={styles.steps}>
-        {s.steps.map((step, i) => (
-          <View key={step.title} style={styles.step}>
-            <View style={styles.stepNo}>
-              <Text style={styles.stepNoText}>{i + 1}</Text>
-            </View>
-            <View style={styles.stepTexts}>
-              <Text style={styles.stepTitle}>{step.title}</Text>
-              <Text style={styles.stepBody}>{step.body}</Text>
-            </View>
-          </View>
-        ))}
+            );
+          })}
+        </Card>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  trust: {
-    ...fonts.regular,
-    textAlign: 'center',
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-  },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   mark: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 32,
+    height: 32,
+    borderRadius: radius.inner,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.primary,
+    backgroundColor: color.ink,
   },
-  markText: { ...fonts.display, fontSize: fontSize.base, color: color.white },
-  brandName: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  eyebrow: {
-    ...fonts.semibold,
-    marginTop: spacing[4],
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  hero: { ...fonts.display, fontSize: 32, lineHeight: 40, color: color.neutral[900] },
-  heroBody: {
-    ...fonts.regular,
-    fontSize: fontSize.base,
-    lineHeight: 24,
-    color: color.neutral[600],
-  },
-  section: {
-    ...fonts.display,
-    marginTop: spacing[6],
-    fontSize: fontSize.xl,
-    color: color.neutral[900],
-  },
-  benefits: { gap: spacing[4] },
-  benefit: { flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' },
+  markText: { ...fonts.display, fontSize: 18, color: color.white },
+  brandName: { ...fonts.display, fontSize: 18, color: color.neutral[900] },
+  hero: { gap: spacing[2] },
+  heroBody: { ...text.body, fontSize: 16, lineHeight: 24, color: color.neutral[600] },
+  group: { gap: spacing[2] },
+  list: { gap: spacing[4] },
+  item: { flexDirection: 'row', gap: spacing[3], alignItems: 'center' },
   benefitIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: radius.inner,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
+    backgroundColor: color.inkTint,
   },
-  steps: { gap: spacing[4] },
-  step: { flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' },
-  stepNo: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.primary,
-  },
-  stepNoText: {
-    ...fonts.semibold,
-    fontSize: fontSize.sm,
-    color: color.white,
-    fontVariant: ['tabular-nums'],
-  },
-  stepTexts: { flex: 1, gap: 2 },
-  stepTitle: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  stepBody: { ...fonts.regular, fontSize: fontSize.sm, lineHeight: 20, color: color.neutral[600] },
+  itemTitle: { flex: 1, ...fonts.bold, fontSize: 16, color: color.neutral[900] },
 });

@@ -8,11 +8,9 @@ export const authStrings = {
   signIn: 'Đăng nhập',
   eyebrow: 'Dành cho nhiếp ảnh gia tự do',
   heroTitle: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
-  heroBody:
-    'Gửi một đường link: khách xem gói chụp, chọn giờ còn trống và giữ chỗ bằng VietQR. Mọi buổi chụp nằm gọn trên điện thoại của bạn.',
+  heroBody: 'Gửi một link, khách tự chọn giờ và giữ chỗ bằng VietQR.',
   preview: {
     a11y: 'Minh hoạ màn Hôm nay trong app: buổi chụp trong ngày, khách báo đã chuyển cọc VietQR và nút chia sẻ link đặt lịch.',
-    caption: 'Minh hoạ màn Hôm nay',
     today: 'Hôm nay',
     date: 'Thứ năm, 18/12',
     claimed: 'Khách báo đã chuyển cọc',
@@ -27,31 +25,12 @@ export const authStrings = {
   },
   benefitsTitle: 'Shotbook giúp gì cho bạn',
   benefits: [
-    {
-      key: 'fast',
-      title: 'Bớt nhắn tin qua lại',
-      body: 'Khách tự xem gói và chọn giờ, không phải hỏi đi hỏi lại. Khách cũng không cần cài app.',
-    },
-    {
-      key: 'money',
-      title: 'Giữ chỗ minh bạch',
-      body: 'Mỗi lịch có mã VietQR riêng, tiền chuyển thẳng vào tài khoản của bạn. Shotbook không giữ tiền.',
-    },
-    {
-      key: 'calendar',
-      title: 'Không lo trùng lịch',
-      body: 'Giờ đã kín tự ẩn khỏi trang đặt lịch. Lịch bạn tự thêm cũng được kiểm tra.',
-    },
-  ],
-  howTitle: 'Bắt đầu trong 3 bước',
-  steps: [
-    { title: 'Tạo trang của bạn', body: 'Gói chụp, giá và những khung giờ bạn nhận.' },
-    { title: 'Gửi link cho khách', body: 'Qua Zalo, Instagram hay Facebook.' },
-    { title: 'Xác nhận và đi chụp', body: 'Thấy tiền vào thì bấm xác nhận, lịch được chốt.' },
+    { key: 'fast', title: 'Bớt nhắn tin qua lại' },
+    { key: 'money', title: 'Tiền vào thẳng tài khoản của bạn' },
+    { key: 'calendar', title: 'Không lo trùng lịch' },
   ],
   /** Chưa chốt giá (docs/00): không ghi "miễn phí" cho tới khi có quyết định. */
   signUpCta: 'Dùng thử ngay',
-  trustLine: 'Dành cho nhiếp ảnh gia & studio nhỏ · Thiết lập 3 bước trên điện thoại',
   haveAccount: 'Đã có tài khoản?',
   noAccount: 'Chưa có tài khoản?',
   createAccount: 'Tạo tài khoản',

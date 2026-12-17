@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { mockData } from '@/data/store';
 import { SetupScreen } from './SetupScreen';
@@ -51,5 +52,38 @@ describe('SetupScreen (M2)', () => {
       durationMin: 120,
       depositPercent: 30,
     });
+  });
+});
+
+describe('SetupScreen back navigation', () => {
+  it('step 1 back asks before leaving setup', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await render(<SetupScreen />);
+    await fireEvent.press(screen.getByLabelText('Thoát thiết lập'));
+    expect(alert).toHaveBeenCalledWith(
+      'Thoát thiết lập?',
+      expect.any(String),
+      expect.arrayContaining([expect.objectContaining({ text: 'Thoát' })]),
+    );
+    alert.mockRestore();
+  });
+
+  it('step 3 back returns to step 2 and keeps the package (no duplicate)', async () => {
+    await render(<SetupScreen />);
+    await fireEvent.changeText(screen.getByLabelText('Tên hiển thị'), 'Hà Linh');
+    await fireEvent.press(screen.getByLabelText(/Tôi đồng ý Điều khoản/));
+    await fireEvent.press(screen.getByText('Tiếp tục'));
+    await screen.findByText('Bước 2/3');
+    await fireEvent.changeText(screen.getByLabelText('Tên gói'), 'Ảnh thẻ');
+    await fireEvent.changeText(screen.getByLabelText('Giá (₫)'), '300.000');
+    await fireEvent.press(screen.getByText('Tiếp tục'));
+    await screen.findByText('Bước 3/3');
+    const count = mockData.snapshot().packages.length;
+    await fireEvent.press(screen.getByLabelText('Quay lại'));
+    await screen.findByText('Bước 2/3');
+    expect(screen.getByDisplayValue('Ảnh thẻ')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Tiếp tục'));
+    await screen.findByText('Bước 3/3');
+    expect(mockData.snapshot().packages.length).toBe(count);
   });
 });

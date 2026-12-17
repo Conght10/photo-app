@@ -1,3 +1,4 @@
+import { isValidPackagePriceVnd } from '@shotbook/shared';
 import type { AvailabilityRule } from '@/data/types';
 import { ownerSettingsStrings as s } from './owner-strings';
 
@@ -12,7 +13,8 @@ export function validatePackage(fields: PackageFields) {
   const durationMin = integer(fields.duration);
   const depositPercent = integer(fields.deposit);
   if (name.length < 1 || name.length > 80) errors.name = s.formNameError;
-  if (!Number.isSafeInteger(priceVnd) || priceVnd < 0 || priceVnd > 1_000_000_000) errors.price = s.formPriceError;
+  // Giá 0 ₫ bị chặn (cùng quy tắc với bước thiết lập 2 — isValidPackagePriceVnd).
+  if (!isValidPackagePriceVnd(priceVnd)) errors.price = s.formPriceError;
   if (!Number.isSafeInteger(durationMin) || durationMin < 15 || durationMin > 960) errors.duration = s.formDurationError;
   if (!Number.isSafeInteger(depositPercent) || depositPercent < 0 || depositPercent > 100) errors.deposit = s.formDepositError;
   return Object.keys(errors).length

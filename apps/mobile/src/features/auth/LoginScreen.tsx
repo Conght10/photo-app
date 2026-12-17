@@ -1,16 +1,18 @@
 // UI: M1 — giới thiệu & đăng ký → (Google | email) → mã 6 số. docs/19: một việc mỗi màn.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { auth } from '@/data/auth';
 import { homeRoute } from '@/data/session';
 import { googleAuthEnabled } from '@/lib/env';
+import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { OtpInput } from '@/ui/OtpInput';
 import { Screen } from '@/ui/Screen';
-import { Body, ErrorText, Title } from '@/ui/Text';
+import { Body, ErrorText } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { color, fontSize, fonts, minTouch } from '@/ui/tokens';
+import { color, fonts, minTouch, spacing, text } from '@/ui/tokens';
 import { GoogleButton, OrDivider } from './GoogleButton';
 import { IntroScreen } from './IntroScreen';
 import { authErrorText } from './otp';
@@ -47,32 +49,42 @@ export function LoginScreen() {
   if (!otp.sent) {
     const signUp = mode === 'signUp';
     return (
-      <Screen backdrop>
-        <BackLink onPress={() => setMode(null)} />
-        <Title>{signUp ? s.signUpTitle : s.signInTitle}</Title>
-        <Body muted>{signUp ? s.signUpBody : s.signInBody}</Body>
-        {googleAuthEnabled ? (
-          <>
-            <GoogleButton onPress={() => void google()} loading={googleBusy} />
-            <OrDivider />
-          </>
-        ) : null}
-        {routeError ? <ErrorText>{routeError}</ErrorText> : null}
-        <TextField
-          label={s.email}
-          value={otp.email}
-          onChangeText={otp.setEmail}
-          onSubmitEditing={otp.send}
-          placeholder={s.emailPlaceholder}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="emailAddress"
-          returnKeyType="send"
-          autoFocus={!googleAuthEnabled}
-          error={otp.error}
+      <Screen
+        safeTop
+        back={() => setMode(null)}
+        bottomBar={
+          <BottomBar>
+            <Button size="lg" label={s.sendCode} onPress={otp.send} loading={otp.busy} />
+          </BottomBar>
+        }
+      >
+        <AuthHeader
+          title={signUp ? s.signUpTitle : s.signInTitle}
+          body={signUp ? s.signUpBody : s.signInBody}
         />
-        <Button label={s.sendCode} onPress={otp.send} loading={otp.busy} />
+        <Card>
+          {googleAuthEnabled ? (
+            <>
+              <GoogleButton onPress={() => void google()} loading={googleBusy} />
+              <OrDivider />
+            </>
+          ) : null}
+          {routeError ? <ErrorText>{routeError}</ErrorText> : null}
+          <TextField
+            label={s.email}
+            value={otp.email}
+            onChangeText={otp.setEmail}
+            onSubmitEditing={otp.send}
+            placeholder={s.emailPlaceholder}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            autoFocus={!googleAuthEnabled}
+            error={otp.error}
+          />
+        </Card>
         <Pressable
           accessibilityRole="button"
           onPress={() => setMode(signUp ? 'signIn' : 'signUp')}
@@ -88,23 +100,31 @@ export function LoginScreen() {
   }
 
   return (
-    <Screen backdrop>
-      <BackLink label={s.changeEmail} onPress={otp.changeEmail} />
-      <Title>{s.codeTitle}</Title>
-      <Body muted>{s.codeSentTo(otp.email)}</Body>
-      <OtpInput
-        label={s.code}
-        value={otp.code}
-        onChange={otp.setCode}
-        invalid={!!otp.error}
-        autoFocus
-      />
-      {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
-      {routeError ? <ErrorText>{routeError}</ErrorText> : null}
-      <Button label={s.verify} onPress={() => otp.verify()} loading={otp.busy} />
+    <Screen
+      safeTop
+      back={otp.changeEmail}
+      backLabel={s.changeEmail}
+      bottomBar={
+        <BottomBar>
+          <Button size="lg" label={s.verify} onPress={() => otp.verify()} loading={otp.busy} />
+        </BottomBar>
+      }
+    >
+      <AuthHeader title={s.codeTitle} body={s.codeSentTo(otp.email)} />
+      <Card>
+        <OtpInput
+          label={s.code}
+          value={otp.code}
+          onChange={otp.setCode}
+          invalid={!!otp.error}
+          autoFocus
+        />
+        {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
+        {routeError ? <ErrorText>{routeError}</ErrorText> : null}
+      </Card>
       <Button
         label={otp.cooldown > 0 ? s.resendIn(formatCooldown(otp.cooldown)) : s.resend}
-        variant="ghost"
+        variant="secondary"
         disabled={otp.cooldown > 0}
         onPress={otp.resend}
       />
@@ -113,12 +133,23 @@ export function LoginScreen() {
   );
 }
 
-function BackLink({ label = s.back, onPress }: { label?: string; onPress: () => void }) {
-  return <Button compact variant="ghost" label={`‹ ${label}`} onPress={onPress} />;
+/** Header của các bước đăng nhập: eyebrow (tên app) → tiêu đề → mô tả mờ (Screen không đặt được dưới nút quay lại). */
+function AuthHeader({ title, body }: { title: string; body: string }) {
+  return (
+    <View style={styles.header}>
+      <Text style={text.eyebrow}>{s.appName}</Text>
+      <Text accessibilityRole="header" style={text.displayLong}>
+        {title}
+      </Text>
+      <Text style={styles.headerBody}>{body}</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  header: { gap: spacing[2] },
+  headerBody: { ...text.bodyMuted, fontSize: 15 },
   switchRow: { minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
-  switchMuted: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
-  switchLink: { ...fonts.semibold, color: color.link },
+  switchMuted: { ...text.bodyMuted },
+  switchLink: { ...fonts.bold, color: color.link },
 });

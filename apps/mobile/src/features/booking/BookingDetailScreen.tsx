@@ -9,12 +9,16 @@ import { ownerStore, useBookings, useEvents, useProfile } from '@/data/store';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
+import { ChatIcon, PhoneIcon, PinIcon } from '@/ui/icons';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { Body, SectionHeader, Strong, Title } from '@/ui/Text';
+import { SectionHeader } from '@/ui/Text';
+import { BottomBar } from '@/ui/BottomBar';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize, spacing, fonts } from '@/ui/tokens';
+import { color, fonts, spacing, text } from '@/ui/tokens';
 import { ClaimedPanel } from './ClaimedPanel';
+import { PaymentCard } from './PaymentCard';
 import { ConfirmDepositDialog } from './ConfirmDepositDialog';
 import { callPhone, copyAndOpenZalo, openDirections, openZalo } from './contact';
 import { StatusChip } from './StatusChip';
@@ -29,7 +33,7 @@ export function BookingDetailScreen({ id, nowMs = Date.now() }: { id: string; no
         return booking ? (
           <BookingDetail booking={booking} nowMs={nowMs} />
         ) : (
-          <Screen>
+          <Screen back>
             <EmptyState text={s.notFound} />
           </Screen>
         );
@@ -123,84 +127,84 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   const others = actions.secondary.filter((a) => a !== 'cancel' && a !== 'reject');
   const claimed = booking.status === 'awaiting_deposit' && booking.claimedPaidAt !== null;
 
+  const primaryLabel =
+    primary === 'confirmDeposit' ? s.confirmDepositCta(formatVnd(booking.depositVnd)) : primary ? actionLabel[primary] : null;
+
   return (
     <Screen
+      back
       onRefresh={ownerStore.poll}
-      footer={
-        primary || actions.secondary.length > 0 ? (
-          <>
-            {primary ? <Button label={actionLabel[primary]} onPress={() => run(primary)} /> : null}
-            {others.length > 0 ? (
-              <View style={styles.secondaryRow}>
-                {others.map((a) => (
-                  <View key={a} style={styles.secondaryItem}>
-                    <Button label={actionLabel[a]} variant="secondary" onPress={() => run(a)} />
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            {/* Huỷ/từ chối: chữ đỏ, tách riêng, luôn hỏi lại (docs/19 §4) */}
-            {destructive.map((a) => (
-              <Button key={a} label={actionLabel[a]} variant="dangerText" onPress={() => run(a)} />
-            ))}
-          </>
+      eyebrow={s.eyebrow(booking.depositCode)}
+      title={booking.clientName}
+      subtitle={formatPhoneVn(booking.clientPhone)}
+      headerExtra={<StatusChip status={booking.status} claimed={booking.claimedPaidAt !== null} />}
+      bottomBar={
+        primary && primaryLabel ? (
+          <BottomBar>
+            <Button size="lg" label={primaryLabel} onPress={() => run(primary)} />
+          </BottomBar>
         ) : undefined
       }
     >
-      <StatusChip status={booking.status} claimed={booking.claimedPaidAt !== null} />
-      <Title>{booking.clientName}</Title>
-      <Body muted>{formatPhoneVn(booking.clientPhone)}</Body>
-      <View style={styles.contactRow}>
-        <View style={styles.contactItem}>
-          <Button
-            variant="secondary"
-            label={s.call}
-            accessibilityLabel={s.callA11y(booking.clientName)}
-            onPress={() => callPhone(booking.clientPhone)}
-          />
-        </View>
-        <View style={styles.contactItem}>
-          <Button
-            variant="secondary"
-            label={s.zalo}
-            accessibilityLabel={s.zaloA11y(booking.clientName)}
-            onPress={() => openZalo(booking.clientPhone)}
-          />
-        </View>
-        {booking.location ? (
-          <View style={styles.contactItem}>
-            <Button
-              variant="secondary"
-              label={s.directions}
-              accessibilityLabel={s.directionsA11y(booking.location)}
-              onPress={() => openDirections(booking.location ?? '')}
-            />
-          </View>
-        ) : null}
-      </View>
       {notice ? <Banner tone="info" text={notice} /> : null}
       {claimed ? <ClaimedPanel booking={booking} onCopied={() => setNotice(s.codeCopied)} /> : null}
 
       <Card>
-        <Strong>{booking.packageName}</Strong>
-        <Body>{when}</Body>
-        {booking.location ? <Body>{`${s.location}: ${booking.location}`}</Body> : null}
-        {booking.note ? <Body muted>{`${s.note}: ${booking.note}`}</Body> : null}
+        <SectionHeader>{s.shoot}</SectionHeader>
+        <View style={styles.shoot}>
+          <Text style={styles.when}>{when}</Text>
+          <Text style={styles.meta}>
+            {booking.packageName}
+            {booking.location ? ` · ${booking.location}` : ''}
+          </Text>
+          {booking.note ? <Text style={styles.meta}>{`${s.note}: ${booking.note}`}</Text> : null}
+        </View>
+        <View style={styles.contactRow}>
+          <ContactButton
+            icon={PhoneIcon}
+            label={s.call}
+            accessibilityLabel={s.callA11y(booking.clientName)}
+            onPress={() => callPhone(booking.clientPhone)}
+          />
+          <ContactButton
+            icon={ChatIcon}
+            label={s.zalo}
+            accessibilityLabel={s.zaloA11y(booking.clientName)}
+            onPress={() => openZalo(booking.clientPhone)}
+          />
+          {booking.location ? (
+            <ContactButton
+              icon={PinIcon}
+              label={s.directions}
+              accessibilityLabel={s.directionsA11y(booking.location)}
+              onPress={() => openDirections(booking.location ?? '')}
+            />
+          ) : null}
+        </View>
       </Card>
 
-      <Card>
-        <MoneyRow label={s.total} value={booking.totalVnd} />
-        <MoneyRow label={s.deposit(booking.depositCode)} value={booking.depositVnd} />
-        <MoneyRow label={s.paid} value={booking.paidVnd} strong />
-      </Card>
+      <PaymentCard booking={booking} />
+
+      {/* Dời lịch (chữ ink) trái · Huỷ/Từ chối (chữ đỏ, luôn hỏi lại — docs/19 §4) phải */}
+      {others.length > 0 || destructive.length > 0 ? (
+        <View style={styles.links}>
+          <View style={styles.linkGroup}>
+            {others.map((a) => (
+              <Button key={a} compact variant="ghost" label={actionLabel[a]} onPress={() => run(a)} />
+            ))}
+          </View>
+          <View style={styles.linkGroup}>
+            {destructive.map((a) => (
+              <Button key={a} compact variant="dangerText" label={actionLabel[a]} onPress={() => run(a)} />
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       <SectionHeader>{s.history}</SectionHeader>
       <Card>
         {events.map((e) => (
-          <Body
-            key={e.id}
-            muted
-          >{`${formatDayShort(toLocalDate(e.at))} · ${eventLabel[e.kind]}`}</Body>
+          <Text key={e.id} style={styles.event}>{`${formatDayShort(toLocalDate(e.at))} · ${eventLabel[e.kind]}`}</Text>
         ))}
       </Card>
 
@@ -215,40 +219,12 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   );
 }
 
-function MoneyRow({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string;
-  value: number;
-  strong?: boolean;
-}) {
-  return (
-    <View style={styles.moneyRow}>
-      <Text style={styles.moneyLabel}>{label}</Text>
-      <Text style={[styles.moneyValue, strong && styles.strong]}>{formatVnd(value)}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  contactRow: { flexDirection: 'row', gap: spacing[2] },
-  contactItem: { flex: 1 },
-  secondaryRow: { flexDirection: 'row', gap: spacing[2] },
-  secondaryItem: { flex: 1 },
-  moneyRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] },
-  moneyLabel: {
-    ...fonts.regular,
-    fontSize: fontSize.base,
-    color: color.neutral[600],
-    flexShrink: 1,
-  },
-  moneyValue: {
-    ...fonts.regular,
-    fontSize: fontSize.base,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
-  strong: { ...fonts.bold },
+  shoot: { gap: 4 },
+  when: { ...fonts.display, fontSize: 18, lineHeight: 24, fontVariant: ['tabular-nums'], color: color.neutral[900] },
+  meta: { ...text.bodyMuted, fontSize: 15, lineHeight: 22 },
+  contactRow: contactRowStyle,
+  links: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
+  linkGroup: { flexDirection: 'row', gap: spacing[4] },
+  event: { ...text.bodyMuted },
 });

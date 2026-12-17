@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { Avatar } from '@/ui/Avatar';
-import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
+import { color, fonts, spacing, surface, text } from '@/ui/tokens';
+import { useReduceTransparency } from '@/ui/useReduceTransparency';
 import { StatusChip } from './StatusChip';
 
 type Props = {
@@ -15,8 +16,9 @@ type Props = {
   showDay?: boolean;
 };
 
-/** Thẻ lịch nền trắng đặc (nội dung không dùng kính — ADR-016). */
+/** Thẻ lịch trắng trong mờ (ADR-019), không blur. */
 export function BookingCard({ booking, onPress, caption, showDay = false }: Props) {
+  const solid = useReduceTransparency();
   const range = formatTimeRange(booking.startsAt, booking.endsAt);
   const time = showDay ? `${formatDayShort(toLocalDate(booking.startsAt))} · ${range}` : range;
   return (
@@ -24,7 +26,7 @@ export function BookingCard({ booking, onPress, caption, showDay = false }: Prop
       accessibilityRole="button"
       accessibilityHint={booking.packageName}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [solid ? surface.cardSolid : surface.card, styles.card, pressed && styles.pressed]}
     >
       <Avatar name={booking.clientName} />
       <View style={styles.body}>
@@ -47,16 +49,8 @@ export function BookingCard({ booking, onPress, caption, showDay = false }: Prop
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    gap: spacing[3],
-    padding: spacing[3],
-    backgroundColor: color.surface,
-    borderRadius: radius.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
-  pressed: { backgroundColor: color.neutral[50] },
+  card: { flexDirection: 'row', gap: spacing[3], padding: spacing[4] },
+  pressed: { opacity: 0.7 },
   body: { flex: 1, gap: 2 },
   row: {
     flexDirection: 'row',
@@ -64,8 +58,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing[2],
   },
-  name: { ...fonts.semibold, flexShrink: 1, fontSize: fontSize.base, color: color.neutral[900] },
-  time: { ...fonts.medium, fontSize: fontSize.sm, color: color.neutral[800] },
-  meta: { ...fonts.regular, flex: 1, fontSize: fontSize.sm, color: color.neutral[600] },
-  money: { ...fonts.medium, fontSize: fontSize.sm, color: color.neutral[800] },
+  name: { ...fonts.bold, flexShrink: 1, fontSize: 16, color: color.neutral[900] },
+  time: { ...text.numeric, fontSize: 14, color: color.neutral[900] },
+  meta: { ...text.bodyMuted, flex: 1 },
+  money: { ...text.numeric, fontSize: 14, color: color.neutral[900] },
 });

@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import type { ComponentType } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassSurface } from './GlassSurface';
 import { CalendarIcon, ClientsIcon, HomeIcon, PlusIcon, SettingsIcon } from './icons';
 import { commonStrings } from './strings';
-import { color, fonts, minTouch, spacing } from './tokens';
+import { color, fonts, layout, radius, shadows, spacing, text } from './tokens';
 
 const ICONS: Record<string, ComponentType<{ color: string; size?: number }>> = {
   today: HomeIcon,
@@ -14,20 +14,42 @@ const ICONS: Record<string, ComponentType<{ color: string; size?: number }>> = {
   settings: SettingsIcon,
 };
 
-/** Tab bar kính dạng viên thuốc + nút + tròn tách riêng (ADR-016, mẫu "Liquid Glass"). */
+const BAR_HEIGHT = 64;
+const FAB_SIZE = 56;
+/** Khe giữa nút + và tab bar. */
+const FAB_GAP = 16;
+/** Khoảng hở tối thiểu giữa nội dung cuộn cuối cùng và nút + (định nghĩa cục bộ, chưa có token). */
+const CONTENT_GAP = 16;
+
+/** Khoảng từ đáy màn tới đáy tab bar (tính cả safe-area dưới). */
+export function tabBarBottom(insetBottom: number) {
+  return Math.max(insetBottom, spacing[2]) + spacing[2];
+}
+
+/** Chỗ chừa dưới nội dung màn tab: đáy bar + bar 64 + khe 16 + nút + 56 + hở 16 (= 160 + max(inset dưới, 8); tối thiểu 168). */
+export function tabContentClearance(insetBottom: number) {
+  return tabBarBottom(insetBottom) + BAR_HEIGHT + FAB_GAP + FAB_SIZE + CONTENT_GAP;
+}
+
+/** Tab bar kính dạng viên thuốc dài hết chiều ngang (64) + nút + tròn 56 màu ink nổi phía trên, góc phải (ADR-016/019). */
 export function GlassTabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
   return (
-    <View
-      style={[styles.wrap, { bottom: Math.max(insets.bottom, spacing[2]) + spacing[2] }]}
-      pointerEvents="box-none"
-    >
-      <View style={[styles.shadow, styles.pillShadow]}>
-        <GlassSurface style={styles.pill}>
+    <View style={[styles.wrap, { bottom: tabBarBottom(insets.bottom) }]} pointerEvents="box-none">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={commonStrings.newBookingA11y}
+        onPress={() => router.push('/booking/new')}
+        style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
+      >
+        <PlusIcon color={color.white} size={26} />
+      </Pressable>
+      <View style={[styles.pillShadow, shadows.glass]}>
+        <GlassSurface style={styles.pill} radius={radius.pill}>
           {state.routes.map((route, index) => {
             const focused = index === state.index;
             const label = descriptors[route.key]?.options.title ?? route.name;
             const Icon = ICONS[route.name] ?? HomeIcon;
-            const tint = focused ? color.neutral[900] : color.neutral[600];
+            const tint = focused ? color.ink : color.neutral[600];
             return (
               <Pressable
                 key={route.key}
@@ -35,9 +57,9 @@ export function GlassTabBar({ state, descriptors, navigateToTab, insets }: Botto
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={label}
                 onPress={() => navigateToTab(route.key)}
-                style={[styles.tab, focused && styles.tabActive]}
+                style={styles.tab}
               >
-                <Icon color={tint} />
+                <Icon color={tint} size={24} />
                 <Text
                   style={[styles.label, { color: tint }, focused && styles.labelActive]}
                   numberOfLines={1}
@@ -49,20 +71,6 @@ export function GlassTabBar({ state, descriptors, navigateToTab, insets }: Botto
           })}
         </GlassSurface>
       </View>
-      <View style={styles.shadow}>
-        <GlassSurface style={styles.fab} radius={32} interactive>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={commonStrings.newBookingA11y}
-            onPress={() => router.push('/booking/new')}
-            style={styles.fabPress}
-          >
-            <View style={styles.fabCore}>
-              <PlusIcon color={color.white} />
-            </View>
-          </Pressable>
-        </GlassSurface>
-      </View>
     </View>
   );
 }
@@ -70,41 +78,38 @@ export function GlassTabBar({ state, descriptors, navigateToTab, insets }: Botto
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: spacing[3],
-    right: spacing[3],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
+    left: layout.screenPaddingX,
+    right: layout.screenPaddingX,
+    alignItems: 'flex-end',
+    gap: FAB_GAP,
   },
-  shadow: {
-    borderRadius: 32,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  pillShadow: { flex: 1 },
-  pill: { flexDirection: 'row', padding: spacing[1], gap: 2 },
+  pillShadow: { alignSelf: 'stretch', borderRadius: radius.pill },
+  pill: { flexDirection: 'row', height: BAR_HEIGHT, paddingHorizontal: 6, alignItems: 'center' },
   tab: {
     flex: 1,
-    minHeight: minTouch + 12,
+    height: BAR_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    borderRadius: 24,
   },
-  tabActive: { backgroundColor: 'rgba(255,255,255,0.85)' },
-  label: { ...fonts.medium, fontSize: 11 },
-  labelActive: { ...fonts.semibold },
-  fab: { width: 64, height: 64 },
-  fabPress: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  fabCore: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  label: { ...text.tabLabel },
+  labelActive: { ...fonts.bold },
+  fab: {
+    width: FAB_SIZE,
+    height: FAB_SIZE,
+    borderRadius: FAB_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.primary,
+    backgroundColor: color.ink,
+    ...Platform.select({
+      android: { elevation: 6 },
+      default: {
+        shadowColor: color.ink,
+        shadowOpacity: 0.3,
+        shadowRadius: 15,
+        shadowOffset: { width: 0, height: 10 },
+      },
+    }),
   },
+  fabPressed: { backgroundColor: color.inkPressed },
 });

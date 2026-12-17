@@ -1,8 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { color, fontSize, minTouch, radius, spacing, fonts } from './tokens';
+import { color, minTouch, radius, shadows, spacing, text } from './tokens';
 
 /**
- * primary: tối đa một nút trong vùng nhìn thấy · secondary: nền xám · ghost: chữ xanh (điều hướng phụ)
+ * primary: pill ink, tối đa một nút trong vùng nhìn thấy · secondary: pill #EEEFF6 · ghost: chữ ink (điều hướng phụ)
  * dangerText: huỷ/xoá — chữ đỏ, không bao giờ là nút chính (docs/19 §4) · danger: chỉ trong hộp xác nhận.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'dangerText';
@@ -11,6 +11,8 @@ type Props = {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
+  /** `lg` = 56, cho nút chính trong `BottomBar`; mặc định 44. */
+  size?: 'md' | 'lg';
   disabled?: boolean;
   loading?: boolean;
   accessibilityLabel?: string;
@@ -19,30 +21,39 @@ type Props = {
 };
 
 const BG: Record<ButtonVariant, string> = {
-  primary: color.primary,
-  secondary: color.neutral[100],
+  primary: color.ink,
+  secondary: color.secondary,
+  danger: color.danger,
+  ghost: 'transparent',
+  dangerText: 'transparent',
+};
+const BG_PRESSED: Record<ButtonVariant, string> = {
+  primary: color.inkPressed,
+  secondary: color.divider,
   danger: color.danger,
   ghost: 'transparent',
   dangerText: 'transparent',
 };
 const FG: Record<ButtonVariant, string> = {
   primary: color.white,
-  secondary: color.neutral[800],
+  secondary: color.neutral[900],
   danger: color.white,
-  ghost: color.link,
-  dangerText: color.dangerFg,
+  ghost: color.ink,
+  dangerText: color.status.danger.fg,
 };
 
 export function Button({
   label,
   onPress,
   variant = 'primary',
+  size = 'md',
   disabled = false,
   loading = false,
   accessibilityLabel,
   compact = false,
 }: Props) {
   const inactive = disabled || loading;
+  const plain = variant === 'ghost' || variant === 'dangerText';
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,15 +63,27 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: BG[variant] },
+        size === 'lg' && styles.lg,
+        size === 'lg' && variant === 'primary' && styles.lgShadow,
+        { backgroundColor: pressed ? BG_PRESSED[variant] : BG[variant] },
         compact && styles.compact,
-        (pressed || inactive) && styles.dim,
+        pressed && plain && styles.dim,
+        disabled && !loading && styles.disabled,
+        loading && styles.dim,
       ]}
     >
       {loading ? (
         <ActivityIndicator color={FG[variant]} />
       ) : (
-        <Text style={[styles.label, { color: FG[variant] }]}>{label}</Text>
+        <Text
+          style={[
+            styles.label,
+            size === 'lg' && styles.labelLg,
+            { color: disabled ? color.disabledFg : FG[variant] },
+          ]}
+        >
+          {label}
+        </Text>
       )}
     </Pressable>
   );
@@ -68,13 +91,18 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: minTouch + 4,
+    minHeight: minTouch,
     paddingHorizontal: spacing[4],
-    borderRadius: radius.button,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compact: { alignSelf: 'flex-start', minHeight: minTouch },
+  lg: { minHeight: 56 },
+  /** Nút chính nổi một mình trên dải mờ của BottomBar (nền đặc nên elevation Android an toàn). */
+  lgShadow: { ...shadows.glass },
+  compact: { alignSelf: 'flex-start' },
   dim: { opacity: 0.6 },
-  label: { ...fonts.semibold, fontSize: fontSize.base, textAlign: 'center' },
+  disabled: { backgroundColor: color.disabledBg },
+  label: { ...text.buttonMd, textAlign: 'center' },
+  labelLg: { ...text.buttonLg },
 });

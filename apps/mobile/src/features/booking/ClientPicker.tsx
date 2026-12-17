@@ -5,8 +5,9 @@ import { Avatar } from '@/ui/Avatar';
 import { Button } from '@/ui/Button';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Body, ErrorText } from '@/ui/Text';
+import { SearchField } from '@/ui/SearchField';
 import { TextField } from '@/ui/TextField';
-import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
+import { color, fonts, spacing, text } from '@/ui/tokens';
 import type { ManualBookingValues } from './manual-booking-form';
 import { bookingStrings as s } from './strings';
 
@@ -77,9 +78,9 @@ export function ClientPicker({
 
   return (
     <>
-      <TextField label={s.clientSearch} value={query} onChangeText={setQuery} autoCorrect={false} />
+      <SearchField label={s.clientSearch} value={query} onChangeText={setQuery} autoCorrect={false} />
       {matches.length === 0 ? <Body muted>{s.noMatch}</Body> : null}
-      <ListGroup>
+      <ListGroup plain>
         {[
           ...matches.map((c) => (
             <ListRow
@@ -103,23 +104,8 @@ export function ClientPicker({
 }
 
 const styles = StyleSheet.create({
-  selected: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    padding: spacing[3],
-    paddingRight: spacing[1],
-    borderRadius: radius.card,
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
+  selected: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   texts: { flex: 1, gap: 2 },
-  name: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  phone: {
-    ...fonts.regular,
-    fontSize: fontSize.sm,
-    color: color.neutral[600],
-    fontVariant: ['tabular-nums'],
-  },
+  name: { ...fonts.bold, fontSize: 16, color: color.neutral[900] },
+  phone: { ...text.bodyMuted, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
 });

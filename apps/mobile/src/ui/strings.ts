@@ -11,6 +11,25 @@ export const commonStrings = {
   copied: 'Đã sao chép',
   tabs: { today: 'Hôm nay', calendar: 'Lịch', clients: 'Khách', settings: 'Cài đặt' },
   days: { today: 'Hôm nay', tomorrow: 'Ngày mai', yesterday: 'Hôm qua' },
+  /** Nhãn ngày mờ trên dải ngày: thợ nghỉ vs. đã kín giờ. */
+  dayOff: 'Nghỉ',
+  dayFull: 'Kín',
+  /** Toast (docs/20 §2.16): thông báo ngắn tự tắt ~3 giây. */
+  toast: {
+    undo: 'Hoàn tác',
+    dismissA11y: 'Đóng thông báo',
+    linkCopied: 'Đã sao chép link',
+    saved: 'Đã lưu',
+  },
+  /** Trạng thái trống dùng chung (màn có câu riêng thì dùng câu riêng). */
+  empty: {
+    title: 'Chưa có gì ở đây',
+    search: 'Không tìm thấy kết quả phù hợp.',
+  },
+  /** Lưới giờ: nhóm theo buổi. */
+  timeGroups: { morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' },
+  moneySuffix: '₫',
+  sheetHandleA11y: 'Kéo xuống để đóng',
   newBookingA11y: 'Tạo lịch thủ công',
   screens: {
     login: 'Đăng nhập',
@@ -23,7 +42,6 @@ export const commonStrings = {
   },
   /** Tên kênh thông báo Android (hiện trong Cài đặt hệ thống). */
   pushChannel: 'Lịch & tiền cọc',
-  mockNotice: 'Bản xem thử — dữ liệu mẫu, chưa nối máy chủ.',
   /** Lỗi khi ghi (RPC owner_*): nói điều gì xảy ra + làm gì tiếp (docs/19 §4). */
   repoErrors: {
     NETWORK: 'Chưa lưu được. Kiểm tra kết nối rồi thử lại.',

@@ -23,11 +23,11 @@ async function toCodeStep() {
 }
 
 describe('LoginScreen (M1)', () => {
-  it('explains who it is for and how it works, with a labelled illustration', async () => {
+  it('explains who it is for and what it gives, with a labelled illustration', async () => {
     await render(<LoginScreen />);
     expect(screen.getByText('Dành cho nhiếp ảnh gia tự do')).toBeTruthy();
-    expect(screen.getByText('Giữ chỗ minh bạch')).toBeTruthy();
-    expect(screen.getByText('Xác nhận và đi chụp')).toBeTruthy();
+    expect(screen.getByText('Tiền vào thẳng tài khoản của bạn')).toBeTruthy();
+    expect(screen.queryByText('Bắt đầu trong 3 bước')).toBeNull();
     expect(screen.getByLabelText(/^Minh hoạ màn Hôm nay/)).toBeTruthy();
     // Chưa chốt giá → không hứa "miễn phí" (CLAUDE.md §3)
     expect(screen.queryByText(/miễn phí/i)).toBeNull();

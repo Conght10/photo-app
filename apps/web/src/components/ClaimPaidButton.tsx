@@ -39,9 +39,9 @@ export function ClaimPaidButton({ token }: { token: string }) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-      <div className="glass mx-auto max-w-xl rounded-[28px] p-2 shadow-lg">
+      <div className="glass mx-auto max-w-xl rounded-bar p-2">
         {error ? (
-          <p role="alert" className="px-3 pb-2 pt-1 text-sm text-danger-fg">
+          <p role="alert" className="px-3 pb-2 pt-1 text-sm font-medium text-danger-fg">
             {error}
           </p>
         ) : null}
@@ -50,7 +50,7 @@ export function ClaimPaidButton({ token }: { token: string }) {
           onClick={() => void claim()}
           disabled={sending}
           aria-busy={sending}
-          className="min-h-touch w-full rounded-[20px] bg-primary px-4 font-semibold text-white disabled:opacity-60"
+          className="h-14 w-full rounded-pill bg-ink px-4 font-bold text-white active:bg-inkPressed disabled:opacity-60"
         >
           {sending ? s.claiming : s.claim}
         </button>

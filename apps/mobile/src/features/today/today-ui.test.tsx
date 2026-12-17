@@ -24,8 +24,9 @@ describe('TodayScreen (M3)', () => {
   it('lists "Cần xử lý" with the claimed booking first', async () => {
     await renderLoaded();
     expect(screen.getByText('Cần xử lý (4)')).toBeTruthy();
-    // Thẻ cọc hiện số cọc + mã nội dung CK để đối chiếu, không hiện tổng tiền (docs/19 §2)
-    expect(screen.getByText(/Báo đã chuyển 450\.000.*SBK7M2Q9/)).toBeTruthy();
+    // Thẻ E1 hiện số cọc + mã nội dung CK để đối chiếu, không hiện tổng tiền (docs/19 §2)
+    expect(screen.getByText('450.000 ₫')).toBeTruthy();
+    expect(screen.getByText('SBK7M2Q9')).toBeTruthy();
     expect(screen.getByText('Bật thông báo để không lỡ lịch mới')).toBeTruthy();
   });
 

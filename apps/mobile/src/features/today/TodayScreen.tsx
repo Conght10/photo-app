@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ConfirmDepositDialog } from '@/features/booking/ConfirmDepositDialog';
 import { copyAndOpenZalo, openZalo } from '@/features/booking/contact';
-import { ScheduleRow } from '@/features/booking/ScheduleRow';
 import { bookingStrings } from '@/features/booking/strings';
 import type { OwnerBooking } from '@/lib/booking-model';
 import {
@@ -25,9 +24,11 @@ import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { Body, SectionHeader, Title } from '@/ui/Text';
+import { Card } from '@/ui/Card';
+import { ScheduleRow } from '@/features/booking/ScheduleRow';
+import { SectionHeader } from '@/ui/Text';
 import { commonStrings } from '@/ui/strings';
-import { color, fontSize, fonts, spacing } from '@/ui/tokens';
+import { color, fonts, spacing, text } from '@/ui/tokens';
 import { NeedsActionCard } from './NeedsActionCard';
 import { NextUpCard } from './NextUpCard';
 import { todayStrings as s } from './strings';
@@ -42,23 +43,26 @@ export function TodayScreen({ nowMs = Date.now() }: { nowMs?: number }) {
     profile.bankChangedAt !== null &&
     nowMs - Date.parse(profile.bankChangedAt) < BANK_CHANGED_BANNER_MS;
 
+  const sessionsToday =
+    query.status === 'success' ? summarizeToday(query.data, today).sessionsToday : null;
+
   return (
-    <Screen inTabs backdrop onRefresh={ownerStore.poll}>
-      <View style={styles.masthead}>
-        <Text style={styles.dayNumber}>{Number(today.slice(8))}</Text>
-        <View style={styles.dayMeta}>
-          <Text style={styles.dayMetaText}>{weekdayLong(today).toUpperCase()}</Text>
-          <Text style={styles.dayMetaText}>{s.month(Number(today.slice(5, 7))).toUpperCase()}</Text>
-        </View>
+    <Screen
+      inTabs
+      onRefresh={ownerStore.poll}
+      eyebrow={s.dateEyebrow(weekdayLong(today), Number(today.slice(8)), Number(today.slice(5, 7)))}
+      {...(sessionsToday !== null ? { title: s.headline(sessionsToday) } : {})}
+      headerRight={
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={s.profileA11y}
           onPress={() => router.push('/settings')}
+          style={styles.profile}
         >
           <Avatar name={profile.displayName} size={44} />
         </Pressable>
-      </View>
-
+      }
+    >
       {/* E1 — bảo mật (BR-12) và "khách chưa thể cọc" luôn ở trên cùng */}
       {bankRecentlyChanged ? (
         <Banner tone="danger" text={s.bankChanged} onPress={() => router.push('/bank-account')} />
@@ -115,11 +119,6 @@ function TodayContent({
     .filter((b) => !shown.has(b.id) && Date.parse(b.endsAt) > nowMs)
     .filter((b) => b.status === 'confirmed' || b.status === 'awaiting_deposit')
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  const groups = new Map<string, OwnerBooking[]>();
-  for (const b of upcoming) {
-    const day = toLocalDate(b.startsAt);
-    groups.set(day, [...(groups.get(day) ?? []), b]);
-  }
 
   const zaloTo = (b: OwnerBooking, message: string) => {
     void copyAndOpenZalo(b.clientPhone, message);
@@ -171,13 +170,40 @@ function TodayContent({
     }
   };
 
+  const claimedNeeds = needs.filter((n) => n.reason === 'claimed');
+  const otherNeeds = needs.filter((n) => n.reason !== 'claimed');
+  const pendingCount = needs.filter((n) => n.reason === 'pending').length;
+
   return (
     <>
-      <View style={styles.headline}>
-        <Title>{s.headline(summary.sessionsToday)}</Title>
-        <Body muted>{s.collected(formatVnd(summary.collectedThisMonthVnd))}</Body>
-      </View>
       {notice ? <Banner tone="info" text={notice} /> : null}
+
+      {needs.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeader>{s.needsAction(needs.length)}</SectionHeader>
+          {claimedNeeds.map((item) => (
+            <NeedsActionCard
+              key={item.booking.id}
+              item={item}
+              onOpen={() => open(item.booking)}
+              onAction={() => act(item)}
+            />
+          ))}
+          {otherNeeds.length > 0 ? (
+            <Card style={styles.rows}>
+              {otherNeeds.map((item, i) => (
+                <NeedsActionCard
+                  key={item.booking.id}
+                  item={item}
+                  last={i === otherNeeds.length - 1}
+                  onOpen={() => open(item.booking)}
+                  onAction={() => act(item)}
+                />
+              ))}
+            </Card>
+          ) : null}
+        </View>
+      ) : null}
 
       {nextUp ? (
         <NextUpCard
@@ -188,28 +214,27 @@ function TodayContent({
         />
       ) : null}
 
-      {needs.length > 0 ? (
+      <View style={styles.bento}>
+        <StatCard label={s.stats.pending} value={s.stats.pendingValue(pendingCount)} />
+        <StatCard label={s.stats.collected} value={formatVnd(summary.collectedThisMonthVnd)} />
+      </View>
+
+      {upcoming.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader>{s.needsAction(needs.length)}</SectionHeader>
-          {needs.map((item) => (
-            <NeedsActionCard
-              key={item.booking.id}
-              item={item}
-              onOpen={() => open(item.booking)}
-              onAction={() => act(item)}
-            />
-          ))}
+          <SectionHeader>{s.later}</SectionHeader>
+          <Card style={styles.rows}>
+            {upcoming.map((b, i) => (
+              <ScheduleRow
+                key={b.id}
+                booking={b}
+                last={i === upcoming.length - 1}
+                caption={`${relativeDayLabel(toLocalDate(b.startsAt), today, commonStrings.days)} · ${b.packageName}`}
+                onPress={() => open(b)}
+              />
+            ))}
+          </Card>
         </View>
       ) : null}
-
-      {[...groups.entries()].map(([day, list]) => (
-        <View key={day} style={styles.section}>
-          <SectionHeader>{relativeDayLabel(day, today, commonStrings.days)}</SectionHeader>
-          {list.map((b) => (
-            <ScheduleRow key={b.id} booking={b} onPress={() => open(b)} />
-          ))}
-        </View>
-      ))}
 
       {confirming ? (
         <ConfirmDepositDialog
@@ -232,16 +257,23 @@ function TodayContent({
   );
 }
 
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <Card style={styles.stat}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
-  masthead: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingTop: spacing[2] },
-  dayNumber: { ...fonts.display, fontSize: 56, lineHeight: 64, color: color.neutral[900] },
-  dayMeta: { flex: 1, gap: 2 },
-  dayMetaText: {
-    ...fonts.semibold,
-    fontSize: fontSize.xs,
-    letterSpacing: 1.2,
-    color: color.neutral[800],
-  },
-  headline: { gap: spacing[1] },
-  section: { gap: spacing[3], marginTop: spacing[3] },
+  profile: { minWidth: 44, minHeight: 44 },
+  section: { gap: spacing[3] },
+  rows: { paddingVertical: spacing[1], paddingHorizontal: spacing[4], gap: 0 },
+  bento: { flexDirection: 'row', gap: spacing[3] },
+  stat: { flex: 1, padding: spacing[4], gap: 6 },
+  statLabel: { ...text.bodyMuted, fontSize: 13 },
+  statValue: { ...fonts.display, fontSize: 22, lineHeight: 30, fontVariant: ['tabular-nums'], color: color.neutral[900] },
 });

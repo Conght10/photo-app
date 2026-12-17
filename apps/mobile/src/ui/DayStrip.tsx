@@ -1,20 +1,29 @@
 import type { LocalDate } from '@shotbook/shared';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { formatDayShort, weekdayShort } from '@/lib/datetime';
-import { color, fontSize, fonts, minTouch, radius, spacing } from './tokens';
+import { commonStrings } from './strings';
+import { color, radius, text } from './tokens';
 
-/** Dải ngày cuộn ngang (thứ + ngày) — chọn ngày nhanh bằng một chạm. Ngày nghỉ làm mờ nhưng vẫn chọn được. */
+/**
+ * Dải ngày cuộn ngang (thứ + ngày). Chọn = ink/trắng; chưa chọn = #EEEFF6; ngày mờ = nền xám nhạt, số gạch ngang.
+ * Nhãn phân biệt lý do: ngày nghỉ của thợ → "Nghỉ", đã kín giờ → "Kín". Ngày mờ vẫn chọn được
+ * (thợ có thể tạo lịch ngoài giờ; form tự cảnh báo ngoài giờ/trùng lịch).
+ */
 export function DayStrip({
   days,
   selected,
   onSelect,
-  isDimmed,
+  isDayOff,
+  isFull,
   a11yLabel,
 }: {
   days: readonly LocalDate[];
   selected: LocalDate;
   onSelect: (day: LocalDate) => void;
-  isDimmed?: (day: LocalDate) => boolean;
+  /** Ngày nghỉ của thợ (hiện nhãn "Nghỉ"). */
+  isDayOff?: (day: LocalDate) => boolean;
+  /** Ngày làm việc nhưng hết giờ trống (hiện nhãn "Kín"). Ngày nghỉ ưu tiên hơn. */
+  isFull?: (day: LocalDate) => boolean;
   a11yLabel: (dayLabel: string) => string;
 }) {
   return (
@@ -26,7 +35,13 @@ export function DayStrip({
     >
       {days.map((day) => {
         const active = day === selected;
-        const dim = !active && (isDimmed?.(day) ?? false);
+        const off = isDayOff?.(day) ?? false;
+        const dimLabel = off
+          ? commonStrings.dayOff
+          : isFull?.(day)
+            ? commonStrings.dayFull
+            : null;
+        const dim = !active && dimLabel !== null;
         return (
           <Pressable
             key={day}
@@ -34,12 +49,19 @@ export function DayStrip({
             accessibilityState={{ selected: active }}
             accessibilityLabel={a11yLabel(formatDayShort(day))}
             onPress={() => onSelect(day)}
-            style={[styles.cell, active && styles.active]}
+            style={[styles.cell, dim && styles.cellDim, active && styles.active]}
           >
-            <Text style={[styles.wd, dim && styles.dim, active && styles.activeText]}>
-              {weekdayShort(day)}
+            <Text style={[styles.wd, dim && styles.dimText, active && styles.activeText]}>
+              {dim ? dimLabel : weekdayShort(day)}
             </Text>
-            <Text style={[styles.date, dim && styles.dim, active && styles.activeText]}>
+            <Text
+              style={[
+                styles.date,
+                dim && styles.dimText,
+                dim && styles.strike,
+                active && styles.activeText,
+              ]}
+            >
               {day.slice(8)}
             </Text>
           </Pressable>
@@ -50,26 +72,25 @@ export function DayStrip({
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing[2], paddingVertical: spacing[1] },
+  row: { gap: 6 },
   cell: {
-    width: 52,
-    minHeight: minTouch + 12,
+    width: 56,
+    height: 60,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: color.neutral[200],
-    backgroundColor: color.surface,
+    borderRadius: radius.day,
+    backgroundColor: color.secondary,
   },
-  active: { backgroundColor: color.primary, borderColor: color.primary },
-  wd: { ...fonts.medium, fontSize: fontSize.xs, color: color.neutral[600] },
+  cellDim: { backgroundColor: color.disabledBg },
+  active: { backgroundColor: color.ink },
+  wd: { ...text.caption, ...text.numeric, color: color.neutral[600] },
   date: {
-    ...fonts.semibold,
-    fontSize: fontSize.lg,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
+    ...text.cardTitle,
+    ...text.numeric,
+    fontWeight: text.cardTitle.fontWeight,
   },
-  dim: { color: color.neutral[400] },
+  dimText: { color: color.disabledFg },
+  strike: { textDecorationLine: 'line-through' },
   activeText: { color: color.white },
 });

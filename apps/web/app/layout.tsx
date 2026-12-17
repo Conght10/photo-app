@@ -3,11 +3,12 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { layoutStrings } from '../src/strings/layout';
 
-// Một họ font cho cả sản phẩm (ADR-017). next/font tự host file lúc build → không nới CSP.
-const sans = Plus_Jakarta_Sans({
+// Hai họ font (ADR-020): Jakarta chỉ cho tiêu đề/eyebrow/số chính, nội dung dùng font hệ thống.
+// next/font tự host file lúc build → không nới CSP.
+const display = Plus_Jakarta_Sans({
   subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
+  weight: ['700', '800'],
+  variable: '--font-display',
   display: 'swap',
 });
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: 'Shotbook', description: layoutString
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={sans.variable}>
+    <html lang="vi" className={display.variable}>
       <body className="font-sans">{children}</body>
     </html>
   );

@@ -8,18 +8,32 @@ export function initialsOf(name: string): string {
   return picked.map((w) => w.charAt(0).toUpperCase()).join('');
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** `tone="warm"` cho thẻ E1 (nền hổ phách nhạt). Mặc định: ink nhạt. */
+export function Avatar({
+  name,
+  size = 40,
+  tone = 'ink',
+}: {
+  name: string;
+  size?: number;
+  tone?: 'ink' | 'warm';
+}) {
+  const bg = tone === 'warm' ? color.warm.avatarBg : color.inkTint;
+  const fg = tone === 'warm' ? color.warm.avatarFg : color.ink;
   return (
     <View
       aria-hidden
-      style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}
+      style={[
+        styles.circle,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+      ]}
     >
-      <Text style={[styles.text, { fontSize: size * 0.36 }]}>{initialsOf(name)}</Text>
+      <Text style={[styles.text, { fontSize: size * 0.34, color: fg }]}>{initialsOf(name)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  circle: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.neutral[100] },
-  text: { ...fonts.semibold, color: color.neutral[800] },
+  circle: { alignItems: 'center', justifyContent: 'center' },
+  text: { ...fonts.bold },
 });

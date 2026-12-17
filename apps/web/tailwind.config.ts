@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
-import { theme } from '@shotbook/shared';
+import { theme } from '../../packages/shared/src/theme';
 
-// glass/backdrop là token cho lớp kính (dùng trong globals.css), không phải màu Tailwind.
+// glass/backdrop là token cho lớp kính/nền (dùng trong globals.css), không phải màu Tailwind.
 const { glass, backdrop, ...colors } = theme.color;
 void glass;
 void backdrop;
@@ -10,23 +10,38 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      // danger-fg: chữ lỗi trên nền trắng đạt ≥ 4.5:1 (danger gốc chỉ ~4.4:1) — khớp dangerFg ở mobile.
-      colors: { ...colors, 'danger-fg': '#A32F2F' },
+      // Màu: ink/primary/link, neutral, divider, secondary, status.{warning,claimed,success,pending,danger,neutral}.{bg,fg},
+      // card.{bg,border,solid}, claimedCard.{bg,border} → ví dụ `bg-status-warning-bg text-status-warning-fg`.
+      // danger-fg giữ làm alias (= status.danger.fg).
+      colors: { ...colors, 'danger-fg': theme.color.status.danger.fg },
       fontFamily: {
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        // Tiêu đề dùng cùng họ font, đậm hơn (globals.css .font-display) — ADR-017.
-        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        // ADR-020: nội dung = font hệ thống; tiêu đề/eyebrow/số chính = Plus Jakarta Sans (--font-display).
+        sans: [theme.font.body],
+        display: ['var(--font-display)', theme.font.body],
       },
       fontSize: Object.fromEntries(
         Object.entries(theme.fontSize).map(([key, value]) => [key, `${value}px`]),
       ),
+      letterSpacing: {
+        eyebrow: `${theme.letterSpacing.eyebrow}em`,
+        'section-label': `${theme.letterSpacing.sectionLabel}em`,
+        display: `${theme.letterSpacing.display}em`,
+      },
       spacing: Object.fromEntries(
         Object.entries(theme.spacing).map(([key, value]) => [key, `${value}px`]),
       ),
       borderRadius: {
         card: `${theme.radius.card}px`,
+        inner: `${theme.radius.inner}px`,
+        day: `${theme.radius.day}px`,
         button: `${theme.radius.button}px`,
         pill: `${theme.radius.pill}px`,
+        glass: `${theme.radius.glass}px`,
+        bar: `${theme.radius.bar}px`,
+      },
+      boxShadow: {
+        card: theme.shadow.card.css,
+        glass: theme.shadow.glass.css,
       },
       minHeight: { touch: `${theme.minTouch}px` },
     },

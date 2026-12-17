@@ -1,4 +1,12 @@
-import { addDays, diffDays, epochToLocalDate, weekdayOf, type LocalDate } from '@shotbook/shared';
+import {
+  addDays,
+  computeDepositVnd,
+  diffDays,
+  epochToLocalDate,
+  formatVnd,
+  weekdayOf,
+  type LocalDate,
+} from '@shotbook/shared';
 
 /** Múi giờ hiển thị mặc định (CLAUDE.md §3). Khi nối API sẽ lấy từ profiles.timezone. */
 export const DEFAULT_TZ = 'Asia/Ho_Chi_Minh';
@@ -86,4 +94,60 @@ export function formatDuration(min: number): string {
   const m = min % 60;
   if (h === 0) return `${m} phút`;
   return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`;
+}
+
+const RELATIVE_LABELS = { today: 'Hôm nay', tomorrow: 'Ngày mai', yesterday: 'Hôm qua' } as const;
+
+type Instant = string | number | Date;
+const toEpoch = (v: Instant): number => (typeof v === 'string' ? Date.parse(v) : +v);
+
+/**
+ * Thời điểm của một buổi (C1): "T6 18/12 · 13:00–15:00"; hôm nay/ngày mai/hôm qua thì "Hôm nay · 13:00–15:00".
+ * `endIso` bỏ trống → chỉ giờ bắt đầu. `now` truyền vào để test ổn định (mặc định: bây giờ).
+ */
+export function formatWhen(
+  startIso: string,
+  endIso: string | null = null,
+  opts: { now?: Instant; timeZone?: string } = {},
+): string {
+  const tz = opts.timeZone ?? DEFAULT_TZ;
+  const today = epochToLocalDate(toEpoch(opts.now ?? Date.now()), tz);
+  const day = relativeDayLabel(toLocalDate(startIso, tz), today, RELATIVE_LABELS);
+  const time = endIso ? formatTimeRange(startIso, endIso, tz) : formatTime(startIso, tz);
+  return `${day} · ${time}`;
+}
+
+/** Mốc xảy ra (lịch sử): "T3 15/12 · 14:02" — luôn ngày cụ thể, không dùng "Hôm nay". */
+export function formatMoment(iso: string, timeZone = DEFAULT_TZ): string {
+  return `${formatDayShort(toLocalDate(iso, timeZone))} · ${formatTime(iso, timeZone)}`;
+}
+
+/** Tiêu đề tháng: "Tháng 12, 2026". `date` = bất kỳ ngày trong tháng. */
+export function formatMonthTitle(date: LocalDate): string {
+  const [y, m] = date.split('-');
+  return `Tháng ${Number(m)}, ${y}`;
+}
+
+/**
+ * Mô tả gói (C13): "1.500.000 ₫ · 2 giờ · cọc 30% (450.000 ₫)". Cọc 0% → "không cần cọc".
+ * Tiền cọc tính bằng `computeDepositVnd` (BR-01) — chỉ để hiển thị, server tính lại.
+ */
+export function formatPackageMeta(pkg: {
+  priceVnd: number;
+  durationMin: number;
+  depositPercent: number;
+}): string {
+  const base = `${formatVnd(pkg.priceVnd)} · ${formatDuration(pkg.durationMin)}`;
+  if (pkg.depositPercent === 0) return `${base} · không cần cọc`;
+  const deposit = formatVnd(computeDepositVnd(pkg.priceVnd, pkg.depositPercent));
+  return `${base} · cọc ${pkg.depositPercent}% (${deposit})`;
+}
+
+/** Hạn giữ chỗ lấy từ hồ sơ thợ (BR-09: 2/6/24/48 giờ, mặc định 6) — không viết cứng "24 giờ". */
+export const HOLD_HOURS_OPTIONS = [2, 6, 24, 48] as const;
+export const DEFAULT_HOLD_HOURS = 6;
+
+/** 6 → "6 giờ"; 24 → "24 giờ"; 48 → "48 giờ". */
+export function formatHoldTime(hours: number): string {
+  return `${hours} giờ`;
 }

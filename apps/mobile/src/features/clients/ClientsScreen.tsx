@@ -7,12 +7,11 @@ import { Avatar } from '@/ui/Avatar';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { TextField } from '@/ui/TextField';
+import { SearchField } from '@/ui/SearchField';
+import { commonStrings } from '@/ui/strings';
 import { matchClient } from './match-client';
 import { clientsStrings as s } from './strings';
 
-import { Title } from '@/ui/Text';
-import { commonStrings } from '@/ui/strings';
 export function ClientsScreen() {
   const query = useBookings();
   const [term, setTerm] = useState('');
@@ -20,9 +19,13 @@ export function ClientsScreen() {
   const clients = useMemo(() => all.filter((c) => matchClient(c, term)), [all, term]);
 
   return (
-    <Screen inTabs onRefresh={ownerStore.poll}>
-      <Title>{commonStrings.tabs.clients}</Title>
-      <TextField label={s.search} value={term} onChangeText={setTerm} autoCorrect={false} />
+    <Screen
+      inTabs
+      onRefresh={ownerStore.poll}
+      {...(all.length > 0 ? { eyebrow: s.count(all.length) } : {})}
+      title={commonStrings.tabs.clients}
+    >
+      <SearchField label={s.search} value={term} onChangeText={setTerm} autoCorrect={false} />
       <QueryView state={query} onRetry={query.retry}>
         {(bookings) =>
           clients.length === 0 ? (

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatVnd, theme } from '@shotbook/shared';
+import { formatVnd } from '@shotbook/shared';
 import { loadProfile } from '../../src/server/queries';
 import { profileStrings as s } from '../../src/strings/profile';
 
@@ -30,43 +30,44 @@ function initials(name: string): string {
     .join('');
 }
 
-// UI: W1 — nội dung nền trắng đặc; kính chỉ cho thanh giá nổi ở đáy (ADR-016).
+// UI: W1 — ADR-019. Hero trên nền đặc trung tính (không gradient); vệt tím/đào chỉ nằm DƯỚI hero.
+// Thẻ gói trong mờ không blur; kính chỉ cho thanh giá nổi ở đáy.
 export default async function PhotographerPage({ params }: Params) {
   const profile = await loadProfile((await params).slug);
   const { slug, packages } = profile;
   const minPrice = packages.length > 0 ? Math.min(...packages.map((p) => p.priceVnd)) : null;
-  const [from, via, to] = theme.color.backdrop;
 
   return (
-    <>
-      <main className="mx-auto max-w-xl pb-32">
+    <div className="backdrop-customer relative min-h-screen overflow-hidden">
+      {/* Vệt màu nằm dưới hero, không phủ lên ảnh. */}
+      <div
+        aria-hidden="true"
+        className="backdrop-customer-glow pointer-events-none absolute inset-x-0 top-[280px] h-[900px]"
+      />
+      <main className="relative mx-auto max-w-xl px-3 pb-36 pt-3">
         <div
           aria-hidden="true"
-          className="h-36 sm:h-44"
-          style={{ background: `linear-gradient(135deg, ${from}, ${via}, ${to})` }}
-        />
-        <header className="-mt-10 px-4 sm:px-6">
-          <div
-            aria-hidden="true"
-            className="grid h-20 w-20 place-items-center rounded-full border-4 border-white bg-neutral-100 text-2xl font-semibold text-neutral-800"
-          >
-            {initials(profile.displayName)}
-          </div>
-          <h1 className="mt-3 font-display text-3xl">{profile.displayName}</h1>
-          {profile.bio ? <p className="mt-3 leading-6 text-neutral-800">{profile.bio}</p> : null}
+          className="grid h-[240px] place-items-center rounded-glass bg-neutral-100 text-5xl font-extrabold text-neutral-600 sm:h-[340px]"
+        >
+          {initials(profile.displayName)}
+        </div>
+        <header className="mt-5 px-3">
+          <h1 className="font-display text-titleLong leading-9 break-words sm:text-title sm:leading-10">
+            {profile.displayName}
+          </h1>
+          {profile.bio ? (
+            <p className="mt-2 text-base leading-[22px] text-neutral-600">{profile.bio}</p>
+          ) : null}
           <a
             href="#packages-heading"
-            className="mt-4 inline-flex min-h-touch items-center justify-center rounded-button bg-primary px-6 font-semibold text-white"
+            className="mt-4 inline-flex min-h-touch items-center justify-center rounded-pill bg-ink px-6 font-bold text-white active:bg-inkPressed"
           >
             {s.book}
           </a>
         </header>
 
-        <section aria-labelledby="packages-heading" className="mt-8 space-y-3 px-4 sm:px-6">
-          <h2
-            id="packages-heading"
-            className="text-sm font-semibold uppercase tracking-wide text-neutral-600"
-          >
+        <section aria-labelledby="packages-heading" className="mt-6 space-y-3 px-3">
+          <h2 id="packages-heading" className="text-section-label scroll-mt-4">
             {s.packagesHeading}
           </h2>
           {packages.length === 0 ? <p className="text-neutral-600">{s.emptyPackages}</p> : null}
@@ -74,24 +75,22 @@ export default async function PhotographerPage({ params }: Params) {
             <Link
               key={item.id}
               href={`/${slug}/book/${item.id}`}
-              className="block min-h-touch rounded-card border border-neutral-200 bg-white p-4 focus:outline-primary"
+              className="card-soft flex min-h-touch flex-col gap-1.5 p-[17px] text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-semibold">{item.name}</h3>
-                  {item.description ? (
-                    <p className="text-sm text-neutral-600">{item.description}</p>
-                  ) : null}
-                </div>
-                <span aria-hidden="true" className="text-neutral-400">
+                <h3 className="text-[17px] font-bold">{item.name}</h3>
+                <span aria-hidden="true" className="text-neutral-600">
                   ›
                 </span>
               </div>
-              <p className="mt-3 font-semibold">
+              {item.description ? (
+                <p className="text-sm font-medium text-neutral-600">{item.description}</p>
+              ) : null}
+              <p className="font-display text-xl tracking-[-0.01em] tabular-nums">
                 {formatVnd(item.priceVnd)} · {s.hours(item.durationMin)}
               </p>
               {/* Cọc do server tính (compute_deposit_vnd) — một nguồn sự thật với lúc tạo booking (BR-01) */}
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm font-medium tabular-nums text-neutral-600">
                 {item.depositVnd > 0
                   ? `${s.deposit} ${item.depositPercent}% (${formatVnd(item.depositVnd)})`
                   : s.noDeposit}
@@ -100,13 +99,13 @@ export default async function PhotographerPage({ params }: Params) {
           ))}
         </section>
 
-        <details className="mx-4 mt-6 rounded-card border border-neutral-200 bg-white p-4 sm:mx-6">
-          <summary className="min-h-touch cursor-pointer font-semibold">{s.cancellation}</summary>
-          <p className="mt-2 whitespace-pre-line text-neutral-600">
+        <details className="card-soft mx-3 mt-6 p-4">
+          <summary className="min-h-touch cursor-pointer font-bold">{s.cancellation}</summary>
+          <p className="mt-2 whitespace-pre-line font-medium text-neutral-600">
             {profile.cancelPolicy ?? s.cancellationNote(profile.displayName)}
           </p>
         </details>
-        <footer className="mt-6 flex flex-wrap gap-4 px-4 text-sm text-neutral-600 sm:px-6">
+        <footer className="mt-6 flex flex-wrap gap-4 px-3 text-sm font-medium text-neutral-600">
           <span>{s.report}</span>
           <span>{s.terms}</span>
         </footer>
@@ -114,21 +113,22 @@ export default async function PhotographerPage({ params }: Params) {
 
       {minPrice !== null ? (
         <div className="fixed inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-          <div className="glass mx-auto flex max-w-xl items-center justify-between gap-3 rounded-[28px] p-2 pl-5 shadow-lg">
-            <p className="text-sm leading-tight text-neutral-800">
+          <div className="glass mx-auto flex max-w-xl items-center justify-between gap-3 rounded-pill p-2 pl-5">
+            <p className="text-xs font-medium leading-tight text-neutral-600">
               {s.fromPrice}{' '}
-              <span className="font-semibold text-neutral-900">{formatVnd(minPrice)}</span>{' '}
-              {s.perSession}
+              <span className="block text-base font-display tabular-nums text-neutral-900">
+                {formatVnd(minPrice)} <span className="text-xs font-medium">{s.perSession}</span>
+              </span>
             </p>
             <a
               href="#packages-heading"
-              className="inline-flex min-h-touch items-center rounded-[20px] bg-primary px-5 font-semibold text-white"
+              className="inline-flex h-14 shrink-0 items-center rounded-pill bg-ink px-7 font-bold text-white active:bg-inkPressed"
             >
               {s.choose}
             </a>
           </div>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

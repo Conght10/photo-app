@@ -3,8 +3,10 @@ import { callPhone, openDirections } from '@/features/booking/contact';
 import { bookingStrings } from '@/features/booking/strings';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatTime } from '@/lib/datetime';
-import { Button } from '@/ui/Button';
-import { color, fontSize, fonts, spacing } from '@/ui/tokens';
+import { Card } from '@/ui/Card';
+import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
+import { ChatIcon, PhoneIcon, PinIcon } from '@/ui/icons';
+import { color, fonts, spacing, text } from '@/ui/tokens';
 import { todayStrings as s } from './strings';
 
 /** Điểm nhấn E2 (docs/19 §3): buổi chụp tiếp theo — giờ lớn + liên hệ/chỉ đường trong 1 chạm. */
@@ -20,7 +22,7 @@ export function NextUpCard({
   onZalo: () => void;
 }) {
   return (
-    <View style={styles.card}>
+    <Card>
       <Pressable accessibilityRole="button" onPress={onOpen} style={styles.top}>
         <Text style={styles.eyebrow}>
           {s.nextUp.toUpperCase()} · {dayLabel.toUpperCase()}
@@ -29,79 +31,47 @@ export function NextUpCard({
           <Text style={styles.time}>{formatTime(booking.startsAt)}</Text>
           <Text style={styles.until}>– {formatTime(booking.endsAt)}</Text>
         </View>
-        <Text style={styles.name}>{booking.clientName}</Text>
-        <Text style={styles.meta}>
-          {booking.packageName}
-          {booking.location ? ` · ${booking.location}` : ''}
-        </Text>
+        <View style={styles.who}>
+          <Text style={styles.name}>
+            {booking.clientName} · {booking.packageName}
+          </Text>
+          {booking.location ? <Text style={styles.meta}>{booking.location}</Text> : null}
+        </View>
       </Pressable>
       <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button
-            variant="secondary"
-            label={bookingStrings.call}
-            accessibilityLabel={bookingStrings.callA11y(booking.clientName)}
-            onPress={() => callPhone(booking.clientPhone)}
-          />
-        </View>
-        <View style={styles.action}>
-          <Button
-            variant="secondary"
-            label={bookingStrings.zalo}
-            accessibilityLabel={bookingStrings.zaloA11y(booking.clientName)}
-            onPress={onZalo}
-          />
-        </View>
+        <ContactButton
+          icon={PhoneIcon}
+          label={bookingStrings.call}
+          accessibilityLabel={bookingStrings.callA11y(booking.clientName)}
+          onPress={() => callPhone(booking.clientPhone)}
+        />
+        <ContactButton
+          icon={ChatIcon}
+          label={bookingStrings.zalo}
+          accessibilityLabel={bookingStrings.zaloA11y(booking.clientName)}
+          onPress={onZalo}
+        />
         {booking.location ? (
-          <View style={styles.action}>
-            <Button
-              variant="secondary"
-              label={bookingStrings.directions}
-              accessibilityLabel={bookingStrings.directionsA11y(booking.location)}
-              onPress={() => openDirections(booking.location ?? '')}
-            />
-          </View>
+          <ContactButton
+            icon={PinIcon}
+            label={bookingStrings.directions}
+            accessibilityLabel={bookingStrings.directionsA11y(booking.location)}
+            onPress={() => openDirections(booking.location ?? '')}
+          />
         ) : null}
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing[3],
-    padding: spacing[4],
-    backgroundColor: color.surface,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
-  },
-  top: { gap: 2 },
-  eyebrow: {
-    ...fonts.semibold,
-    fontSize: fontSize.xs,
-    letterSpacing: 1,
-    color: color.neutral[600],
-  },
+  top: { gap: spacing[3] },
+  eyebrow: { ...text.sectionLabel, color: color.ink },
   timeRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing[2] },
-  time: {
-    ...fonts.display,
-    fontSize: 40,
-    lineHeight: 48,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
-  until: {
-    ...fonts.medium,
-    fontSize: fontSize.base,
-    color: color.neutral[600],
-    fontVariant: ['tabular-nums'],
-  },
-  name: { ...fonts.semibold, fontSize: fontSize.lg, color: color.neutral[900] },
-  meta: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
-  actions: { flexDirection: 'row', gap: spacing[2] },
-  action: { flex: 1 },
+  time: text.bigNumber,
+  until: { ...text.numeric, ...fonts.medium, fontSize: 16, color: color.neutral[600] },
+  who: { gap: 4 },
+  name: { ...fonts.bold, fontSize: 17, color: color.neutral[900] },
+  meta: { ...text.bodyMuted },
+  actions: contactRowStyle,
 });

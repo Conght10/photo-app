@@ -1,7 +1,9 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { ChevronRightIcon } from './icons';
 import { SectionHeader } from './Text';
-import { color, fontSize, fonts, minTouch, radius, spacing } from './tokens';
+import { color, fonts, minTouch, radius, spacing, surface, text } from './tokens';
+import { useReduceTransparency } from './useReduceTransparency';
 
 type Props = {
   label: string;
@@ -11,33 +13,83 @@ type Props = {
   /** Giá trị cần chú ý (vd. chưa có tài khoản nhận cọc) — tô màu cảnh báo, không chỉ dựa vào màu: chữ đã nói rõ. */
   warn?: boolean;
   leading?: ReactNode;
+  /** Chip/giá trị bên phải (trước mũi tên). */
+  trailing?: ReactNode;
+  /** Hàng công tắc bật/tắt: truyền cả `switchValue` và `onSwitchChange` (hàng không điều hướng, không chevron). */
+  switchValue?: boolean;
+  onSwitchChange?: (value: boolean) => void;
+  /** Vô hiệu: mờ, không bấm được. */
+  disabled?: boolean;
+  /** Đang tải: spinner thay cho mũi tên/công tắc, không bấm được. */
+  loading?: boolean;
 };
 
-export function ListRow({ label, value, onPress, danger = false, warn = false, leading }: Props) {
+/** Hàng danh sách: đặt trong `ListGroup` (một thẻ, ngăn bằng divider). */
+export function ListRow({
+  label,
+  value,
+  onPress,
+  danger = false,
+  warn = false,
+  leading,
+  trailing,
+  switchValue,
+  onSwitchChange,
+  disabled = false,
+  loading = false,
+}: Props) {
+  const isSwitch = switchValue !== undefined && onSwitchChange !== undefined;
+  const inactive = disabled || loading;
+  const pressable = onPress !== undefined && !isSwitch && !inactive;
   return (
     <Pressable
-      accessibilityRole={onPress ? 'button' : 'text'}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      accessibilityRole={isSwitch ? 'switch' : onPress ? 'button' : 'text'}
+      accessibilityState={{ disabled: inactive, busy: loading, ...(isSwitch ? { checked: switchValue } : {}) }}
+      disabled={isSwitch ? inactive : !pressable}
+      onPress={isSwitch && !inactive ? () => onSwitchChange(!switchValue) : onPress}
+      style={({ pressed }) => [styles.row, pressed && pressable && styles.pressed, inactive && styles.inactive]}
     >
       {leading}
       <View style={styles.texts}>
         <Text style={[styles.label, danger && styles.danger]}>{label}</Text>
         {value ? <Text style={[styles.value, warn && styles.warn]}>{value}</Text> : null}
       </View>
-      {onPress && !danger ? <Text style={styles.chevron}>›</Text> : null}
+      {trailing}
+      {loading ? (
+        <ActivityIndicator color={color.neutral[600]} />
+      ) : isSwitch ? (
+        <Switch
+          value={switchValue}
+          disabled={disabled}
+          onValueChange={onSwitchChange}
+          trackColor={{ false: color.divider, true: color.ink }}
+          thumbColor={color.white}
+          accessibilityLabel={label}
+        />
+      ) : onPress && !danger ? (
+        <ChevronRightIcon size={16} color={disabled ? color.disabledFg : color.neutral[600]} />
+      ) : null}
     </Pressable>
   );
 }
 
-/** Nhóm hàng trong khối bo góc có nhãn (inset grouped) — docs/19 §4. */
-export function ListGroup({ title, children }: { title?: string; children: ReactNode }) {
+/** Nhóm hàng trong MỘT thẻ trắng trong mờ, có nhãn nhóm phía trên (docs/19 §4). */
+export function ListGroup({
+  title,
+  children,
+  plain = false,
+}: {
+  title?: string;
+  children: ReactNode;
+  /** Không vẽ thẻ (khi đã nằm trong một `Card`). */
+  plain?: boolean;
+}) {
+  const solid = useReduceTransparency();
   const items = Children.toArray(children);
   return (
     <View style={styles.group}>
       {title ? <SectionHeader>{title}</SectionHeader> : null}
-      <View style={styles.box}>
+      <View style={[plain ? null : solid ? surface.cardSolid : surface.card, styles.box]}>
         {items.map((child, i) => (
           <Fragment key={i}>
             {i > 0 ? <View style={styles.separator} /> : null}
@@ -50,33 +102,23 @@ export function ListGroup({ title, children }: { title?: string; children: React
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing[2], marginTop: spacing[3] },
-  box: {
-    overflow: 'hidden',
-    borderRadius: radius.card,
-    backgroundColor: color.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    marginLeft: spacing[4],
-    backgroundColor: color.neutral[200],
-  },
+  group: { gap: spacing[2] },
+  box: { overflow: 'hidden', borderRadius: radius.card },
+  separator: { height: 1, marginHorizontal: spacing[3], backgroundColor: color.divider },
   row: {
     minHeight: minTouch + 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[3],
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: spacing[3],
     paddingVertical: spacing[2],
-    backgroundColor: color.surface,
+    borderRadius: radius.inner,
   },
-  pressed: { backgroundColor: color.neutral[50] },
+  pressed: { backgroundColor: color.secondary },
+  inactive: { opacity: 0.5 },
   texts: { flex: 1, gap: 2 },
-  label: { ...fonts.regular, fontSize: fontSize.base, color: color.neutral[900] },
-  danger: { ...fonts.semibold, color: color.dangerFg },
-  value: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
-  warn: { ...fonts.medium, color: color.warningFg },
-  chevron: { ...fonts.regular, fontSize: fontSize.lg, color: color.neutral[400] },
+  label: { ...text.rowPrimary },
+  danger: { ...fonts.semibold, color: color.status.danger.fg },
+  value: { ...text.secondary },
+  warn: { ...fonts.semibold, color: color.status.warning.fg },
 });

@@ -23,6 +23,35 @@ export default tseslint.config(
     },
   },
   {
+    // Bộ giao diện (docs/20 §5.3): màn hình chỉ dùng token/preset, không tự đặt màu hex/rgb, cỡ chữ hay họ chữ bằng literal.
+    // Cho phép spread `...text.*` và `fontSize: fontSize.base` (không phải literal). Ngoại lệ chỉ ở src/ui/** (nơi định nghĩa token).
+    // 'warn' vì còn màn chưa dọn (Đợt 1–3); đổi thành 'error' khi hết cảnh báo.
+    files: ['apps/mobile/src/features/**/*.{ts,tsx}', 'apps/mobile/app/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: 'Literal[value=/^#[0-9a-fA-F]{3,8}$/]',
+          message: 'Không dùng mã hex trực tiếp: dùng token màu (color.*) từ @/ui/tokens.',
+        },
+        {
+          selector: 'Literal[value=/^rgba?\\(/]',
+          message: 'Không dùng rgb()/rgba() trực tiếp: dùng token màu (color.*) từ @/ui/tokens.',
+        },
+        {
+          selector: "Property[key.name='fontSize'][value.type='Literal']",
+          message:
+            'Không đặt fontSize bằng số: spread một preset text.* (vd. ...text.body) từ @/ui/tokens.',
+        },
+        {
+          selector: "Property[key.name='fontFamily'][value.type='Literal']",
+          message: 'Không đặt fontFamily bằng chuỗi: dùng preset text.* / fonts.* (ADR-020).',
+        },
+      ],
+    },
+  },
+  {
     // File cấu hình CommonJS của Expo/Metro/Babel/Jest
     files: ['apps/mobile/*.config.js'],
     languageOptions: {

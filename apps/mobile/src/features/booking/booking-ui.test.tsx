@@ -11,7 +11,7 @@ describe('StatusChip', () => {
 
   it('marks a claimed hold without claiming it is paid (ADR-006)', async () => {
     await render(<StatusChip status="awaiting_deposit" claimed />);
-    expect(screen.getByLabelText('Trạng thái: Khách báo đã chuyển')).toBeTruthy();
+    expect(screen.getByLabelText('Trạng thái: Chờ bạn xác nhận cọc')).toBeTruthy();
     expect(screen.queryByText(/thanh toán thành công/i)).toBeNull();
   });
 });

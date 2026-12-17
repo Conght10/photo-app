@@ -1,13 +1,15 @@
 // UI: M8 — chi tiết khách
 import { formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { BookingCard } from '@/features/booking/BookingCard';
 import { formatDayShort, toLocalDate } from '@/lib/datetime';
 import { useBookings, useClients } from '@/data/store';
 import { Card } from '@/ui/Card';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { Body, SectionHeader, Strong, Title } from '@/ui/Text';
+import { Body, SectionHeader } from '@/ui/Text';
+import { spacing, text } from '@/ui/tokens';
 import { clientsStrings as s } from './strings';
 
 export function ClientDetailScreen({ id }: { id: string }) {
@@ -15,18 +17,21 @@ export function ClientDetailScreen({ id }: { id: string }) {
   const client = useClients().find((c) => c.id === id);
   if (!client) {
     return (
-      <Screen>
+      <Screen back>
         <EmptyState text={s.notFound} />
       </Screen>
     );
   }
   return (
-    <Screen>
-      <Title>{client.name}</Title>
-      <Body muted>{formatPhoneVn(client.phone)}</Body>
+    <Screen
+      back
+      eyebrow={s.clientEyebrow}
+      title={client.name}
+      subtitle={formatPhoneVn(client.phone)}
+    >
       {client.privateNote ? (
         <Card>
-          <Body muted>{s.privateNote}</Body>
+          <SectionHeader>{s.privateNote}</SectionHeader>
           <Body>{client.privateNote}</Body>
         </Card>
       ) : null}
@@ -40,21 +45,25 @@ export function ClientDetailScreen({ id }: { id: string }) {
             <>
               <Card>
                 <Body muted>{s.totalCollected}</Body>
-                <Strong>{formatVnd(collected)}</Strong>
+                <Text style={text.bigNumber} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatVnd(collected)}
+                </Text>
               </Card>
-              <SectionHeader>{s.history}</SectionHeader>
-              {mine.length === 0 ? (
-                <EmptyState text={s.noSessions} />
-              ) : (
-                mine.map((b) => (
-                  <BookingCard
-                    key={b.id}
-                    booking={b}
-                    caption={`${formatDayShort(toLocalDate(b.startsAt))} · ${b.packageName}`}
-                    onPress={() => router.push(`/booking/${b.id}`)}
-                  />
-                ))
-              )}
+              <View style={styles.section}>
+                <SectionHeader>{s.history}</SectionHeader>
+                {mine.length === 0 ? (
+                  <EmptyState text={s.noSessions} />
+                ) : (
+                  mine.map((b) => (
+                    <BookingCard
+                      key={b.id}
+                      booking={b}
+                      caption={`${formatDayShort(toLocalDate(b.startsAt))} · ${b.packageName}`}
+                      onPress={() => router.push(`/booking/${b.id}`)}
+                    />
+                  ))
+                )}
+              </View>
             </>
           );
         }}
@@ -62,3 +71,7 @@ export function ClientDetailScreen({ id }: { id: string }) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  section: { gap: spacing[3] },
+});

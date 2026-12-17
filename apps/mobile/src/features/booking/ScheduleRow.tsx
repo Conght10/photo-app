@@ -1,33 +1,35 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatTime } from '@/lib/datetime';
-import { color, fontSize, fonts, radius, spacing } from '@/ui/tokens';
+import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { StatusChip } from './StatusChip';
 
 /**
  * Hàng lịch (docs/19 §4): với lịch, GIỜ là thông tin chính → cột giờ bên trái, chữ số tabular.
- * Dùng cho danh sách theo ngày (M3 "Sắp tới", M4). Việc cần làm dùng NeedsActionCard.
+ * Không tự có nền: đặt nhiều hàng trong MỘT `Card` (hàng cuối `last` để bỏ đường kẻ). Dùng cho M3 "Sau đó", M4.
  */
 export function ScheduleRow({
   booking,
   onPress,
   caption,
+  last = false,
+  timeLabel,
 }: {
   booking: OwnerBooking;
   onPress: () => void;
   caption?: string;
+  /** Hàng cuối trong thẻ: không vẽ đường kẻ dưới. */
+  last?: boolean;
+  /** Thay cột giờ (vd. "T4" khi nhóm theo ngày). */
+  timeLabel?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, !last && styles.line, pressed && styles.pressed]}
     >
-      <View style={styles.timeCol}>
-        <Text style={styles.start}>{formatTime(booking.startsAt)}</Text>
-        <Text style={styles.end}>{formatTime(booking.endsAt)}</Text>
-      </View>
-      <View style={styles.divider} />
+      <Text style={styles.start}>{timeLabel ?? formatTime(booking.startsAt)}</Text>
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>
           {booking.clientName}
@@ -43,32 +45,17 @@ export function ScheduleRow({
 
 const styles = StyleSheet.create({
   row: {
+    minHeight: minTouch + 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[3],
+    gap: 14,
     paddingVertical: spacing[3],
-    paddingHorizontal: spacing[4],
-    backgroundColor: color.surface,
-    borderRadius: radius.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: color.neutral[200],
+    borderRadius: radius.inner,
   },
-  pressed: { backgroundColor: color.neutral[50] },
-  timeCol: { width: 52 },
-  start: {
-    ...fonts.semibold,
-    fontSize: fontSize.base,
-    color: color.neutral[900],
-    fontVariant: ['tabular-nums'],
-  },
-  end: {
-    ...fonts.regular,
-    fontSize: fontSize.xs,
-    color: color.neutral[600],
-    fontVariant: ['tabular-nums'],
-  },
-  divider: { width: 2, alignSelf: 'stretch', borderRadius: 1, backgroundColor: color.neutral[100] },
+  line: { borderBottomWidth: 1, borderBottomColor: color.divider, borderRadius: 0 },
+  pressed: { opacity: 0.6 },
+  start: { ...text.numeric, width: 52, fontSize: 16 },
   body: { flex: 1, gap: 2 },
-  name: { ...fonts.semibold, fontSize: fontSize.base, color: color.neutral[900] },
-  meta: { ...fonts.regular, fontSize: fontSize.sm, color: color.neutral[600] },
+  name: { ...fonts.semibold, fontSize: 15, color: color.neutral[900] },
+  meta: { ...text.bodyMuted, fontSize: 13, lineHeight: 18 },
 });

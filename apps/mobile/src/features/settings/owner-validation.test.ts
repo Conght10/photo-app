@@ -6,6 +6,14 @@ describe('owner management validation', () => {
     expect(validatePackage({ name: ' ', price: '1.5', duration: '14', deposit: '101' }).ok).toBe(false);
   });
 
+  it('blocks a 0 ₫ package (owner decision) while accepting 1 ₫', () => {
+    const base = { name: 'A', duration: '60', deposit: '30' };
+    const zero = validatePackage({ ...base, price: '0' });
+    expect(zero.ok).toBe(false);
+    expect(zero.ok === false && zero.errors.price).toBeTruthy();
+    expect(validatePackage({ ...base, price: '1' }).ok).toBe(true);
+  });
+
   it('rejects end times before starts and overlapping weekly ranges', () => {
     expect(validateAvailability([{ weekday: 1, start: '10:00', end: '09:59' }])).toBeTruthy();
     expect(validateAvailability([
