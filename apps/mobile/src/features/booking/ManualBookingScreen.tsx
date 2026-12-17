@@ -10,8 +10,8 @@ import {
 } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { DEFAULT_TZ, formatDayShort, formatDuration, formatTimeRange } from '@/lib/datetime';
+import { Pressable, StyleSheet } from 'react-native';
+import { DEFAULT_TZ, formatDayShort, formatPackageMeta, formatTimeRange } from '@/lib/datetime';
 import {
   ownerStore,
   useAvailability,
@@ -28,10 +28,15 @@ import { BOTTOM_BAR_SUMMARY_CLEARANCE, BottomBar } from '@/ui/BottomBar';
 import { Card } from '@/ui/Card';
 import { Checkbox } from '@/ui/Checkbox';
 import { Choice } from '@/ui/Choice';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { DayStrip } from '@/ui/DayStrip';
+import { CloseIcon } from '@/ui/icons';
+import { MoneyField } from '@/ui/MoneyField';
 import { Screen } from '@/ui/Screen';
 import { Body, ErrorText, SectionHeader } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
+import { TimeSlotGrid } from '@/ui/TimeSlotGrid';
+import { color, minTouch } from '@/ui/tokens';
 import { ClientPicker } from './ClientPicker';
 import {
   freeStartTimes,
@@ -45,6 +50,7 @@ import { bookingStrings as s } from './strings';
 
 const DAYS_AHEAD = 30;
 const OTHER_TIME = 'other';
+const CLOSE_HIT_SLOP = 4;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const NO_BOOKINGS: never[] = [];
 const groupVnd = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
@@ -90,6 +96,7 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
     depositReceived: '',
   }));
   const [customTime, setCustomTime] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const set = (patch: Partial<ManualBookingValues>) => setValues((v) => ({ ...v, ...patch }));
 
@@ -161,16 +168,34 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
     else setSaveError(commonStrings.repoErrors[r.error]);
   };
 
+  // Đã nhập dở thì hỏi trước khi đóng (T3).
+  const dirty =
+    values.client !== null || values.time !== '' || values.customName !== '' || customTime;
+  const close = () => {
+    if (dirty && !saving) setLeaving(true);
+    else router.back();
+  };
+
   const packageDeposit = selectedPkg
     ? formatVnd(computeDepositVnd(selectedPkg.priceVnd, selectedPkg.depositPercent))
     : undefined;
 
   return (
     <Screen
-      back
+      topRight={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={s.closeA11y}
+          onPress={close}
+          hitSlop={CLOSE_HIT_SLOP}
+          style={styles.close}
+        >
+          <CloseIcon size={22} color={color.ink} />
+        </Pressable>
+      }
       eyebrow={s.manualEyebrow}
       title={s.manualHeading}
-      titleLong
+      subtitle={s.manualIntro}
       bottomBarClearance={BOTTOM_BAR_SUMMARY_CLEARANCE}
       bottomBar={
         <BottomBar summary={summary ?? s.summaryIncomplete} muted={!summary}>
@@ -179,7 +204,7 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
         </BottomBar>
       }
     >
-      <Card style={styles.section}>
+      <Card>
         <SectionHeader>{s.client}</SectionHeader>
         <ClientPicker
           clients={clients}
@@ -189,7 +214,7 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
         />
       </Card>
 
-      <Card style={styles.section}>
+      <Card>
         <SectionHeader>{s.package}</SectionHeader>
         <Choice
           label={s.package}
@@ -202,15 +227,7 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
             set({ packageId, time: customTime ? values.time : '' });
           }}
         />
-        {selectedPkg ? (
-          <Body muted>
-            {s.packageMeta(
-              formatVnd(selectedPkg.priceVnd),
-              formatDuration(selectedPkg.durationMin),
-              packageDeposit ?? '',
-            )}
-          </Body>
-        ) : null}
+        {selectedPkg ? <Body muted>{formatPackageMeta(selectedPkg)}</Body> : null}
         {values.packageId === 'custom' ? (
           <>
             <TextField
@@ -218,11 +235,10 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
               value={values.customName}
               onChangeText={(customName) => set({ customName })}
             />
-            <TextField
+            <MoneyField
               label={s.customPrice}
               value={values.customPrice}
-              onChangeText={(customPrice) => set({ customPrice })}
-              keyboardType="number-pad"
+              onChangeValue={(customPrice) => set({ customPrice })}
               error={errors.customPrice ?? null}
             />
           </>
@@ -230,8 +246,8 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
         {errors.package ? <ErrorText>{errors.package}</ErrorText> : null}
       </Card>
 
-      <Card style={styles.section}>
-        <SectionHeader>{s.date}</SectionHeader>
+      <Card>
+        <SectionHeader>{s.dateTime}</SectionHeader>
         <DayStrip
           days={days}
           selected={values.date}
@@ -240,21 +256,24 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
           isFull={(d) => fullDays.has(d)}
           a11yLabel={s.dateA11y}
         />
-      </Card>
-
-      <Card style={styles.section}>
-        <SectionHeader>{s.freeTimes}</SectionHeader>
         {free.length === 0 && !customTime ? <Body muted>{s.noFreeTimes}</Body> : null}
-        <Choice
+        <TimeSlotGrid
           label={s.freeTimes}
-          value={customTime ? OTHER_TIME : values.time || null}
-          options={[
-            ...free.map((t) => ({ value: t, label: t })),
-            { value: OTHER_TIME, label: s.otherTime },
-          ]}
-          onChange={(t) => {
-            setCustomTime(t === OTHER_TIME);
-            set({ time: t === OTHER_TIME ? '' : t });
+          slots={free.map((time) => ({ time }))}
+          value={customTime ? null : values.time || null}
+          onChange={(time) => {
+            setCustomTime(false);
+            set({ time });
+            setErrors(withoutTimeError);
+          }}
+        />
+        <Choice
+          label={s.otherTime}
+          value={customTime ? OTHER_TIME : null}
+          options={[{ value: OTHER_TIME, label: s.otherTime }]}
+          onChange={() => {
+            setCustomTime(!customTime);
+            set({ time: '' });
             setErrors(withoutTimeError);
           }}
         />
@@ -273,7 +292,8 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
         {outsideHours && TIME_RE.test(values.time) ? <Banner text={s.outsideHours} /> : null}
       </Card>
 
-      <Card style={styles.section}>
+      <Card>
+        <SectionHeader>{s.depositState}</SectionHeader>
         <Checkbox
           label={s.depositPaid}
           hint={s.depositPaidHint}
@@ -282,19 +302,37 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
           onChange={(on) => pickDeposit(on ? 'paid' : 'none')}
         />
         {values.depositState === 'paid' ? (
-          <TextField
+          <MoneyField
             label={s.depositReceived}
             value={values.depositReceived}
-            onChangeText={(depositReceived) => set({ depositReceived })}
-            keyboardType="number-pad"
+            onChangeValue={(depositReceived) => set({ depositReceived })}
             error={errors.depositReceived ?? null}
           />
         ) : null}
       </Card>
+
+      <ConfirmDialog
+        visible={leaving}
+        title={s.leaveTitle}
+        body={s.leaveBody}
+        confirmLabel={s.leaveYes}
+        cancelLabel={s.leaveStay}
+        tone="danger"
+        onConfirm={() => {
+          setLeaving(false);
+          router.back();
+        }}
+        onCancel={() => setLeaving(false)}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 10, paddingVertical: 14, paddingHorizontal: 16 },
+  close: {
+    width: minTouch,
+    height: minTouch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -2,8 +2,7 @@ import { formatVnd } from '@shotbook/shared';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDayShort, formatTimeRange, toLocalDate } from '@/lib/datetime';
 import type { OwnerBooking } from '@/lib/booking-model';
-import { Avatar } from '@/ui/Avatar';
-import { color, fonts, spacing, surface, text } from '@/ui/tokens';
+import { spacing, surface, text } from '@/ui/tokens';
 import { useReduceTransparency } from '@/ui/useReduceTransparency';
 import { StatusChip } from './StatusChip';
 
@@ -16,7 +15,7 @@ type Props = {
   showDay?: boolean;
 };
 
-/** Thẻ lịch trắng trong mờ (ADR-019), không blur. */
+/** Thẻ lịch trắng trong mờ (ADR-019), không blur. Tên khách đã là tiêu đề nên không lặp avatar. */
 export function BookingCard({ booking, onPress, caption, showDay = false }: Props) {
   const solid = useReduceTransparency();
   const range = formatTimeRange(booking.startsAt, booking.endsAt);
@@ -28,38 +27,34 @@ export function BookingCard({ booking, onPress, caption, showDay = false }: Prop
       onPress={onPress}
       style={({ pressed }) => [solid ? surface.cardSolid : surface.card, styles.card, pressed && styles.pressed]}
     >
-      <Avatar name={booking.clientName} />
-      <View style={styles.body}>
-        <View style={styles.row}>
-          <Text style={styles.name} numberOfLines={1}>
-            {booking.clientName}
-          </Text>
-          <StatusChip status={booking.status} claimed={booking.claimedPaidAt !== null} />
-        </View>
-        <Text style={styles.time}>{time}</Text>
-        <View style={styles.row}>
-          <Text style={styles.meta} numberOfLines={2}>
-            {caption ?? booking.packageName}
-          </Text>
-          <Text style={styles.money}>{formatVnd(booking.totalVnd)}</Text>
-        </View>
+      <View style={styles.row}>
+        <Text style={styles.name} numberOfLines={1}>
+          {booking.clientName}
+        </Text>
+        <StatusChip status={booking.status} claimed={booking.claimedPaidAt !== null} />
+      </View>
+      <Text style={styles.time}>{time}</Text>
+      <View style={styles.row}>
+        <Text style={styles.meta} numberOfLines={2}>
+          {caption ?? booking.packageName}
+        </Text>
+        <Text style={styles.money}>{formatVnd(booking.totalVnd)}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', gap: spacing[3], padding: spacing[4] },
+  card: { gap: spacing[1], padding: spacing[4] },
   pressed: { opacity: 0.7 },
-  body: { flex: 1, gap: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing[2],
   },
-  name: { ...fonts.bold, flexShrink: 1, fontSize: 16, color: color.neutral[900] },
-  time: { ...text.numeric, fontSize: 14, color: color.neutral[900] },
-  meta: { ...text.bodyMuted, flex: 1 },
-  money: { ...text.numeric, fontSize: 14, color: color.neutral[900] },
+  name: { ...text.rowPrimary, flexShrink: 1 },
+  time: { ...text.secondary, ...text.numeric, fontWeight: text.secondary.fontWeight },
+  meta: { ...text.secondary, flex: 1 },
+  money: { ...text.secondary, ...text.numeric, fontWeight: text.secondary.fontWeight },
 });

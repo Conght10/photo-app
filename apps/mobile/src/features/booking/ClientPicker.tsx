@@ -7,16 +7,19 @@ import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Body, ErrorText } from '@/ui/Text';
 import { SearchField } from '@/ui/SearchField';
 import { TextField } from '@/ui/TextField';
-import { color, fonts, spacing, text } from '@/ui/tokens';
+import { PlusIcon } from '@/ui/icons';
+import { color, spacing, text } from '@/ui/tokens';
 import type { ManualBookingValues } from './manual-booking-form';
 import { bookingStrings as s } from './strings';
 
 type ClientOption = { id: string; name: string; phone: string };
 type Value = ManualBookingValues['client'];
 
-const MAX_MATCHES = 4;
+/** Không đổ cả danh sách: vài khách đầu khi chưa gõ, nhiều hơn một chút khi đang tìm. */
+const MAX_SUGGESTED = 3;
+const MAX_MATCHES = 5;
 
-/** M7 — chọn khách: đã chọn → một hàng gọn + "Đổi"; chưa chọn → tìm + danh sách; hoặc tạo khách mới. */
+/** M7 — chọn khách: đã chọn → một hàng gọn + "Đổi"; chưa chọn → ô tìm + vài gợi ý; hoặc tạo khách mới. */
 export function ClientPicker({
   clients,
   value,
@@ -32,13 +35,12 @@ export function ClientPicker({
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     const digits = q.replace(/\D/g, '');
-    const list = q
-      ? clients.filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) || (digits.length >= 3 && c.phone.includes(digits)),
-        )
-      : clients;
-    return list.slice(0, MAX_MATCHES);
+    if (!q) return clients.slice(0, MAX_SUGGESTED);
+    return clients
+      .filter(
+        (c) => c.name.toLowerCase().includes(q) || (digits.length >= 3 && c.phone.includes(digits)),
+      )
+      .slice(0, MAX_MATCHES);
   }, [clients, query]);
 
   if (value?.kind === 'existing') {
@@ -87,17 +89,18 @@ export function ClientPicker({
               key={c.id}
               label={c.name}
               value={formatPhoneVn(c.phone)}
-              leading={<Avatar name={c.name} size={32} />}
               onPress={() => onChange({ kind: 'existing', id: c.id })}
             />
           )),
           <ListRow
             key="new"
-            label={`＋ ${s.clientNew}`}
+            label={s.clientNew}
+            leading={<PlusIcon size={20} color={color.ink} />}
             onPress={() => onChange({ kind: 'new', name: query.trim(), phone: '' })}
           />,
         ]}
       </ListGroup>
+      {!query.trim() && clients.length > MAX_SUGGESTED ? <Text style={styles.more}>{s.clientMore}</Text> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </>
   );
@@ -105,7 +108,8 @@ export function ClientPicker({
 
 const styles = StyleSheet.create({
   selected: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  texts: { flex: 1, gap: 2 },
-  name: { ...fonts.bold, fontSize: 16, color: color.neutral[900] },
-  phone: { ...text.bodyMuted, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
+  texts: { flex: 1, gap: spacing[1] },
+  name: text.rowPrimary,
+  phone: { ...text.caption, ...text.numeric, fontWeight: text.caption.fontWeight },
+  more: text.caption,
 });

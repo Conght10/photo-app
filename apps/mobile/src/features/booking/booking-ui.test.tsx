@@ -17,7 +17,7 @@ describe('StatusChip', () => {
 });
 
 describe('ConfirmDepositDialog (M6)', () => {
-  it('needs two presses and reports the amount actually received', async () => {
+  it('confirms in one press and reports the amount actually received', async () => {
     const onConfirm = jest.fn();
     await render(
       <ConfirmDepositDialog
@@ -28,13 +28,30 @@ describe('ConfirmDepositDialog (M6)', () => {
         onConfirm={onConfirm}
       />,
     );
-    expect(screen.getByText('Bạn đã thấy tiền vào tài khoản với nội dung SB7K2M9Q?')).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Số tiền thực nhận'), '400.000');
-    await fireEvent.press(screen.getByText('Xác nhận đã nhận'));
-    expect(onConfirm).not.toHaveBeenCalled();
-    expect(screen.getByText(/Ghi nhận đã nhận 400\.000/)).toBeTruthy();
-    await fireEvent.press(screen.getByText('Xác nhận đã nhận'));
+    expect(screen.getByText('Bạn đã thấy tiền vào tài khoản chưa?')).toBeTruthy();
+    expect(screen.getByText(/SB7K2M9Q/)).toBeTruthy();
+    expect(screen.getByLabelText('Số tiền thực nhận').props.value).toBe('450.000');
+    await fireEvent.changeText(screen.getByLabelText('Số tiền thực nhận'), '400000');
+    await fireEvent.press(screen.getByText(/^Đã nhận 400\.000/));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledWith(400000);
+  });
+
+  it('lets the owner back out without confirming', async () => {
+    const onConfirm = jest.fn();
+    const onCancel = jest.fn();
+    await render(
+      <ConfirmDepositDialog
+        visible
+        depositCode="SB7K2M9Q"
+        defaultAmountVnd={450000}
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+      />,
+    );
+    await fireEvent.press(screen.getByText('Chưa nhận'));
+    expect(onCancel).toHaveBeenCalled();
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('rejects an empty amount', async () => {
@@ -49,8 +66,8 @@ describe('ConfirmDepositDialog (M6)', () => {
       />,
     );
     await fireEvent.changeText(screen.getByLabelText('Số tiền thực nhận'), '0');
-    await fireEvent.press(screen.getByText('Xác nhận đã nhận'));
-    expect(screen.getByText('Nhập số tiền lớn hơn 0.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Đã nhận cọc'));
+    expect(screen.getByText('Nhập số tiền lớn hơn 0 ₫.')).toBeTruthy();
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });

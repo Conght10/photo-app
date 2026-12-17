@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OwnerBooking } from '@/lib/booking-model';
 import { formatTime } from '@/lib/datetime';
-import { color, fonts, minTouch, radius, spacing, text } from '@/ui/tokens';
+import { color, minTouch, radius, spacing, text } from '@/ui/tokens';
 import { StatusChip } from './StatusChip';
 
 /**
@@ -45,17 +45,17 @@ export function ScheduleRow({
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: minTouch + 20,
+    minHeight: minTouch + spacing[5],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: spacing[3],
     paddingVertical: spacing[3],
     borderRadius: radius.inner,
   },
   line: { borderBottomWidth: 1, borderBottomColor: color.divider, borderRadius: 0 },
   pressed: { opacity: 0.6 },
-  start: { ...text.numeric, width: 52, fontSize: 16 },
-  body: { flex: 1, gap: 2 },
-  name: { ...fonts.semibold, fontSize: 15, color: color.neutral[900] },
-  meta: { ...text.bodyMuted, fontSize: 13, lineHeight: 18 },
+  start: { ...text.rowPrimary, ...text.numeric, width: 52 },
+  body: { flex: 1, gap: spacing[1] },
+  name: text.rowPrimary,
+  meta: text.caption,
 });
