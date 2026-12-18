@@ -1,6 +1,7 @@
 // UI: M8 — chi tiết khách (T2)
 import { formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ScheduleRow } from '@/features/booking/ScheduleRow';
 import { callPhone, openZalo } from '@/features/booking/contact';
@@ -12,13 +13,16 @@ import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
 import { ChatIcon, PhoneIcon } from '@/ui/icons';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
+import { TopBarAction } from '@/ui/ScreenTopBar';
 import { Body, SectionHeader } from '@/ui/Text';
 import { spacing, text } from '@/ui/tokens';
-import { clientDetailStrings as s } from './detail-strings';
+import { ClientEditForm } from './ClientEditForm';
+import { clientDetailStrings as s, clientEditStrings } from './detail-strings';
 
 export function ClientDetailScreen({ id }: { id: string }) {
   const query = useBookings();
   const client = useClients().find((c) => c.id === id);
+  const [editing, setEditing] = useState(false);
   if (!client) {
     return (
       <Screen back>
@@ -36,8 +40,22 @@ export function ClientDetailScreen({ id }: { id: string }) {
       </Screen>
     );
   }
+  if (editing)
+    return (
+      <ClientEditForm
+        client={client}
+        phoneDisplay={formatPhoneVn(client.phone)}
+        onClose={() => setEditing(false)}
+      />
+    );
   return (
-    <Screen back eyebrow={s.eyebrow} title={client.name} subtitle={formatPhoneVn(client.phone)}>
+    <Screen
+      back
+      eyebrow={s.eyebrow}
+      title={client.name}
+      subtitle={formatPhoneVn(client.phone)}
+      topRight={<TopBarAction label={clientEditStrings.edit} onPress={() => setEditing(true)} />}
+    >
       <View style={styles.contactRow}>
         <ContactButton
           icon={PhoneIcon}
