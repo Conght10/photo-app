@@ -15,6 +15,7 @@
   "dependencies": {
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",
+    "@sentry/react-native": "~8.28.1",
     "@shotbook/shared": "workspace:*",
     "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.2",
@@ -29,6 +30,7 @@
     "expo-notifications": "~58.1.11",
     "expo-router": "~58.0.35",
     "expo-secure-store": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-web-browser": "~58.1.0",
     "qrcode": "^1.5.4",

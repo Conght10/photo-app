@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.28.0",
     "@shotbook/shared": "workspace:*",
     "next": "16.5.1",
     "qrcode": "^1.5.4",

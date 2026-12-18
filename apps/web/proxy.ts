@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { sentryConnectOrigin } from './src/lib/sentry-options';
 
 /**
  * CSP theo từng request với nonce (docs/14-security.md §4.2).
  * Next.js tự gắn nonce cho script của nó khi request có header Content-Security-Policy.
  * Không dùng 'unsafe-inline' cho script ở production.
  */
-export function buildCsp(nonce: string, isDev: boolean): string {
+/** `sentryDsn` rỗng → `connect-src 'self'` như cũ; có DSN → thêm đúng origin ingest của Sentry. */
+export function buildCsp(nonce: string, isDev: boolean, sentryDsn?: string): string {
+  const sentryOrigin = sentryConnectOrigin(sentryDsn);
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ''}`,
@@ -13,7 +16,7 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${sentryOrigin ? ` ${sentryOrigin}` : ''}`,
     'frame-src https://challenges.cloudflare.com',
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -24,7 +27,11 @@ export function buildCsp(nonce: string, isDev: boolean): string {
 
 export function proxy(request: NextRequest): NextResponse {
   const nonce = btoa(crypto.randomUUID());
-  const csp = buildCsp(nonce, process.env.NODE_ENV === 'development');
+  const csp = buildCsp(
+    nonce,
+    process.env.NODE_ENV === 'development',
+    process.env.NEXT_PUBLIC_SENTRY_DSN,
+  );
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);

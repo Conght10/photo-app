@@ -12,8 +12,12 @@ import { useLiveRefresh } from '@/data/live-refresh';
 import { usePushNotifications } from '@/data/push';
 import { ownerStore, useStoreStatus } from '@/data/store';
 import { dataSource } from '@/lib/env';
+import { initSentry } from '@/lib/sentry';
 import { ToastProvider } from '@/ui/Toast';
 import { backdrop, fontFiles } from '@/ui/tokens';
+
+// Tắt hẳn khi chưa có EXPO_PUBLIC_SENTRY_DSN; lỗi khởi tạo không được làm app dừng.
+void initSentry().catch(() => undefined);
 
 /** Đọc phiên đã lưu; hết phiên/đăng xuất → xoá dữ liệu người trước khỏi bộ nhớ và về M1. */
 function useSessionWatcher() {

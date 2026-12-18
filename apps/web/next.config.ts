@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 // CSP được đặt theo từng request trong proxy.ts (cần nonce). Các header tĩnh còn lại ở đây.
@@ -30,4 +31,18 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+// Tải source map lên Sentry chỉ khi có SENTRY_AUTH_TOKEN (CI/Cloudflare build). Không có → build như cũ,
+// không đụng tới Sentry và không cần tài khoản (dev, test, CI mặc định).
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
+
+export default sentryAuthToken
+  ? withSentryConfig(config, {
+      ...(process.env.SENTRY_ORG ? { org: process.env.SENTRY_ORG } : {}),
+      ...(process.env.SENTRY_PROJECT ? { project: process.env.SENTRY_PROJECT } : {}),
+      authToken: sentryAuthToken,
+      silent: true,
+      telemetry: false,
+      // Chỉ upload map của file ứng dụng; xoá map khỏi bản build sau khi upload để không lộ mã nguồn.
+      sourcemaps: { deleteSourcemapsAfterUpload: true },
+    })
+  : config;
