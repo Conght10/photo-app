@@ -183,6 +183,74 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"moderation_actions": {
+                  Row: {
+                    "active": boolean,"auto": boolean,"created_at": string,"created_by": string | null,"customer_id": string | null,"expires_at": string | null,"id": number,"kind": string,"level": number,"owner_id": string | null,"reason_code": string,"report_id": string | null,"revoked_at": string | null,"revoked_by": string | null,"subject_id": string | null,"subject_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"auto"?: boolean,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"expires_at"?: string | null,"id"?: never,"kind": string,"level": number,"owner_id"?: string | null,"reason_code": string,"report_id"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"subject_id"?: string | null,"subject_type": string
+                  }
+                  Update: {
+                    "active"?: boolean,"auto"?: boolean,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"expires_at"?: string | null,"id"?: never,"kind"?: string,"level"?: number,"owner_id"?: string | null,"reason_code"?: string,"report_id"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"subject_id"?: string | null,"subject_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"moderation_appeals": {
+                  Row: {
+                    "action_id": number | null,"appellant_id": string,"appellant_role": string,"body": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_reason_code": string | null,"evidence_path": string | null,"id": number,"media_id": string | null,"status": string,"subject_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_id"?: number | null,"appellant_id": string,"appellant_role": string,"body": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_reason_code"?: string | null,"evidence_path"?: string | null,"id"?: never,"media_id"?: string | null,"status"?: string,"subject_type": string
+                  }
+                  Update: {
+                    "action_id"?: number | null,"appellant_id"?: string,"appellant_role"?: string,"body"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_reason_code"?: string | null,"evidence_path"?: string | null,"id"?: never,"media_id"?: string | null,"status"?: string,"subject_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderation_appeals_action_id_fkey"
+      columns: ["action_id"]
+isOneToOne: false
+      referencedRelation: "moderation_actions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "moderation_appeals_media_id_fkey"
+      columns: ["media_id"]
+isOneToOne: false
+      referencedRelation: "portfolio_media"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moderation_decisions": {
+                  Row: {
+                    "created_at": string,"decided_by": string,"decision": string,"id": number,"item_id": number | null,"note": string | null,"reason_code": string | null,"subject_id": string | null,"subject_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_by": string,"decision": string,"id"?: never,"item_id"?: number | null,"note"?: string | null,"reason_code"?: string | null,"subject_id"?: string | null,"subject_type": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_by"?: string,"decision"?: string,"id"?: never,"item_id"?: number | null,"note"?: string | null,"reason_code"?: string | null,"subject_id"?: string | null,"subject_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"moderation_items": {
+                  Row: {
+                    "claimed_at": string | null,"claimed_by": string | null,"created_at": string,"decided_at": string | null,"flags": (string)[],"id": number,"owner_id": string | null,"priority": number,"status": string,"subject_id": string | null,"subject_num": number | null,"subject_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"decided_at"?: string | null,"flags"?: (string)[],"id"?: never,"owner_id"?: string | null,"priority"?: number,"status"?: string,"subject_id"?: string | null,"subject_num"?: number | null,"subject_type": string
+                  }
+                  Update: {
+                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"decided_at"?: string | null,"flags"?: (string)[],"id"?: never,"owner_id"?: string | null,"priority"?: number,"status"?: string,"subject_id"?: string | null,"subject_num"?: number | null,"subject_type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"notifications_outbox": {
                   Row: {
                     "attempts": number,"audience": string,"created_at": string,"dedupe_key": string | null,"id": number,"kind": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"sent_at": string | null,"status": string,"user_id": string
@@ -193,6 +261,20 @@ isOneToOne: false
                   }
                   Update: {
                     "attempts"?: number,"audience"?: string,"created_at"?: string,"dedupe_key"?: string | null,"id"?: never,"kind"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"sent_at"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"operators": {
+                  Row: {
+                    "created_at": string,"revoked_at": string | null,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"revoked_at"?: string | null,"role": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"revoked_at"?: string | null,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -243,6 +325,116 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payments_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photographer_categories": {
+                  Row: {
+                    "category_id": number,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": number,"owner_id": string
+                  }
+                  Update: {
+                    "category_id"?: number,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photographer_categories_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "shoot_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photographer_categories_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photographer_public": {
+                  Row: {
+                    "approved_sample_count": number,"avatar_media_id": string | null,"blocked_reasons": (string)[],"cover_media_id": string | null,"discovery_enabled": boolean,"is_listed": boolean,"listed_at": string | null,"max_price_vnd": number | null,"min_duration_min": number | null,"min_price_vnd": number | null,"next_free_at": string | null,"next_free_date": string | null,"owner_id": string,"rating_count": number,"rating_sum": number,"search_text": string,"style_slugs": (string)[],"tagline": string | null,"updated_at": string,"verified_at": string | null,"years_experience": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_sample_count"?: number,"avatar_media_id"?: string | null,"blocked_reasons"?: (string)[],"cover_media_id"?: string | null,"discovery_enabled"?: boolean,"is_listed"?: boolean,"listed_at"?: string | null,"max_price_vnd"?: number | null,"min_duration_min"?: number | null,"min_price_vnd"?: number | null,"next_free_at"?: string | null,"next_free_date"?: string | null,"owner_id": string,"rating_count"?: number,"rating_sum"?: number,"search_text"?: string,"style_slugs"?: (string)[],"tagline"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"years_experience"?: number | null
+                  }
+                  Update: {
+                    "approved_sample_count"?: number,"avatar_media_id"?: string | null,"blocked_reasons"?: (string)[],"cover_media_id"?: string | null,"discovery_enabled"?: boolean,"is_listed"?: boolean,"listed_at"?: string | null,"max_price_vnd"?: number | null,"min_duration_min"?: number | null,"min_price_vnd"?: number | null,"next_free_at"?: string | null,"next_free_date"?: string | null,"owner_id"?: string,"rating_count"?: number,"rating_sum"?: number,"search_text"?: string,"style_slugs"?: (string)[],"tagline"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"years_experience"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photographer_public_avatar_fk"
+      columns: ["avatar_media_id"]
+isOneToOne: false
+      referencedRelation: "portfolio_media"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photographer_public_cover_fk"
+      columns: ["cover_media_id"]
+isOneToOne: false
+      referencedRelation: "portfolio_media"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photographer_public_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photographer_regions": {
+                  Row: {
+                    "is_primary": boolean,"owner_id": string,"region_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "is_primary"?: boolean,"owner_id": string,"region_id": number
+                  }
+                  Update: {
+                    "is_primary"?: boolean,"owner_id"?: string,"region_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photographer_regions_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photographer_regions_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portfolio_media": {
+                  Row: {
+                    "alt_text": string | null,"blurhash": string | null,"bytes": number | null,"caption": string | null,"category_id": number | null,"content_sha256": string | null,"created_at": string,"files_purged_at": string | null,"has_people": boolean,"height": number | null,"hidden_by_operator": boolean,"hidden_by_owner": boolean,"id": string,"kind": string,"mime": string | null,"next_attempt_at": string,"original_path": string | null,"owner_id": string,"phash": number | null,"process_attempts": number,"reject_code": string | null,"removed_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sort_order": number,"status": string,"subjects_consent": boolean,"subjects_consent_at": string | null,"subjects_consent_version": string | null,"width": number | null,"internal_public_media_json": Json | null
+                  }
+                  ComputedFields: "internal_public_media_json"
+                  Insert: {
+                    "alt_text"?: string | null,"blurhash"?: string | null,"bytes"?: number | null,"caption"?: string | null,"category_id"?: number | null,"content_sha256"?: string | null,"created_at"?: string,"files_purged_at"?: string | null,"has_people"?: boolean,"height"?: number | null,"hidden_by_operator"?: boolean,"hidden_by_owner"?: boolean,"id"?: string,"kind": string,"mime"?: string | null,"next_attempt_at"?: string,"original_path"?: string | null,"owner_id": string,"phash"?: number | null,"process_attempts"?: number,"reject_code"?: string | null,"removed_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sort_order"?: number,"status"?: string,"subjects_consent"?: boolean,"subjects_consent_at"?: string | null,"subjects_consent_version"?: string | null,"width"?: number | null
+                  }
+                  Update: {
+                    "alt_text"?: string | null,"blurhash"?: string | null,"bytes"?: number | null,"caption"?: string | null,"category_id"?: number | null,"content_sha256"?: string | null,"created_at"?: string,"files_purged_at"?: string | null,"has_people"?: boolean,"height"?: number | null,"hidden_by_operator"?: boolean,"hidden_by_owner"?: boolean,"id"?: string,"kind"?: string,"mime"?: string | null,"next_attempt_at"?: string,"original_path"?: string | null,"owner_id"?: string,"phash"?: number | null,"process_attempts"?: number,"reject_code"?: string | null,"removed_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sort_order"?: number,"status"?: string,"subjects_consent"?: boolean,"subjects_consent_at"?: string | null,"subjects_consent_version"?: string | null,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "portfolio_media_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "shoot_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "portfolio_media_owner_id_fkey"
       columns: ["owner_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -399,11 +591,29 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_close_report":
+            "admin_claim_moderation_item":
+{ Args: { "p_actor": string,"p_item_id": number }; Returns: Json
+                           },
+"admin_close_report":
 { Args: { "p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
+                           },
+"admin_decide_appeal":
+{ Args: { "p_actor": string,"p_appeal_id": number,"p_decision": string,"p_force_same_actor"?: boolean,"p_reason": string,"p_reason_code": string }; Returns: Json
+                           },
+"admin_decide_media":
+{ Args: { "p_actor": string,"p_decision": string,"p_media_id": string,"p_note": string,"p_reason"?: string,"p_reason_code": string }; Returns: Json
+                           },
+"admin_decide_media_batch":
+{ Args: { "p_actor": string,"p_decision": string,"p_items": Json,"p_reason"?: string }; Returns: Json
                            },
 "admin_export_owner_data":
 { Args: { "p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"admin_list_appeals":
+{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_status"?: string }; Returns: Json
+                           },
+"admin_list_moderation_queue":
+{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_only_unflagged"?: boolean,"p_status"?: string,"p_type"?: string }; Returns: Json
                            },
 "admin_require_reason":
 { Args: { "p_reason": string }; Returns: undefined
@@ -423,26 +633,53 @@ isOneToOne: false
 "compute_deposit_vnd":
 { Args: { "p_pct": number,"p_total": number }; Returns: number
                            },
+"discovery_blockers":
+{ Args: { "p_owner": string }; Returns: (string)[]
+                           },
 "gen_deposit_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "gen_public_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"internal_approve_media":
+{ Args: { "p_actor": string,"p_from": string,"p_media_id": string,"p_reason": string,"p_reason_code": string }; Returns: Json
+                           },
+"internal_compute_search_text":
+{ Args: { "p_owner": string,"p_styles": (string)[],"p_tagline": string }; Returns: string
+                           },
+"internal_edge_post":
+{ Args: { "p_secret_name": string,"p_url_name": string }; Returns: boolean
+                           },
 "internal_feature_enabled":
 { Args: { "p_key": string }; Returns: boolean
+                           },
+"internal_item_locked_by_other":
+{ Args: { "p_actor": string,"p_subject_id": string,"p_subject_num": number,"p_subject_type": string }; Returns: boolean
                            },
 "internal_notification_opted_out":
 { Args: { "p_kind": string,"p_user": string }; Returns: boolean
                            },
+"internal_public_media_json":
+{ Args: { "m": Omit<Database["public"]['Tables']["portfolio_media"]['Row'], Database["public"]['Tables']["portfolio_media"]['ComputedFields']> }; Returns: Json
+                           },
 "internal_register_device":
 { Args: { "p_platform": string,"p_token": string,"p_user": string }; Returns: Json
+                           },
+"internal_require_operator":
+{ Args: { "p_actor": string }; Returns: undefined
+                           },
+"internal_text_rejected":
+{ Args: { "p_text": string }; Returns: boolean
                            },
 "is_occupying":
 { Args: { "p_status": string }; Returns: boolean
                            },
 "is_public_source":
 { Args: { "p_source": string }; Returns: boolean
+                           },
+"owner_appeal_media":
+{ Args: { "p_body": string,"p_evidence_path"?: string,"p_media_id": string }; Returns: Json
                            },
 "owner_cancel_pending_bulk":
 { Args: { "p_since": string }; Returns: Json
@@ -459,11 +696,26 @@ isOneToOne: false
 "owner_create_manual_booking":
 { Args: { "p_client": Json,"p_client_id": string,"p_custom": Json,"p_location"?: string,"p_note"?: string,"p_package_id": string,"p_paid_deposit_vnd"?: number,"p_starts_at": string }; Returns: Json
                            },
+"owner_create_media_upload":
+{ Args: { "p_bytes": number,"p_category_id": number,"p_has_people"?: boolean,"p_height": number,"p_kind": string,"p_mime": string,"p_sha256": string,"p_subjects_consent"?: boolean,"p_width": number }; Returns: Json
+                           },
+"owner_delete_media":
+{ Args: { "p_media_id": string }; Returns: Json
+                           },
+"owner_finalize_media_upload":
+{ Args: { "p_media_id": string }; Returns: Json
+                           },
+"owner_list_moderation_notices":
+{ Args: { "p_cursor"?: string,"p_limit"?: number }; Returns: Json
+                           },
 "owner_record_balance":
 { Args: { "p_amount_vnd": number,"p_booking_id": string }; Returns: Json
                            },
 "owner_register_device":
 { Args: { "p_platform": string,"p_token": string }; Returns: Json
+                           },
+"owner_reorder_media":
+{ Args: { "p_ordered_ids": (string)[] }; Returns: Json
                            },
 "owner_request_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -477,11 +729,32 @@ isOneToOne: false
 "owner_set_availability":
 { Args: { "p_rules": Json }; Returns: Json
                            },
+"owner_set_avatar":
+{ Args: { "p_media_id": string }; Returns: Json
+                           },
 "owner_set_booking_status":
 { Args: { "p_amount_vnd"?: number,"p_booking_id": string,"p_note"?: string,"p_refund_vnd"?: number,"p_to": string }; Returns: Json
                            },
+"owner_set_categories":
+{ Args: { "p_category_ids": (number)[] }; Returns: Json
+                           },
+"owner_set_cover":
+{ Args: { "p_media_id": string }; Returns: Json
+                           },
+"owner_set_media_hidden":
+{ Args: { "p_hidden": boolean,"p_media_id": string }; Returns: Json
+                           },
+"owner_set_regions":
+{ Args: { "p_primary_id": number,"p_region_ids": (number)[] }; Returns: Json
+                           },
 "owner_update_bank":
 { Args: { "p_account_name": string,"p_account_no": string,"p_bin": string }; Returns: Json
+                           },
+"owner_update_media":
+{ Args: { "p_alt_text": string,"p_caption": string,"p_category_id": number,"p_media_id": string }; Returns: Json
+                           },
+"owner_update_public_profile":
+{ Args: { "p_style_slugs": (string)[],"p_tagline": string,"p_years_experience": number }; Returns: Json
                            },
 "public_claim_paid":
 { Args: { "p_token": string }; Returns: Json
@@ -495,6 +768,9 @@ isOneToOne: false
 "public_get_busy":
 { Args: { "p_from": string,"p_slug": string,"p_to": string }; Returns: Json
                            },
+"public_get_media":
+{ Args: { "p_category_id"?: number,"p_cursor"?: number,"p_limit"?: number,"p_slug": string }; Returns: Json
+                           },
 "public_get_profile":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -507,17 +783,41 @@ isOneToOne: false
 "recently_authenticated":
 { Args: { "p_minutes"?: number }; Returns: boolean
                            },
+"refresh_discovery_listing":
+{ Args: { "p_owner": string }; Returns: (string)[]
+                           },
 "rpc_error":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"rpc_error_detail":
+{ Args: { "p_code": string,"p_codes"?: (string)[],"p_detail"?: string }; Returns: Json
+                           },
+"storage_can_upload_incoming":
+{ Args: { "p_name": string }; Returns: boolean
                            },
 "system_anonymize":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"system_claim_media_jobs":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
 "system_claim_notifications":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
+"system_complete_media_gc":
+{ Args: { "p_done": Json }; Returns: Json
+                           },
+"system_complete_media_job":
+{ Args: { "p_results": Json }; Returns: number
+                           },
 "system_complete_notifications":
 { Args: { "p_invalid_tokens"?: Json,"p_results": Json }; Returns: number
+                           },
+"system_dispatch_media_gc":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"system_dispatch_media_jobs":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "system_dispatch_notifications":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -539,6 +839,9 @@ isOneToOne: false
                            },
 "system_hard_delete":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_list_media_gc":
+{ Args: { "p_limit"?: number }; Returns: Json
                            },
 "system_purge":
 { Args: Record<PropertyKey, never>; Returns: Json
