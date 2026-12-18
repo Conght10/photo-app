@@ -15,7 +15,7 @@ Quy tắc giao diện (app thợ + trang khách):
 ## 1. Phạm vi (scope guard)
 - MVP chỉ gồm: (1) hồ sơ + gói chụp + giờ rảnh, (2) trang đặt lịch công khai, (3) cọc VietQR + thợ xác nhận, (4) danh sách khách + lịch, (5) push thông báo cho thợ.
 - **Không làm** trong MVP: gallery chọn ảnh (giao ảnh cho khách chọn — khác **ảnh mẫu** của thợ ở ADR-021), thanh toán trực tuyến qua cổng, hợp đồng điện tử, chat, đa nhân viên, i18n tiếng Anh. Muốn thêm → hỏi chủ repo trước.
-- **Hai phía (ADR-021, 2026-12-17):** app phục vụ cả thợ và người tìm thợ (chế độ Khách: Khám phá · Đã lưu · Lịch hẹn · Tài khoản). Phía khách là **GĐ 6** trong `docs/07-roadmap.md`, làm sau khi phía thợ phát hành; không cầm tiền, không thu %, cọc vẫn VietQR thẳng cho thợ (ADR-006). Đặc tả: `docs/21`–`28` (bắt đầu từ `docs/21-requirements-map.md`). Không code phía khách trước khi các điều kiện ở ADR-021 được chốt.
+- **Hai phía (ADR-021, ADR-025):** app phục vụ cả thợ và người tìm thợ (chế độ Khách: Khám phá · Đã lưu · Lịch hẹn · Tài khoản). **Phát hành một lần với đủ hai phía (ADR-025, 2026-12-18)**: code phía khách làm ngay theo thứ tự migration `docs/28` §9, mọi phần hiển thị cho khách nằm sau cờ (`EXPO_PUBLIC_CUSTOMER_MODE`, `PUBLIC_DISCOVERY_ENABLED`, `PHOTO_UPLOAD_ENABLED`); **chỉ bật cờ/phát hành công khai khi đủ điều kiện ADR-021** (đăng ký TMĐT trung gian D20, kiểm duyệt + xác minh chạy được, Điều khoản bản hai phía). Không cầm tiền, không thu %, cọc vẫn VietQR thẳng cho thợ (ADR-006). Đặc tả: `docs/21`–`28` (bắt đầu từ `docs/21-requirements-map.md`).
 - Mỗi PR/commit chỉ làm một việc. Không refactor lan man ngoài phạm vi task.
 
 ## 2. Stack (đã chốt, xem ADR-001..006)
@@ -39,6 +39,7 @@ Quy tắc giao diện (app thợ + trang khách):
 - Giá/tiền luôn tính lại ở server từ `packages` (BR-01); không tin số từ client.
 - Không đưa SĐT, địa điểm, ghi chú vào nội dung push hay log.
 - Ghi nhạy cảm (chuyển trạng thái, tiền, slug, tài khoản ngân hàng) chỉ qua RPC; mọi chuyển trạng thái ghi `booking_events`; thao tác vận hành ghi `audit_log`.
+- `docs/` chỉ giữ trên máy, **không** `git add` (đã nằm trong `.gitignore`, quyết định 2026-12-18).
 - Mọi hàm `SECURITY DEFINER`: `set search_path = public, pg_temp`, `revoke all ... from public`, grant đúng role theo `13-authorization.md`.
 - Không dùng tài nguyên, email, máy hay tài khoản của nơi làm việc cho dự án này.
 
