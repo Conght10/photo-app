@@ -54,6 +54,8 @@ export const theme = {
     disabledFg: '#9B988F',
     /** Nền ô ảnh khi chưa tải xong / ảnh lỗi. */
     photoPlaceholder: '#DDD6CA',
+    /** Viền đứt: thẻ "Khách sẽ thấy" (LivePreview), khối giờ trống (AgendaFreeSlot). */
+    dashedBorder: '#C8C1B4',
     /** Cặp nền/chữ của trạng thái; fg ≥ 4.5:1 trên bg và trên trắng. Không cặp nào là xanh lá (ADR-023). */
     status: {
       /** Chờ cọc. */
@@ -158,6 +160,8 @@ export const theme = {
   /** Lề ngang màn hình 24; khoảng giữa nhóm 20; giữa thẻ 12. */
   layout: { screenPaddingX: 24, groupGap: 20, cardGap: 12, cardPadding: 16 },
   minTouch: 44,
+  /** Kích thước điều khiển nhỏ hơn vùng chạm (vùng chạm vẫn ≥ 44 nhờ hitSlop): chiều cao SegmentedControl. */
+  size: { segment: 36 },
 } as const;
 
 export type Theme = typeof theme;

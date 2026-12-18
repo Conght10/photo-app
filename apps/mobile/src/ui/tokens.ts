@@ -38,7 +38,7 @@ export const color = {
   toastBg: theme.color.ink,
 } as const;
 
-export const { spacing, fontSize, radius, minTouch, layout, lineHeight, backdrop, motion, focusRing } =
+export const { spacing, fontSize, radius, minTouch, layout, lineHeight, backdrop, motion, focusRing, size: controlSize } =
   theme;
 
 /**

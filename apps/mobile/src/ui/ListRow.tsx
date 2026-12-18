@@ -22,6 +22,8 @@ type Props = {
   disabled?: boolean;
   /** Đang tải: spinner thay cho mũi tên/công tắc, không bấm được. */
   loading?: boolean;
+  /** Nhãn đọc cho trình đọc màn hình khi khác nhãn hiển thị (vd. thêm trạng thái đạt/chưa đạt). */
+  accessibilityLabel?: string;
 };
 
 /** Hàng danh sách: đặt trong `ListGroup` (một thẻ, ngăn bằng divider). */
@@ -37,17 +39,27 @@ export function ListRow({
   onSwitchChange,
   disabled = false,
   loading = false,
+  accessibilityLabel,
 }: Props) {
   const isSwitch = switchValue !== undefined && onSwitchChange !== undefined;
   const inactive = disabled || loading;
   const pressable = onPress !== undefined && !isSwitch && !inactive;
   return (
     <Pressable
+      {...(accessibilityLabel ? { accessibilityLabel } : {})}
       accessibilityRole={isSwitch ? 'switch' : onPress ? 'button' : 'text'}
-      accessibilityState={{ disabled: inactive, busy: loading, ...(isSwitch ? { checked: switchValue } : {}) }}
+      accessibilityState={{
+        disabled: inactive,
+        busy: loading,
+        ...(isSwitch ? { checked: switchValue } : {}),
+      }}
       disabled={isSwitch ? inactive : !pressable}
       onPress={isSwitch && !inactive ? () => onSwitchChange(!switchValue) : onPress}
-      style={({ pressed }) => [styles.row, pressed && pressable && styles.pressed, inactive && styles.inactive]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && pressable && styles.pressed,
+        inactive && styles.inactive,
+      ]}
     >
       {leading}
       <View style={styles.texts}>

@@ -29,6 +29,20 @@ export const commonStrings = {
   /** Lưới giờ: nhóm theo buổi. */
   timeGroups: { morning: 'Sáng', afternoon: 'Chiều', evening: 'Tối' },
   moneySuffix: '₫',
+  /** Thẻ "Khách sẽ thấy" (docs/20 §2.40). */
+  livePreviewLabel: 'KHÁCH SẼ THẤY',
+  /** Trạng thái nội dung (docs/20 §2.42) — bảng riêng, tách bảng trạng thái lịch. */
+  contentStatus: {
+    pending: 'Đang chờ duyệt',
+    approved: 'Đã duyệt',
+    rejected: 'Bị từ chối',
+    hidden: 'Đang ẩn',
+    verified: 'Đã xác minh',
+    resubmit: 'Cần nộp lại',
+    a11y: (label: string, reason?: string) => `Trạng thái nội dung: ${label}${reason ? `. ${reason}` : ''}`,
+  },
+  /** Hàng điều kiện (docs/20 §2.45). */
+  checklist: { done: 'Đã đạt', todo: 'Chưa đạt' },
   sheetHandleA11y: 'Kéo xuống để đóng',
   newBookingA11y: 'Tạo lịch thủ công',
   screens: {
