@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsp } from '../../proxy';
+import { buildCsp, supabaseStorageOrigin } from '../../proxy';
 
 describe('buildCsp connect-src', () => {
   it('stays self-only without Sentry DSN', () => {
@@ -12,5 +12,22 @@ describe('buildCsp connect-src', () => {
     expect(csp).toContain("connect-src 'self' https://o1.ingest.sentry.io;");
     expect(csp).not.toContain('key@');
     expect(csp).toContain("script-src 'self' 'nonce-n' 'strict-dynamic'");
+  });
+});
+
+describe('buildCsp img-src', () => {
+  it('allows only the configured Supabase storage origin', () => {
+    const csp = buildCsp('n', false, undefined, 'https://abc.supabase.co');
+    expect(csp).toContain("img-src 'self' data: https://abc.supabase.co;");
+    expect(csp).not.toContain('*.supabase.co');
+    expect(csp).not.toContain('https://other.supabase.co');
+  });
+
+  it('ignores malformed or insecure non-local Supabase URLs', () => {
+    expect(supabaseStorageOrigin('not a url')).toBeNull();
+    expect(supabaseStorageOrigin('http://storage.example.com')).toBeNull();
+    expect(buildCsp('n', false, undefined, 'http://localhost:54321')).toContain(
+      "img-src 'self' data: http://localhost:54321;",
+    );
   });
 });

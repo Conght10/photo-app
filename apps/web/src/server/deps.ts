@@ -17,6 +17,7 @@ export function publicDeps(): PublicDeps {
   const rpc = createRpc({ url: env.supabaseUrl, serviceKey: env.supabaseServiceRoleKey });
   deps = {
     rpc,
+    storagePublicUrl: `${env.supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public`,
     verifyCaptcha: createTurnstileVerifier(env.turnstileSecretKey),
     limit: createLimiter(rpc, env.rateLimitHmacKey),
     now: () => new Date(),

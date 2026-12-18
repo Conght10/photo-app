@@ -15,4 +15,15 @@ export const profileStrings = {
   fromPrice: 'Từ',
   perSession: '/ buổi',
   cancellationNote: (name: string) => `${name} sẽ trao đổi chính sách huỷ khi xác nhận lịch.`,
+  coverAlt: (name: string) => `Ảnh bìa của ${name}`,
+  avatarAlt: (name: string) => `Ảnh đại diện của ${name}`,
+  portfolioAlt: (caption: string | null | undefined, name: string, index: number, total: number) =>
+    caption || `Ảnh mẫu ${index} trên ${total} của ${name}`,
+  regionsHeading: 'Khu vực hoạt động',
+  categoriesHeading: 'Thể loại chụp',
+  stylesHeading: 'Phong cách',
+  portfolioHeading: 'Ảnh mẫu',
+  allPhotos: (count: number) => `Xem tất cả ${count} ảnh`,
+  morePhotos: 'Xem thêm ảnh',
+  backToProfile: 'Quay lại hồ sơ',
 } as const;

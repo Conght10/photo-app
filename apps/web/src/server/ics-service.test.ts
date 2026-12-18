@@ -29,6 +29,7 @@ function makeDeps(rpcResult: unknown, limited = false) {
   const limit = vi.fn(async () => !limited);
   const deps: PublicDeps = {
     rpc,
+    storagePublicUrl: 'https://example.supabase.co/storage/v1/object/public',
     verifyCaptcha: async () => true,
     limit,
     now: () => new Date('2026-12-18T10:00:00Z'),

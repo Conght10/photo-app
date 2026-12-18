@@ -5,6 +5,7 @@ import {
   createBooking,
   getBooking,
   getProfile,
+  getPublicMedia,
   getSlots,
   PRIVACY_VERSION,
   type PublicDeps,
@@ -30,6 +31,7 @@ function makeDeps(
   const limit = vi.fn(async (name: string) => !(opts.limited ?? []).includes(name));
   const deps: PublicDeps = {
     rpc,
+    storagePublicUrl: 'https://example.supabase.co/storage/v1/object/public',
     verifyCaptcha: vi.fn(async () => opts.captcha ?? true),
     limit,
     now: () => NOW,
@@ -234,6 +236,69 @@ describe('claimPaid (BF-03)', () => {
 });
 
 describe('getProfile / getSlots', () => {
+  it('fetches the next approved portfolio page with an opaque cursor', async () => {
+    const media = {
+      id: '00000000-0000-4000-8000-000000000010',
+      width: 1600,
+      height: 1000,
+      paths: { w480: 'x/w480.webp', w1080: 'x/w1080.webp', w1920: 'x/w1920.webp' },
+    };
+    const { deps, rpc } = makeDeps({
+      public_get_media: () => ({ ok: true, items: [media], nextCursor: 24 }),
+    });
+    const result = await getPublicMedia(deps, 'nguyen-an', 12);
+    expect(result.ok && result.data.nextCursor).toBe(24);
+    expect(result.ok && result.data.items[0]?.url).toContain('/w1080.webp');
+    expect(rpc).toHaveBeenCalledWith('public_get_media', {
+      p_slug: 'nguyen-an',
+      p_cursor: 12,
+      p_limit: 24,
+    });
+  });
+
+  it('parses approved media additively and maps responsive public URLs', async () => {
+    const media = {
+      id: '00000000-0000-4000-8000-000000000010',
+      width: 1600,
+      height: 1000,
+      blurhash: 'LKO2?U%2Tw=w]~RBVZRi};RPxuwH',
+      paths: {
+        w480: '00000000-0000-4000-8000-000000000010/w480.webp',
+        w1080: '00000000-0000-4000-8000-000000000010/w1080.webp',
+        w1920: '00000000-0000-4000-8000-000000000010/w1920.webp',
+      },
+    };
+    const { deps } = makeDeps({
+      public_get_profile: () => ({
+        ...profileRpc,
+        profile: {
+          ...profileRpc.profile,
+          cover: media,
+          avatar: media,
+          regions: [{ id: 1, slug: 'ha-noi', name: 'Hà Nội', isPrimary: true }],
+          categories: [],
+          styles: [],
+        },
+        portfolio: [media],
+      }),
+    });
+    const r = await getProfile(deps, 'nguyen-an');
+    if (!r.ok || r.data.kind !== 'profile') throw new Error('expected profile');
+    expect(r.data.profile.coverImageUrl).toBe(
+      'https://example.supabase.co/storage/v1/object/public/portfolio-public/00000000-0000-4000-8000-000000000010/w1920.webp',
+    );
+    expect(r.data.profile.avatarImageUrl).toContain('/w480.webp');
+    expect(r.data.profile.portfolio[0]?.url).toContain('/w1080.webp');
+    expect(r.data.profile.regions?.[0]?.name).toBe('Hà Nội');
+  });
+
+  it('keeps parsing legacy profile responses without media keys', async () => {
+    const { deps } = makeDeps({ public_get_profile: () => profileRpc });
+    const r = await getProfile(deps, 'nguyen-an');
+    expect(r.ok && r.data.kind === 'profile' && r.data.profile.coverImageUrl).toBeNull();
+    expect(r.ok && r.data.kind === 'profile' && r.data.profile.portfolio).toEqual([]);
+  });
+
   it('BF-12: an old slug redirects', async () => {
     const { deps } = makeDeps({
       public_get_profile: () => ({ ok: true, redirectTo: 'studio-an' }),
