@@ -28,3 +28,6 @@ expo-env.d.ts
 google-services.json
 GoogleService-Info.plist
 *-service-account*.json
+
+# Tài liệu dự án chỉ giữ trên máy, không đưa lên git (quyết định 2026-12-18)
+docs/
