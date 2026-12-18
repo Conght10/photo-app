@@ -99,6 +99,8 @@ export interface OwnerRepository {
     to: Exclude<BookingStatus, 'awaiting_deposit' | 'pending_confirmation' | 'expired'>,
     extra?: { amountVnd?: number; refundVnd?: number; note?: string },
   ): Promise<Result>;
+  /** BF-04: tạo lại token trang khách (/b/<token>); link cũ ngừng mở được. Trả token mới để chia sẻ. */
+  rotateBookingToken(id: string): Promise<Result<{ publicToken: string }>>;
   createManualBooking(input: ManualBookingInput): Promise<Result<{ bookingId: string }>>;
   /** M8: sửa tên/SĐT/ghi chú khách (ghi thẳng bảng clients nhờ RLS). SĐT trùng khách khác → PHONE_TAKEN. */
   updateClient(input: ClientUpdateInput): Promise<Result>;

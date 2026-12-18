@@ -134,4 +134,28 @@ describe('mock repository: đổi slug / xoá tài khoản (BF-12, BF-13)', () =
     setReauthRequired(false);
     expect((await repo.requestAccountDeletion()).ok).toBe(true);
   });
+
+  it('BF-08: cancelling a paid booking needs a refund amount that is at most what was received', async () => {
+    const { repo, snapshot } = createMockRepository();
+    expect((await repo.setBookingStatus('k7m2q9', 'confirmed', { amountVnd: 400_000 })).ok).toBe(true);
+    expect(await repo.setBookingStatus('k7m2q9', 'cancelled')).toEqual({ ok: false, error: 'VALIDATION' });
+    expect(await repo.setBookingStatus('k7m2q9', 'cancelled', { refundVnd: 400_001 })).toEqual({
+      ok: false,
+      error: 'VALIDATION',
+    });
+    expect((await repo.setBookingStatus('k7m2q9', 'cancelled', { refundVnd: 100_000 })).ok).toBe(true);
+    expect(snapshot().bookings.find((b) => b.id === 'k7m2q9')).toMatchObject({
+      status: 'cancelled',
+      paidVnd: 300_000,
+    });
+  });
+
+  it('BF-04: rotating a booking token gives a new one', async () => {
+    const { repo, snapshot } = createMockRepository();
+    const before = snapshot().bookings.find((b) => b.id === 'k7m2q9')?.publicToken;
+    const r = await repo.rotateBookingToken('k7m2q9');
+    expect(r.ok && r.value.publicToken).not.toBe(before);
+    expect(snapshot().bookings.find((b) => b.id === 'k7m2q9')?.publicToken).toBe(r.ok && r.value.publicToken);
+    expect(await repo.rotateBookingToken('missing')).toEqual({ ok: false, error: 'NOT_FOUND' });
+  });
 });

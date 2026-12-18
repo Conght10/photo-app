@@ -125,6 +125,11 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       const b = db.bookings.find((x) => x.id === id);
       if (!b) return fail('NOT_FOUND');
       if (!canTransition(b.status, to, 'owner')) return fail('INVALID_TRANSITION');
+      // Giống owner_set_booking_status (BF-08): huỷ lịch đã xác nhận mà đã nhận tiền thì phải nói rõ hoàn bao nhiêu.
+      if (b.status === 'confirmed' && to === 'cancelled') {
+        if (b.paidVnd > 0 && extra.refundVnd === undefined) return fail('VALIDATION');
+        if ((extra.refundVnd ?? 0) > b.paidVnd) return fail('VALIDATION');
+      }
       const received =
         b.status === 'awaiting_deposit' && to === 'confirmed'
           ? (extra.amountVnd ?? b.depositVnd)
@@ -142,6 +147,12 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
           ],
         };
       return ok;
+    },
+    async rotateBookingToken(id) {
+      if (!db.bookings.some((x) => x.id === id)) return fail('NOT_FOUND');
+      const publicToken = newId('t').padEnd(32, '0');
+      patchBooking(id, { publicToken });
+      return { ok: true, value: { publicToken } } as const;
     },
     async updateClient({ id, name, phone, note }) {
       if (!db.clients.some((c) => c.id === id)) return fail('NOT_FOUND');

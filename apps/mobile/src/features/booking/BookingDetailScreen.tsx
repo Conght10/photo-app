@@ -1,8 +1,8 @@
 // UI: M5 — chi tiết lịch (T2). Chỉ giao diện; mọi chuyển trạng thái đi qua ownerStore.setBookingStatus.
-import { formatPhoneVn, formatVnd } from '@shotbook/shared';
+import { cancelNote, formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import { actionsFor, type BookingAction } from '@/lib/booking-actions';
 import type { OwnerBooking } from '@/lib/booking-model';
 import {
@@ -17,7 +17,6 @@ import { Banner } from '@/ui/Banner';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
 import { ChatIcon, PhoneIcon, PinIcon } from '@/ui/icons';
 import { EmptyState, QueryView } from '@/ui/QueryView';
@@ -26,6 +25,9 @@ import { commonStrings } from '@/ui/strings';
 import { SectionHeader } from '@/ui/Text';
 import { useToast } from '@/ui/Toast';
 import { color, spacing, text } from '@/ui/tokens';
+import { BookingDialogs, type OpenDialog } from './BookingDialogs';
+import type { CancelResult } from './CancelDialog';
+import { cancelStrings as cs } from './cancel-strings';
 import { ClaimedPanel } from './ClaimedPanel';
 import { ConfirmDepositDialog } from './ConfirmDepositDialog';
 import { PaymentCard } from './PaymentCard';
@@ -33,32 +35,7 @@ import { callPhone, copyAndOpenZalo, openDirections, openZalo } from './contact'
 import { StatusChip } from './StatusChip';
 import { actionLabel, bookingStrings as s, eventLabel } from './strings';
 
-/** Việc chưa làm xong: ẩn hẳn khỏi màn (docs/20 §0.1 mục 2), không làm mờ, không hứa. */
-const UNFINISHED: readonly BookingAction[] = ['sendPaymentLink'];
 const ZALO_TOAST_MS = 8000;
-
-type Confirm = 'cancel' | 'reject' | 'noShow';
-
-const confirmCopy = {
-  cancel: {
-    title: s.cancelConfirmTitle,
-    body: s.cancelConfirmBody,
-    yes: s.cancelConfirmYes,
-    no: s.keep,
-  },
-  reject: {
-    title: s.rejectConfirmTitle,
-    body: s.rejectConfirmBody,
-    yes: s.rejectConfirmYes,
-    no: s.keep,
-  },
-  noShow: {
-    title: s.noShowConfirmTitle,
-    body: s.noShowConfirmBody,
-    yes: s.noShowConfirmYes,
-    no: s.noShowKeep,
-  },
-} as const;
 
 export function BookingDetailScreen({ id, nowMs = Date.now() }: { id: string; nowMs?: number }) {
   const query = useBookings();
@@ -97,7 +74,7 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   const profile = useProfile();
   const toast = useToast();
   const [depositOpen, setDepositOpen] = useState(false);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [dialog, setDialog] = useState<OpenDialog>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const actions = actionsFor(booking, nowMs);
@@ -112,7 +89,7 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
   /** Ghi qua RPC; lỗi thì nói rõ, không giả như đã xong. */
   const change = async (
     to: 'confirmed' | 'completed' | 'no_show' | 'cancelled',
-    extra: { amountVnd?: number } = {},
+    extra: { amountVnd?: number; refundVnd?: number; note?: string } = {},
   ): Promise<boolean> => {
     setBusy(true);
     setError(null);
@@ -143,10 +120,49 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
     });
   };
 
-  const runConfirmed = async (kind: Confirm) => {
-    const ok = await change(kind === 'noShow' ? 'no_show' : 'cancelled');
-    setConfirm(null);
-    if (ok) toast.show(kind === 'noShow' ? s.done.noShow : s.done.cancelled);
+  const confirmNoShow = async () => {
+    const ok = await change('no_show');
+    setDialog(null);
+    if (ok) toast.show(s.done.noShow);
+  };
+
+  /** BF-08: huỷ/từ chối, kèm số tiền hoàn (thợ tự chuyển ngoài app) nếu đã nhận tiền. */
+  const confirmCancel = async ({ reason, refundVnd }: CancelResult) => {
+    const ok = await change('cancelled', {
+      note: cancelNote(reason),
+      ...(booking.paidVnd > 0 ? { refundVnd } : {}),
+    });
+    setDialog(null);
+    if (!ok) return;
+    toast.show(refundVnd > 0 ? cs.doneWithRefund : dialog === 'reject' ? cs.doneRejected : s.done.cancelled);
+  };
+
+  /** BF-04: tạo token mới (link cũ hết hiệu lực) rồi mở bảng chia sẻ của hệ điều hành. */
+  const resendLink = async () => {
+    setBusy(true);
+    setError(null);
+    const r = await ownerStore.rotateBookingToken(booking.id);
+    setBusy(false);
+    if (!r.ok) {
+      if (r.error !== 'NETWORK') void ownerStore.refresh();
+      setDialog(null);
+      setError(commonStrings.repoErrors[r.error]);
+      return;
+    }
+    setDialog(null);
+    toast.show(s.resendDone);
+    try {
+      await Share.share({
+        message: s.resendMessage(
+          booking.clientName,
+          whenAbsolute,
+          formatVnd(booking.depositVnd),
+          `${profile.appUrl}/b/${r.value.publicToken}`,
+        ),
+      });
+    } catch {
+      // Đóng bảng chia sẻ không phải lỗi; thợ bấm "Gửi lại link cọc" lần nữa nếu cần.
+    }
   };
 
   const run = async (action: BookingAction) => {
@@ -161,28 +177,25 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
         if (await change('completed')) toast.show(s.done.completed);
         return;
       case 'noShow':
-        setConfirm('noShow');
+        setDialog('noShow');
         return;
       case 'sendZaloConfirmation':
         await sendZaloConfirmation(booking.paidVnd || booking.depositVnd);
         return;
       case 'cancel':
       case 'reject':
-        setConfirm(action);
+        setDialog(action);
         return;
       case 'reschedule':
         router.push({ pathname: '/booking/reschedule', params: { id: booking.id } });
         return;
       case 'sendPaymentLink':
+        setDialog('resend');
         return;
     }
   };
 
-  // Đã nhận tiền → huỷ cần ghi số tiền hoàn (BF-08), màn đó chưa có → ẩn thay vì hứa suông.
-  const refundNeeded = booking.paidVnd > 0;
-  const visible = actions.secondary.filter(
-    (a) => !UNFINISHED.includes(a) && !(refundNeeded && (a === 'cancel' || a === 'reject')),
-  );
+  const visible = actions.secondary;
   const destructive = visible.filter((a) => a === 'cancel' || a === 'reject');
   const others = visible.filter((a) => a !== 'cancel' && a !== 'reject');
   const claimed = booking.status === 'awaiting_deposit' && booking.claimedPaidAt !== null;
@@ -200,7 +213,6 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
       : primary
         ? actionLabel[primary]
         : null;
-  const active = confirm ? confirmCopy[confirm] : null;
 
   return (
     <Screen
@@ -216,7 +228,7 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
             <Button
               size="lg"
               label={primaryLabel}
-              loading={busy && !depositOpen && !confirm}
+              loading={busy && !depositOpen && dialog === null}
               onPress={() => void run(primary)}
             />
           </BottomBar>
@@ -318,16 +330,14 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
         onCancel={() => setDepositOpen(false)}
         onConfirm={(amountVnd) => void confirmDeposit(amountVnd)}
       />
-      <ConfirmDialog
-        visible={active !== null}
-        title={active?.title ?? ''}
-        {...(active ? { body: active.body } : {})}
-        confirmLabel={active?.yes ?? ''}
-        cancelLabel={active?.no ?? ''}
-        tone="danger"
-        loading={busy}
-        onConfirm={() => confirm && void runConfirmed(confirm)}
-        onCancel={() => setConfirm(null)}
+      <BookingDialogs
+        open={dialog}
+        paidVnd={booking.paidVnd}
+        busy={busy}
+        onClose={() => setDialog(null)}
+        onCancelBooking={(result) => void confirmCancel(result)}
+        onNoShow={() => void confirmNoShow()}
+        onResend={() => void resendLink()}
       />
     </Screen>
   );

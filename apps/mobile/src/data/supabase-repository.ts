@@ -247,6 +247,15 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       );
     },
 
+    async rotateBookingToken(id) {
+      const r = await rpc(db, 'owner_rotate_booking_token', { p_booking_id: id });
+      if (!r.ok) return r;
+      const publicToken = r.value['publicToken'];
+      return typeof publicToken === 'string'
+        ? { ok: true, value: { publicToken } }
+        : { ok: false, error: 'VALIDATION' };
+    },
+
     async updateClient({ id, name, phone, note }) {
       try {
         const res = await db.from('clients').update({ name, phone, note }).eq('id', id).select('id');

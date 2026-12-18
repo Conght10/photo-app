@@ -100,6 +100,7 @@ export const ownerStore = {
     write((r) => r.updateBank(input)),
   setBookingStatus: (...args: Parameters<OwnerRepository['setBookingStatus']>) =>
     write((r) => r.setBookingStatus(...args)),
+  rotateBookingToken: (id: string) => write((r) => r.rotateBookingToken(id)),
   createManualBooking: (input: Parameters<OwnerRepository['createManualBooking']>[0]) =>
     write((r) => r.createManualBooking(input)),
   updateClient: (input: Parameters<OwnerRepository['updateClient']>[0]) =>

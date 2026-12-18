@@ -119,6 +119,15 @@ export const bookingStrings = {
     expired: 'Lịch này hết hạn giữ chỗ nên đã đóng.',
     no_show: 'Khách không đến buổi chụp này.',
   },
+  /** BF-04 — gửi lại link cọc: tạo token mới nên link cũ khách đang giữ không mở được nữa. */
+  resendTitle: 'Tạo link cọc mới?',
+  resendBody:
+    'Link cũ khách đang giữ sẽ không mở được nữa. Bạn gửi link mới cho khách qua Zalo hoặc tin nhắn.',
+  resendYes: 'Tạo link và gửi',
+  resendNo: 'Để link cũ',
+  resendDone: 'Đã tạo link mới. Link cũ không còn mở được.',
+  resendMessage: (name: string, when: string, amount: string, link: string) =>
+    `Chào ${name}, đây là link cọc mới cho buổi chụp ${when}. Bạn chuyển cọc ${amount} theo link này nhé: ${link}`,
   cancelConfirmTitle: 'Huỷ lịch này?',
   cancelConfirmBody:
     'Bạn nhớ báo khách lịch đã huỷ. Tiền cọc (nếu có) bạn tự hoàn theo chính sách của mình.',
