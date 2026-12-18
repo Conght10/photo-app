@@ -23,3 +23,8 @@ next-env.d.ts
 *.tsbuildinfo
 expo-env.d.ts
 .expo-export-check/
+
+# EAS / Firebase (docs/16 §5.3): khoá và file cấu hình riêng của chủ repo, không commit
+google-services.json
+GoogleService-Info.plist
+*-service-account*.json
