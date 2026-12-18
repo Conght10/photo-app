@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { formatIncludesLines, formatVnd, parseIncludes } from '@shotbook/shared';
 import { loadProfile } from '../../src/server/queries';
 import { profileStrings as s } from '../../src/strings/profile';
+import { ProfilePhoto } from '../../src/components/ProfilePhoto';
 
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const profile = await loadProfile((await params).slug);
-  const description = profile.bio ?? undefined;
+  const description = profile.bio ?? profile.tagline ?? undefined;
   // OG tags để link gửi qua Zalo/Facebook có tên thợ (docs/04).
   return {
     title: profile.displayName,
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: profile.displayName,
       ...(description ? { description } : {}),
       type: 'profile',
+      ...(profile.coverImageUrl ? { images: [profile.coverImageUrl] } : {}),
     },
   };
 }
@@ -25,15 +27,6 @@ const footerLink =
   'inline-flex min-h-touch items-center underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 
 const includesLines = (raw: unknown) => formatIncludesLines(parseIncludes(raw));
-
-function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
-}
 
 // UI: W1 — ADR-019. Hero trên nền đặc trung tính (không gradient); vệt tím/đào chỉ nằm DƯỚI hero.
 // Thẻ gói trong mờ không blur; kính chỉ cho thanh giá nổi ở đáy.
@@ -45,16 +38,37 @@ export default async function PhotographerPage({ params }: Params) {
   return (
     <div className="backdrop-customer relative min-h-screen overflow-hidden">
       <main className="relative mx-auto max-w-xl px-3 pb-36 pt-3">
-        <div
-          aria-hidden="true"
-          className="grid h-[240px] place-items-center rounded-glass bg-neutral-100 text-5xl font-extrabold text-neutral-600 sm:h-[340px]"
-        >
-          {initials(profile.displayName)}
+        <div className="relative h-[280px] bg-photoPlaceholder sm:h-[320px]">
+          {profile.coverImageUrl ? (
+            <ProfilePhoto
+              src={profile.coverImageUrl}
+              alt={s.coverAlt(profile.displayName)}
+              width={profile.cover?.width ?? 1920}
+              height={profile.cover?.height ?? 1080}
+              className="h-full w-full"
+            />
+          ) : null}
         </div>
-        <header className="mt-5 px-3">
-          <h1 className="font-display text-titleLong leading-9 break-words sm:text-title sm:leading-10">
-            {profile.displayName}
-          </h1>
+        <header className="relative -mt-7 rounded-t-[28px] bg-[var(--color-cream)] px-6 pt-6">
+          <div className="mb-4 flex items-center gap-4">
+            {profile.avatarImageUrl ? (
+              <ProfilePhoto
+                src={profile.avatarImageUrl}
+                alt={s.avatarAlt(profile.displayName)}
+                width={profile.avatar?.width ?? 480}
+                height={profile.avatar?.height ?? 480}
+                className="h-16 w-16 shrink-0 rounded-full"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <h1 className="font-display break-words text-titleLong leading-9 sm:text-title sm:leading-10">
+                {profile.displayName}
+              </h1>
+              {profile.tagline ? (
+                <p className="mt-1 font-medium text-neutral-600">{profile.tagline}</p>
+              ) : null}
+            </div>
+          </div>
           {profile.bio ? (
             <p className="mt-2 text-base leading-[22px] text-neutral-600">{profile.bio}</p>
           ) : null}
@@ -65,6 +79,93 @@ export default async function PhotographerPage({ params }: Params) {
             {s.book}
           </a>
         </header>
+
+        {profile.regions?.length || profile.categories?.length || profile.styles?.length ? (
+          <section className="mt-6 space-y-4 px-6">
+            {profile.regions?.length ? (
+              <div>
+                <h2 className="text-section-label">{s.regionsHeading}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {profile.regions.map((region) => (
+                    <li
+                      key={region.id}
+                      className="rounded-pill bg-secondary px-3 py-2 text-sm font-medium"
+                    >
+                      {region.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {profile.categories?.length ? (
+              <div>
+                <h2 className="text-section-label">{s.categoriesHeading}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {profile.categories.map((category) => (
+                    <li
+                      key={category.id}
+                      className="rounded-pill bg-secondary px-3 py-2 text-sm font-medium"
+                    >
+                      {category.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {profile.styles?.length ? (
+              <div>
+                <h2 className="text-section-label">{s.stylesHeading}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {profile.styles.map((style) => (
+                    <li
+                      key={style.slug}
+                      className="rounded-pill bg-secondary px-3 py-2 text-sm font-medium"
+                    >
+                      {style.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {profile.portfolio.length ? (
+          <section id="portfolio" aria-labelledby="portfolio-heading" className="mt-7 px-3">
+            <h2 id="portfolio-heading" className="text-section-label">
+              {s.portfolioHeading}
+            </h2>
+            <ul className="mt-3 grid grid-cols-3 gap-1.5">
+              {profile.portfolio.slice(0, 9).map((photo, index) => (
+                <li
+                  key={photo.id}
+                  className="aspect-square overflow-hidden rounded-xl bg-photoPlaceholder"
+                >
+                  <ProfilePhoto
+                    src={photo.url}
+                    alt={s.portfolioAlt(
+                      photo.caption,
+                      profile.displayName,
+                      index + 1,
+                      profile.sampleCount ?? profile.portfolio.length,
+                    )}
+                    width={photo.width}
+                    height={photo.height}
+                    className="h-full w-full"
+                  />
+                </li>
+              ))}
+            </ul>
+            {profile.sampleCount && profile.sampleCount > 9 ? (
+              <Link
+                href={`/${slug}/anh`}
+                className="mt-3 inline-flex min-h-touch items-center font-semibold text-accent underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {s.allPhotos(profile.sampleCount)}
+              </Link>
+            ) : null}
+          </section>
+        ) : null}
 
         <section aria-labelledby="packages-heading" className="mt-6 space-y-3 px-3">
           <h2 id="packages-heading" className="text-section-label scroll-mt-4">

@@ -2,7 +2,13 @@ import 'server-only';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { publicDeps } from './deps';
-import { getBooking, getProfile, getSlots, type PublicProfile } from './public-service';
+import {
+  getBooking,
+  getProfile,
+  getPublicMedia,
+  getSlots,
+  type PublicProfile,
+} from './public-service';
 
 /**
  * Dữ liệu cho trang (server component). Gộp lời gọi trùng trong cùng request (metadata + trang).
@@ -18,6 +24,15 @@ export const loadProfile = cache(async (slug: string): Promise<PublicProfile> =>
   if (r.data.kind === 'redirect') permanentRedirect(`/${r.data.slug}`);
   return r.data.profile;
 });
+
+export async function loadPublicMedia(slug: string, cursor: number) {
+  const r = await getPublicMedia(publicDeps(), slug, cursor);
+  if (!r.ok) {
+    if (r.code === 'NOT_FOUND' || r.code === 'VALIDATION') notFound();
+    throw new Error(r.code);
+  }
+  return r.data;
+}
 
 export async function loadSlots(slug: string, packageId: string, from: string, to: string) {
   const r = await getSlots(publicDeps(), { slug, packageId, from, to });

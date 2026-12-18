@@ -9,6 +9,8 @@ import {
   slotsQuerySchema,
   slugSchema,
   zonedToEpoch,
+  publicMediaUrl,
+  pickDerivedWidth,
   type ErrorCode,
   type LocalDate,
 } from '@shotbook/shared';
@@ -25,6 +27,7 @@ import type { CaptchaVerifier } from './turnstile';
  */
 export type PublicDeps = {
   rpc: Rpc;
+  storagePublicUrl: string;
   verifyCaptcha: CaptchaVerifier;
   limit: Limiter;
   now: () => Date;
@@ -44,7 +47,18 @@ function rpcFailure(raw: unknown): ErrorCode {
 }
 
 // ---------------------------------------------------------------- hồ sơ (W1)
-const profileRpcSchema = z.object({
+const publicMediaSchema = z.object({
+  id: z.string().uuid(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  blurhash: z.string().nullable().optional(),
+  categoryId: z.number().int().positive().nullable().optional(),
+  caption: z.string().nullable().optional(),
+  altText: z.string().nullable().optional(),
+  paths: z.object({ w480: z.string(), w1080: z.string(), w1920: z.string() }),
+});
+
+export const profileRpcSchema = z.object({
   ok: z.literal(true),
   profile: z.object({
     slug: z.string(),
@@ -54,6 +68,21 @@ const profileRpcSchema = z.object({
     timezone: z.string(),
     cancelPolicy: z.string().nullable(),
     acceptsDeposit: z.boolean(),
+    tagline: z.string().optional(),
+    yearsExperience: z.number().int().optional(),
+    verified: z.boolean().optional(),
+    cover: publicMediaSchema.optional(),
+    avatar: publicMediaSchema.optional(),
+    styles: z.array(z.object({ slug: z.string(), name: z.string() })).optional(),
+    regions: z
+      .array(
+        z.object({ id: z.number(), slug: z.string(), name: z.string(), isPrimary: z.boolean() }),
+      )
+      .optional(),
+    categories: z
+      .array(z.object({ id: z.number(), slug: z.string(), name: z.string() }))
+      .optional(),
+    sampleCount: z.number().int().nonnegative().optional(),
   }),
   packages: z.array(
     z.object({
@@ -68,11 +97,15 @@ const profileRpcSchema = z.object({
       includes: z.unknown().optional(),
     }),
   ),
+  portfolio: z.array(publicMediaSchema).optional(),
 });
 const redirectRpcSchema = z.object({ ok: z.literal(true), redirectTo: z.string() });
 
 export type PublicProfile = z.infer<typeof profileRpcSchema>['profile'] & {
   packages: z.infer<typeof profileRpcSchema>['packages'];
+  portfolio: (z.infer<typeof publicMediaSchema> & { url: string })[];
+  coverImageUrl: string | null;
+  avatarImageUrl: string | null;
 };
 export type ProfileResult =
   { kind: 'profile'; profile: PublicProfile } | { kind: 'redirect'; slug: string };
@@ -90,7 +123,49 @@ export async function getProfile(
   if (!parsed.success) return fail(rpcFailure(raw));
   return ok({
     kind: 'profile',
-    profile: { ...parsed.data.profile, packages: parsed.data.packages },
+    profile: {
+      ...parsed.data.profile,
+      packages: parsed.data.packages,
+      portfolio: (parsed.data.portfolio ?? []).map((media) => ({
+        ...media,
+        url: publicMediaUrl(deps.storagePublicUrl, media.id, pickDerivedWidth(1080)),
+      })),
+      coverImageUrl: parsed.data.profile.cover
+        ? publicMediaUrl(
+            deps.storagePublicUrl,
+            parsed.data.profile.cover.id,
+            pickDerivedWidth(1920),
+          )
+        : null,
+      avatarImageUrl: parsed.data.profile.avatar
+        ? publicMediaUrl(
+            deps.storagePublicUrl,
+            parsed.data.profile.avatar.id,
+            pickDerivedWidth(480),
+          )
+        : null,
+    },
+  });
+}
+
+const publicMediaPageSchema = z.object({
+  ok: z.literal(true),
+  items: z.array(publicMediaSchema),
+  nextCursor: z.number().int().nonnegative().nullable(),
+});
+
+export async function getPublicMedia(deps: PublicDeps, slug: string, cursor: number) {
+  if (!slugSchema.safeParse(slug).success || !Number.isInteger(cursor) || cursor < 0)
+    return fail('VALIDATION');
+  const raw = await deps.rpc('public_get_media', { p_slug: slug, p_cursor: cursor, p_limit: 24 });
+  const parsed = publicMediaPageSchema.safeParse(raw);
+  if (!parsed.success) return fail(rpcFailure(raw));
+  return ok({
+    items: parsed.data.items.map((media) => ({
+      ...media,
+      url: publicMediaUrl(deps.storagePublicUrl, media.id, pickDerivedWidth(1080)),
+    })),
+    nextCursor: parsed.data.nextCursor,
   });
 }
 
