@@ -9,7 +9,7 @@ export const commonStrings = {
   save: 'Lưu',
   next: 'Tiếp tục',
   copied: 'Đã sao chép',
-  tabs: { today: 'Hôm nay', calendar: 'Lịch', clients: 'Khách', settings: 'Cài đặt' },
+  tabs: { today: 'Hôm nay', calendar: 'Lịch', clients: 'Khách', settings: 'Hồ sơ' },
   days: { today: 'Hôm nay', tomorrow: 'Ngày mai', yesterday: 'Hôm qua' },
   /** Nhãn ngày mờ trên dải ngày: thợ nghỉ vs. đã kín giờ. */
   dayOff: 'Nghỉ',
@@ -50,6 +50,10 @@ export const commonStrings = {
     VALIDATION: 'Thông tin chưa hợp lệ. Kiểm tra lại rồi lưu.',
     NOT_FOUND: 'Không tìm thấy dữ liệu này nữa. Đã tải lại.',
     SLUG_UNAVAILABLE: 'Link này đã có người dùng. Thử link khác.',
-    REAUTH_REQUIRED: 'Cần xác thực lại trước khi lưu thay đổi này.',
+    SLUG_COOLDOWN: 'Link đặt lịch chỉ đổi được 30 ngày một lần. Bạn thử lại sau nhé.',
+    PHONE_TAKEN: 'Số điện thoại này đang là của một khách khác trong danh sách của bạn.',
+    CLIENT_HAS_ACTIVE_BOOKING:
+      'Khách này còn lịch chưa kết thúc. Hoàn thành hoặc huỷ các lịch đó trước khi xoá.',
+    REAUTH_REQUIRED: 'Nhập mã gửi qua email để xác nhận đây là bạn.',
   },
 } as const;

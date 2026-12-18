@@ -4,6 +4,8 @@ import { statusLabel } from '@/features/booking/strings';
 import { Choice } from './Choice';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EmptyState } from './EmptyState';
+import { tabContentClearance } from './GlassTabBar';
+import * as Icons from './icons';
 import { ListRow } from './ListRow';
 import { MoneyField } from './MoneyField';
 import { MoneyRow } from './MoneyRow';
@@ -240,5 +242,33 @@ describe('ListRow states', () => {
     expect(onPress).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Giờ rảnh'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('icons (docs/20 §1.6)', () => {
+  const names = [
+    'CompassIcon', 'HeartIcon', 'CalendarCheckIcon', 'UserIcon', 'ShareIcon', 'StarIcon',
+    'ShieldCheckIcon', 'ImageIcon', 'FilterIcon', 'FlagIcon', 'SendIcon', 'MinusIcon',
+  ] as const;
+
+  it.each(names)('%s renders', async (name) => {
+    const Icon = Icons[name];
+    await render(<Icon color="#000000" />);
+  });
+
+  it('HeartIcon renders filled and outline variants', async () => {
+    await render(<Icons.HeartIcon color="#000000" filled />);
+  });
+});
+
+describe('tabContentClearance', () => {
+  it('owner mode (with +) keeps 160 + max(inset, 8)', () => {
+    expect(tabContentClearance(0)).toBe(168);
+    expect(tabContentClearance(34)).toBe(194);
+  });
+
+  it('customer mode (no +) is 96 + max(inset, 8)', () => {
+    expect(tabContentClearance(0, false)).toBe(104);
+    expect(tabContentClearance(34, false)).toBe(130);
   });
 });

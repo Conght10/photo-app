@@ -217,3 +217,120 @@ export function InboxIcon({ size = 24, color }: IconProps) {
     </Svg>
   );
 }
+
+/** Tab Khám phá. */
+export function CompassIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Circle cx={12} cy={12} r={8.5} {...stroke(color)} />
+      <Path d="m15.5 8.5-2 5-5 2 2-5z" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Lưu thợ, tab Đã lưu. `filled` = đã lưu (tô đặc bằng màu truyền vào). */
+export function HeartIcon({ size = 24, color, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path
+        d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"
+        {...stroke(color)}
+        fill={filled ? color : 'none'}
+      />
+    </Svg>
+  );
+}
+
+/** Tab Lịch hẹn. */
+export function CalendarCheckIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Rect x={4} y={5.5} width={16} height={14.5} rx={2.5} {...stroke(color)} />
+      <Path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14.8l2.1 2.1 3.9-3.9" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Tab Hồ sơ (thợ) / Tài khoản (khách). */
+export function UserIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Circle cx={12} cy={8.5} r={3.8} {...stroke(color)} />
+      <Path d="M4.5 20c.7-3.7 3.7-5.8 7.5-5.8s6.8 2.1 7.5 5.8" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Chia sẻ. */
+export function ShareIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Điểm đánh giá (chỉ đi cùng số điểm và số đánh giá). */
+export function StarIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Đã xác minh. */
+export function ShieldCheckIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.8 7-9V6zM8.8 12l2.4 2.4 4-4.4" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Số ảnh. */
+export function ImageIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Rect x={4} y={4.5} width={16} height={15} rx={2.5} {...stroke(color)} />
+      <Circle cx={9} cy={9.5} r={1.5} {...stroke(color)} />
+      <Path d="m4.5 17 4.5-4.5 3.5 3.5 3-3 4 4" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Bộ lọc. */
+export function FilterIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M4 7h16M7 12h10M10 17h4" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Báo cáo. */
+export function FlagIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M5.5 20.5V4M5.5 5h11l-2 3.5 2 3.5h-11" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Trả ảnh sau N ngày. */
+export function SendIcon({ size = 16, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M20.5 3.5 10.5 13.5M20.5 3.5l-6.5 17-3.5-7-7-3.5z" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+/** Giảm (stepper). */
+export function MinusIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M5.5 12h13" {...stroke(color)} />
+    </Svg>
+  );
+}

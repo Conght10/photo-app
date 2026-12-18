@@ -116,7 +116,7 @@ const roles = {
     textTransform: 'uppercase',
     color: theme.color.accent,
   }),
-  /** Tiêu đề gốc của tab (Hôm nay, Lịch, Khách, Cài đặt): 30/36 · 800. */
+  /** Tiêu đề gốc của tab (Hôm nay, Lịch, Khách, Hồ sơ): 30/36 · 800. */
   titleTab: role(displayFont.extrabold, 30, 36, {
     letterSpacing: em(30, theme.letterSpacing.display),
     color: ink900,

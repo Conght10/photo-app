@@ -38,7 +38,7 @@ describe('SetupScreen (M2)', () => {
     await screen.findByText('Bước 2/3');
     expect(mockData.snapshot().profile).toMatchObject({ displayName: 'Hà Linh', slug: 'ha-linh' });
     expect(
-      screen.getByText('Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Cài đặt.'),
+      screen.getByText('Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Hồ sơ.'),
     ).toBeTruthy();
 
     await fireEvent.changeText(screen.getByLabelText('Tên gói'), 'Ảnh thẻ');

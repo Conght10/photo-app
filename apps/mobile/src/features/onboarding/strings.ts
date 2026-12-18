@@ -1,4 +1,4 @@
-/** Cọc mặc định của gói đầu tiên; thợ sửa sau trong Cài đặt › Gói chụp. */
+/** Cọc mặc định của gói đầu tiên; thợ sửa sau trong Hồ sơ › Gói chụp. */
 export const DEFAULT_DEPOSIT_PERCENT = 30;
 
 export const onboardingStrings = {
@@ -29,14 +29,14 @@ export const onboardingStrings = {
   priceInvalid: 'Giá phải là số nguyên dương.',
   duration: 'Thời lượng',
   packageSaveLost:
-    'Chưa cập nhật được gói vừa tạo. Hãy để nguyên thông tin đã nhập trước đó để tiếp tục, rồi sửa gói trong Cài đặt › Gói chụp.',
+    'Chưa cập nhật được gói vừa tạo. Hãy để nguyên thông tin đã nhập trước đó để tiếp tục, rồi sửa gói trong Hồ sơ › Gói chụp.',
   /** BF-01: giờ rảnh mặc định Thứ 2–Thứ 7, 09:00–18:00 (data/types.ts DEFAULT_AVAILABILITY). */
-  defaultHours: 'Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Cài đặt.',
+  defaultHours: 'Giờ rảnh mặc định: Thứ 2–Thứ 7, 09:00–18:00. Bạn đổi được trong Hồ sơ.',
   step3Title: 'Tài khoản nhận cọc',
   step3Body: 'Khách chuyển cọc thẳng vào tài khoản của bạn qua mã VietQR. Shotbook không giữ tiền.',
   later: 'Để sau',
   bankReauthLater:
-    'Đã quá 10 phút kể từ lúc đăng nhập nên chưa lưu được. Bấm "Để sau", rồi thêm trong Cài đặt › Tài khoản nhận cọc.',
+    'Đã quá 10 phút kể từ lúc đăng nhập nên chưa lưu được. Bấm "Để sau", rồi thêm trong Hồ sơ › Tài khoản nhận cọc.',
   laterNote: 'Nếu để sau, khách chưa thể cọc cho đến khi bạn thêm tài khoản. Shotbook sẽ nhắc bạn ở màn Hôm nay.',
   finish: 'Hoàn tất',
   leaveA11y: 'Thoát thiết lập',
