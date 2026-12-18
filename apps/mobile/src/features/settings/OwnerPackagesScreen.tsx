@@ -1,4 +1,9 @@
-import { computeDepositVnd, formatVnd } from '@shotbook/shared';
+import {
+  EMPTY_INCLUDES,
+  computeDepositVnd,
+  formatVnd,
+  isInclusionsComplete,
+} from '@shotbook/shared';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ownerStore, usePackages, useStoreStatus } from '@/data/store';
@@ -12,6 +17,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, ErrorState, Skeleton } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
+import { Tag } from '@/ui/Tag';
 import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
 import { spacing } from '@/ui/tokens';
@@ -189,6 +195,9 @@ export function OwnerPackagesScreen() {
               label={item.name}
               value={formatPackageMeta(item)}
               onPress={() => begin(item)}
+              {...(isInclusionsComplete(item.includes ?? EMPTY_INCLUDES)
+                ? {}
+                : { trailing: <Tag label={s.notNoted} /> })}
             />
           ))}
         </ListGroup>

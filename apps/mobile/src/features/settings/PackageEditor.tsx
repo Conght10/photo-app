@@ -1,64 +1,18 @@
-import {
-  computeDepositVnd,
-  formatIncludesLines,
-  formatVnd,
-  parseCount,
-  cleanExtras,
-} from '@shotbook/shared';
-import { StyleSheet, View } from 'react-native';
+import { INCLUDES_LIMITS } from '@shotbook/shared';
 import type { ShootCategory } from '@/data/types';
-import { formatDuration } from '@/lib/datetime';
 import { Card } from '@/ui/Card';
 import { Choice } from '@/ui/Choice';
 import { MoneyField } from '@/ui/MoneyField';
+import { Stepper } from '@/ui/Stepper';
 import { TextField } from '@/ui/TextField';
-import { Body, SectionHeader, Strong } from '@/ui/Text';
-import { spacing } from '@/ui/tokens';
+import { Body, SectionHeader } from '@/ui/Text';
 import { ownerSettingsStrings as s } from './owner-strings';
+import { PackagePreview } from './PackagePreview';
 import type { PackageErrors, PackageFields } from './owner-validation';
 
-const digits = (value: string) => value.replace(/\D/g, '');
-const asInt = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
-
-/** Thẻ gói đúng nội dung khách thấy ở trang thợ (docs/28 §2.5: "Khách sẽ thấy" = đúng JSON `includes`). */
-function PackagePreview({ fields }: { fields: PackageFields }) {
-  const price = asInt(digits(fields.price));
-  const minutes = asInt(fields.duration);
-  const percent = asInt(fields.deposit);
-  const categoryId = fields.categoryId ? Number(fields.categoryId) : null;
-  const lines = formatIncludesLines({
-    categoryId,
-    photoCount: parseCount(fields.photoCount ?? ''),
-    locationCount: parseCount(fields.locationCount ?? ''),
-    deliveryDays: parseCount(fields.deliveryDays ?? ''),
-    extras: cleanExtras((fields.extras ?? '').split('\n')),
-  });
-  const meta =
-    price !== null && price > 0 && minutes !== null && minutes >= 15
-      ? `${formatVnd(price)} · ${formatDuration(minutes)}`
-      : null;
-  const deposit =
-    price !== null && price > 0 && percent !== null && percent >= 0 && percent <= 100
-      ? percent === 0
-        ? s.previewNoDeposit
-        : s.previewDeposit(formatVnd(computeDepositVnd(price, percent)))
-      : null;
-  return (
-    <View accessibilityLabel={s.previewLabel} style={styles.preview}>
-      <SectionHeader>{s.previewLabel}</SectionHeader>
-      <Card>
-        <Strong>{fields.name.trim() || s.previewNamePlaceholder}</Strong>
-        {lines.length > 0 ? (
-          lines.map((line) => <Body key={line} muted>{`• ${line}`}</Body>)
-        ) : (
-          <Body muted>{s.previewNone}</Body>
-        )}
-        {meta ? <Strong>{meta}</Strong> : null}
-        {deposit ? <Body muted>{deposit}</Body> : null}
-      </Card>
-    </View>
-  );
-}
+const asInt = (value: string | undefined) =>
+  value !== undefined && /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
+const L = INCLUDES_LIMITS;
 
 export function PackageEditor({
   fields,
@@ -77,6 +31,9 @@ export function PackageEditor({
 }) {
   const update = (key: keyof PackageFields, value: string) =>
     setFields({ ...fields, [key]: value });
+  /** `null` (chưa ghi) ↔ ô trống: cùng quy ước với `validatePackage`. */
+  const count = (key: 'photoCount' | 'locationCount' | 'deliveryDays') => (n: number | null) =>
+    update(key, n === null ? '' : String(n));
   const extraLines = (fields.extras ?? '').split('\n').length;
   return (
     <>
@@ -89,6 +46,17 @@ export function PackageEditor({
           error={errors.name ?? null}
           maxLength={80}
         />
+        {categories.length > 0 ? (
+          <Choice
+            label={s.category}
+            options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
+            value={fields.categoryId ? fields.categoryId : null}
+            onChange={(v) => update('categoryId', fields.categoryId === v ? '' : v)}
+          />
+        ) : null}
+      </Card>
+      <Card>
+        <SectionHeader>{s.groupPrice}</SectionHeader>
         <MoneyField
           label={s.price}
           value={fields.price}
@@ -117,38 +85,48 @@ export function PackageEditor({
       <Card>
         <SectionHeader>{s.groupIncludes}</SectionHeader>
         <Body muted>{s.includesHint}</Body>
-        {categories.length > 0 ? (
-          <Choice
-            label={s.category}
-            options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
-            value={fields.categoryId ? fields.categoryId : null}
-            onChange={(v) => update('categoryId', fields.categoryId === v ? '' : v)}
-          />
-        ) : null}
-        <TextField
+        <Stepper
           label={s.photoCount}
-          value={fields.photoCount ?? ''}
-          onChangeText={(v) => update('photoCount', digits(v))}
+          value={asInt(fields.photoCount)}
+          onChange={count('photoCount')}
+          step={5}
+          min={L.photoCount.min}
+          max={L.photoCount.max}
+          startAt={30}
+          emptyText={s.notNotedShort}
+          decreaseLabel={s.stepperDecrease(5)}
+          increaseLabel={s.stepperIncrease(5)}
+          clearLabel={s.stepperClear}
           error={errors.photoCount ?? null}
-          keyboardType="number-pad"
-          numeric
         />
-        <TextField
+        <Stepper
           label={s.locationCount}
-          value={fields.locationCount ?? ''}
-          onChangeText={(v) => update('locationCount', digits(v))}
+          value={asInt(fields.locationCount)}
+          onChange={count('locationCount')}
+          step={1}
+          min={L.locationCount.min}
+          max={L.locationCount.max}
+          emptyText={s.notNotedShort}
+          decreaseLabel={s.stepperDecrease(1)}
+          increaseLabel={s.stepperIncrease(1)}
+          clearLabel={s.stepperClear}
           error={errors.locationCount ?? null}
-          keyboardType="number-pad"
-          numeric
         />
-        <TextField
+        <Stepper
           label={s.deliveryDays}
-          value={fields.deliveryDays ?? ''}
-          onChangeText={(v) => update('deliveryDays', digits(v))}
-          error={errors.deliveryDays ?? null}
-          keyboardType="number-pad"
-          numeric
+          value={asInt(fields.deliveryDays)}
+          onChange={count('deliveryDays')}
+          step={1}
+          min={L.deliveryDays.min}
+          max={L.deliveryDays.max}
+          startAt={3}
+          emptyText={s.notNotedShort}
+          formatValue={(n) => (n === 0 ? s.sameDay : String(n))}
+          decreaseLabel={s.stepperDecrease(1)}
+          increaseLabel={s.stepperIncrease(1)}
+          clearLabel={s.stepperClear}
           hint={s.deliveryHint}
+          error={errors.deliveryDays ?? null}
         />
         <TextField
           label={s.extras}
@@ -163,7 +141,3 @@ export function PackageEditor({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  preview: { gap: spacing[2] },
-});
