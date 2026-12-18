@@ -23,6 +23,8 @@ type Props = {
   onDelete: (id: string) => void;
   onSetCover: (id: string) => void;
   onMove: (id: string, direction: -1 | 1) => void;
+  /** Chạm ảnh để mở sheet chi tiết (docs/20 §2.44). Không truyền → ảnh không chạm được. */
+  onOpen?: (id: string) => void;
 };
 
 export function PhotoManageGrid({
@@ -33,6 +35,7 @@ export function PhotoManageGrid({
   onDelete,
   onSetCover,
   onMove,
+  onOpen,
 }: Props) {
   const { width } = useWindowDimensions();
   const tile = Math.max(0, (width - spacing[6] * 2 - 12) / 3);
@@ -45,13 +48,21 @@ export function PhotoManageGrid({
             key={photo.id}
             style={[styles.tile, { width: tile, backgroundColor: color.photoPlaceholder }]}
           >
-            {photo.source.uri ? (
-              <Image
-                source={{ uri: photo.source.uri }}
-                resizeMode="cover"
-                style={{ width: '100%', aspectRatio: 1 }}
-              />
-            ) : null}
+            <Pressable
+              accessibilityRole={onOpen ? 'button' : 'image'}
+              accessibilityLabel={photoStrings.photoNumber(index)}
+              disabled={!onOpen}
+              onPress={() => onOpen?.(photo.id)}
+              style={{ width: '100%', aspectRatio: 1 }}
+            >
+              {photo.source.uri ? (
+                <Image
+                  source={{ uri: photo.source.uri }}
+                  resizeMode="cover"
+                  style={{ width: '100%', height: '100%' }}
+                />
+              ) : null}
+            </Pressable>
             {photo.uploading ? (
               <View
                 accessibilityRole="progressbar"

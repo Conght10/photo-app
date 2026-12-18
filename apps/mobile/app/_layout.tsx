@@ -75,6 +75,8 @@ export default function RootLayout() {
           <Stack.Screen name="owner-packages" />
           <Stack.Screen name="owner-availability" />
           <Stack.Screen name="share" />
+          <Stack.Screen name="public-profile" />
+          <Stack.Screen name="portfolio" />
         </Stack>
       </ToastProvider>
     </SafeAreaProvider>

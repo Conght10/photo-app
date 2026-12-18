@@ -21,3 +21,4 @@ export * from './scrub';
 export * from './package-includes';
 export * from './media';
 export * from './media-pixels';
+export * from './media-resize';

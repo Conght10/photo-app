@@ -10,6 +10,7 @@ import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Screen } from '@/ui/Screen';
 import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
+import { publicProfileEntryStrings as pe } from './public-profile-strings';
 import { accountStrings as a } from './account-strings';
 import { slugStrings } from './slug-strings';
 import { leaveSession } from './sign-out';
@@ -35,6 +36,10 @@ export function SettingsScreen() {
 
   return (
     <Screen inTabs title={commonStrings.tabs.settings}>
+      <ListGroup title={pe.group}>
+        <ListRow label={pe.profile} value={pe.profileValue} onPress={() => router.push('/public-profile')} />
+        <ListRow label={pe.portfolio} onPress={() => router.push('/portfolio')} />
+      </ListGroup>
       <ListGroup title={s.groupBookingPage}>
         <ListRow label={s.share} onPress={() => router.push('/share')} />
         <ListRow

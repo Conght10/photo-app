@@ -24,6 +24,14 @@
       "expo-web-browser",
       "expo-notifications",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Shotbook cần đọc ảnh bạn chọn để làm ảnh mẫu và ảnh đại diện trên trang của bạn.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F3EFE7",
