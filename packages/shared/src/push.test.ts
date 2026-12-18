@@ -102,6 +102,16 @@ describe('buildPushContent (docs/04 §6)', () => {
     expect(buildPushContent('hold_limit', [1], TZ)).toBeNull();
   });
 
+  it('media_decision / appeal_decided: chỉ kết quả, không lý do (docs/28 §7.2)', () => {
+    expect(buildPushContent('media_decision', { result: 'approved' }, TZ)?.title).toBe('Ảnh mẫu đã được duyệt');
+    expect(buildPushContent('media_decision', { result: 'rejected' }, TZ)?.title).toBe('Ảnh mẫu chưa được duyệt');
+    expect(buildPushContent('media_decision', { result: 'rejected', rejectCode: 'P01' }, TZ)?.body).not.toContain('P01');
+    expect(buildPushContent('media_decision', { result: 'x' }, TZ)).toBeNull();
+    expect(buildPushContent('appeal_decided', { result: 'upheld' }, TZ)?.title).toBe('Khiếu nại được chấp nhận');
+    expect(buildPushContent('appeal_decided', { result: 'rejected' }, TZ)?.title).toBe('Kết quả khiếu nại');
+    expect(buildPushContent('appeal_decided', {}, TZ)).toBeNull();
+  });
+
   it('never leaks extra payload fields into the push', () => {
     const c = buildPushContent(
       'claimed_paid',

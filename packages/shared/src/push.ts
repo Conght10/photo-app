@@ -15,7 +15,9 @@ export type PushKind =
   | 'bank_changed'
   | 'pending_reminder'
   | 'plan_changed'
-  | 'profile_suspended';
+  | 'profile_suspended'
+  | 'media_decision'
+  | 'appeal_decided';
 
 export type PushContent = {
   title: string;
@@ -47,6 +49,12 @@ const pushStrings = {
   planFree: 'Gói Pro đã hết hạn, tài khoản về gói miễn phí.',
   suspended: 'Trang đặt lịch của bạn tạm bị khoá',
   suspendedBody: 'Mở app để xem lý do và liên hệ hỗ trợ.',
+  mediaApproved: 'Ảnh mẫu đã được duyệt',
+  mediaRejected: 'Ảnh mẫu chưa được duyệt',
+  mediaBody: 'Mở app để xem chi tiết.',
+  appealUpheld: 'Khiếu nại được chấp nhận',
+  appealRejected: 'Kết quả khiếu nại',
+  appealBody: 'Mở app để xem kết quả.',
 } as const;
 
 type Payload = Record<string, unknown>;
@@ -171,6 +179,17 @@ export function buildPushContent(
     }
     case 'profile_suspended':
       return { title: s.suspended, body: s.suspendedBody, data: { kind } };
+    case 'media_decision': {
+      // Gộp 10 phút ở DB; payload chỉ có result (không lý do chi tiết — xem trong app).
+      const result = str(p, 'result');
+      if (result !== 'approved' && result !== 'rejected') return null;
+      return { title: result === 'approved' ? s.mediaApproved : s.mediaRejected, body: s.mediaBody, data: { kind } };
+    }
+    case 'appeal_decided': {
+      const result = str(p, 'result');
+      if (result !== 'upheld' && result !== 'rejected') return null;
+      return { title: result === 'upheld' ? s.appealUpheld : s.appealRejected, body: s.appealBody, data: { kind } };
+    }
     default:
       return null;
   }
