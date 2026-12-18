@@ -1,24 +1,47 @@
 import { findBank } from '@shotbook/shared';
 import { router } from 'expo-router';
-import { auth } from '@/data/auth';
+import { useState } from 'react';
 import { pushDevice } from '@/data/push';
-import { ownerStore, useProfile } from '@/data/store';
+import { useProfile } from '@/data/store';
+import { appUrl } from '@/lib/env';
 import { formatHoldTime, DEFAULT_HOLD_HOURS } from '@/lib/datetime';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Screen } from '@/ui/Screen';
 import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
+import { accountStrings as a } from './account-strings';
+import { slugStrings } from './slug-strings';
+import { leaveSession } from './sign-out';
 import { settingsStrings as s } from './strings';
 
 export function SettingsScreen() {
   const profile = useProfile();
   const toast = useToast();
   const bank = profile.bank ? findBank(profile.bank.bin) : undefined;
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const signOutEverywhere = async () => {
+    setBusy(true);
+    try {
+      await leaveSession('global');
+    } catch {
+      toast.show(a.signOutAllFailed);
+    }
+    setBusy(false);
+    setConfirmAll(false);
+  };
 
   return (
     <Screen inTabs title={commonStrings.tabs.settings}>
       <ListGroup title={s.groupBookingPage}>
         <ListRow label={s.share} onPress={() => router.push('/share')} />
+        <ListRow
+          label={slugStrings.rowLabel}
+          value={`${appUrl().replace(/^https?:\/\//, '')}/${profile.slug}`}
+          onPress={() => router.push('/change-slug')}
+        />
         <ListRow label={s.packages} onPress={() => router.push('/owner-packages')} />
         <ListRow label={s.availability} onPress={() => router.push('/owner-availability')} />
         <ListRow label={s.bookingRules} value={s.bookingRulesValue(formatHoldTime(DEFAULT_HOLD_HOURS))} />
@@ -39,17 +62,24 @@ export function SettingsScreen() {
           onPress={() => void pushDevice.enable().then((r) => toast.show(s.push[r]))}
         />
       </ListGroup>
-      <ListGroup>
-        <ListRow
-          label={s.signOut}
-          onPress={() => {
-            void pushDevice.release().then(() => auth.signOut()).then(() => {
-              ownerStore.clear();
-              router.replace('/login');
-            });
-          }}
-        />
+      <ListGroup title={a.groupSecurity}>
+        <ListRow label={a.signOutAll} value={a.signOutAllValue} onPress={() => setConfirmAll(true)} />
       </ListGroup>
+      <ListGroup>
+        <ListRow label={s.signOut} onPress={() => void leaveSession()} />
+        <ListRow label={a.deleteAccount} danger onPress={() => router.push('/delete-account')} />
+      </ListGroup>
+      <ConfirmDialog
+        visible={confirmAll}
+        title={a.signOutAllTitle}
+        body={a.signOutAllBody}
+        confirmLabel={a.signOutAllYes}
+        cancelLabel={a.signOutAllKeep}
+        tone="danger"
+        loading={busy}
+        onConfirm={() => void signOutEverywhere()}
+        onCancel={() => setConfirmAll(false)}
+      />
     </Screen>
   );
 }

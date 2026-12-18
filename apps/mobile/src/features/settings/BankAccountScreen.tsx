@@ -2,58 +2,38 @@
 import { findBank, type BankAccountInput } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { auth, useAuth } from '@/data/auth';
-import { ownerStore, useProfile } from '@/data/store';
-import { GoogleButton, OrDivider } from '@/features/auth/GoogleButton';
-import { authErrorText } from '@/features/auth/otp';
-import { authStrings } from '@/features/auth/strings';
-import { formatCooldown, useEmailOtp } from '@/features/auth/use-email-otp';
-import { googleAuthEnabled } from '@/lib/env';
-import { Banner } from '@/ui/Banner';
-import { Button } from '@/ui/Button';
-import { BottomBar } from '@/ui/BottomBar';
-import { Card } from '@/ui/Card';
-import { OtpInput } from '@/ui/OtpInput';
-import { Screen } from '@/ui/Screen';
-import { Body, ErrorText, SectionHeader } from '@/ui/Text';
-import { useToast } from '@/ui/Toast';
-import { commonStrings } from '@/ui/strings';
 import { StyleSheet, Text, View } from 'react-native';
+import { ownerStore, useProfile } from '@/data/store';
+import { useReauth } from '@/features/auth/use-reauth';
+import { Banner } from '@/ui/Banner';
+import { BottomBar } from '@/ui/BottomBar';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { Screen } from '@/ui/Screen';
+import { commonStrings } from '@/ui/strings';
+import { ErrorText, SectionHeader } from '@/ui/Text';
+import { useToast } from '@/ui/Toast';
 import { spacing, text } from '@/ui/tokens';
 import { useBankForm } from './BankForm';
 import { bankStrings as s } from './bank-strings';
 
-type Step = { kind: 'reauth' } | { kind: 'form' } | { kind: 'review'; value: BankAccountInput };
+/**
+ * reauth.retry = giá trị đang chờ lưu khi server báo REAUTH_REQUIRED (quá 10 phút kể từ lần xác nhận trước):
+ * xác nhận lại xong thì gọi lại đúng lần lưu đó, không bắt nhập lại.
+ */
+type Step =
+  | { kind: 'reauth'; retry?: BankAccountInput }
+  | { kind: 'form' }
+  | { kind: 'review'; value: BankAccountInput };
 
 export function BankAccountScreen() {
   const profile = useProfile();
-  const session = useAuth();
   const [step, setStep] = useState<Step>({ kind: 'reauth' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  const otp = useEmailOtp({
-    fixedEmail: session.user?.email ?? undefined,
-    expectUserId: session.user?.id,
-    onVerified: () => {
-      setError(null);
-      setStep({ kind: 'form' });
-    },
-  });
   const form = useBankForm((value) => setStep({ kind: 'review', value }));
   const current = profile.bank ? findBank(profile.bank.bin) : undefined;
-  const user = session.user;
-  const canUseGoogle = googleAuthEnabled && (user?.providers.includes('google') ?? false);
-
-  const reauthWithGoogle = async () => {
-    if (!user) return;
-    setBusy(true);
-    const r = await auth.signInWithGoogle({ expectUserId: user.id });
-    setBusy(false);
-    if (r.ok) setStep({ kind: 'form' });
-    else if (r.error === 'WRONG_ACCOUNT') router.replace('/login');
-    else setError(authErrorText(r.error));
-  };
 
   const save = async (value: BankAccountInput) => {
     setBusy(true);
@@ -66,30 +46,39 @@ export function BankAccountScreen() {
       router.back();
       return;
     }
-    if (r.error === 'REAUTH_REQUIRED') setStep({ kind: 'reauth' });
+    if (r.error === 'REAUTH_REQUIRED') {
+      reauth.reset();
+      setStep({ kind: 'reauth', retry: value });
+      setError(commonStrings.repoErrors.REAUTH_REQUIRED);
+      return;
+    }
     setError(commonStrings.repoErrors[r.error]);
   };
 
+  const reauth = useReauth({
+    mailTo: s.reauthMailTo,
+    onVerified: () => {
+      setError(null);
+      if (step.kind === 'reauth' && step.retry) {
+        const value = step.retry;
+        setStep({ kind: 'review', value });
+        void save(value);
+      } else setStep({ kind: 'form' });
+    },
+  });
+
   const bar =
     step.kind === 'reauth' ? (
-      user?.email ? (
-        <BottomBar>
-          {otp.sent ? (
-            <Button size="lg" label={authStrings.verify} loading={otp.busy} onPress={() => otp.verify()} />
-          ) : (
-            <Button size="lg" label={authStrings.sendCode} loading={otp.busy} onPress={otp.send} />
-          )}
-        </BottomBar>
-      ) : undefined
+      reauth.bar
     ) : step.kind === 'form' ? (
       <BottomBar>
         <Button size="lg" label={s.review} onPress={form.submit} />
       </BottomBar>
-    ) : step.kind === 'review' ? (
+    ) : (
       <BottomBar>
         <Button size="lg" label={s.save} loading={busy} onPress={() => void save(step.value)} />
       </BottomBar>
-    ) : undefined;
+    );
 
   return (
     <Screen
@@ -111,43 +100,7 @@ export function BankAccountScreen() {
         <>
           <Banner tone="info" text={s.reauthBody} />
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Card>
-            {canUseGoogle ? (
-              <>
-                <GoogleButton onPress={() => void reauthWithGoogle()} loading={busy} />
-                <OrDivider />
-              </>
-            ) : null}
-            {user?.email ? (
-              otp.sent ? (
-                <>
-                  <Body muted>{authStrings.codeSentTo(otp.email)}</Body>
-                  <OtpInput
-                    label={authStrings.code}
-                    value={otp.code}
-                    onChange={otp.setCode}
-                    invalid={!!otp.error}
-                  />
-                  {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
-                  <Button
-                    label={
-                      otp.cooldown > 0
-                        ? authStrings.resendIn(formatCooldown(otp.cooldown))
-                        : authStrings.resend
-                    }
-                    variant="ghost"
-                    disabled={otp.cooldown > 0}
-                    onPress={otp.resend}
-                  />
-                </>
-              ) : (
-                <>
-                  <Body>{s.reauthMailTo(user.email)}</Body>
-                  {otp.error ? <ErrorText>{otp.error}</ErrorText> : null}
-                </>
-              )
-            ) : null}
-          </Card>
+          {reauth.card}
         </>
       ) : null}
 

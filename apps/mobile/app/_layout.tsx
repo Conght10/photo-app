@@ -63,8 +63,11 @@ export default function RootLayout() {
           <Stack.Screen name="setup" />
           <Stack.Screen name="booking/[id]" />
           <Stack.Screen name="booking/new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="booking/reschedule" />
           <Stack.Screen name="client/[id]" />
           <Stack.Screen name="bank-account" />
+          <Stack.Screen name="change-slug" />
+          <Stack.Screen name="delete-account" />
           <Stack.Screen name="owner-packages" />
           <Stack.Screen name="owner-availability" />
           <Stack.Screen name="share" />
