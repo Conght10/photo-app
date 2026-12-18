@@ -187,8 +187,15 @@ export function BookingForm({
                 aria-describedby={errors.privacy ? 'e-privacy' : undefined}
               />
               <span>
-                {s.privacy} {/* TODO: trỏ tới trang chính sách khi có (docs/15). */}
-                <span className="font-semibold text-accent underline">{s.privacyLink}</span>
+                {s.privacy}{' '}
+                <a
+                  href="/chinh-sach-rieng-tu"
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-accent underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {s.privacyLink}
+                </a>
               </span>
             </label>
             {errors.privacy ? (
