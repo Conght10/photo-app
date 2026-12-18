@@ -31,3 +31,20 @@ describe('buildCsp img-src', () => {
     );
   });
 });
+
+describe('buildCsp ops (ADR-024)', () => {
+  it('is stricter than the public CSP: no Turnstile, no frames, no Sentry, nonce kept', () => {
+    const csp = buildCsp('n', false, 'https://key@o1.ingest.sentry.io/2', 'https://abc.supabase.co', true);
+    expect(csp).toContain("script-src 'self' 'nonce-n' 'strict-dynamic';");
+    expect(csp).toContain("frame-src 'none'");
+    expect(csp).toContain("connect-src 'self';");
+    expect(csp).toContain("img-src 'self' data: https://abc.supabase.co;");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain('cloudflare');
+    expect(csp).not.toContain('sentry');
+  });
+
+  it('leaves the public CSP unchanged by default', () => {
+    expect(buildCsp('n', false)).toContain('frame-src https://challenges.cloudflare.com');
+  });
+});

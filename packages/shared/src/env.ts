@@ -135,6 +135,23 @@ export function parseWebServerEnv(source: Record<string, string | undefined>): S
   });
 }
 
+/**
+ * Web vận hành (ADR-024): `OPS_HOST` là host tên miền phụ riêng (vd. `ops.example.com`, dev `ops.localhost:3000`), không scheme/đường dẫn.
+ * Trống = tắt hẳn khu vận hành (mọi `/ops`, `/api/ops` trả 404). Chỉ server đọc.
+ */
+export const OPS_HOST_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?$/;
+export const opsEnvSchema = z.object({
+  opsHost: z.preprocess(
+    blankToUndefined,
+    z.string().trim().toLowerCase().max(253).regex(OPS_HOST_PATTERN).optional(),
+  ),
+});
+export type OpsEnv = z.infer<typeof opsEnvSchema>;
+
+export function parseWebOpsEnv(source: Record<string, string | undefined>): OpsEnv {
+  return parse(opsEnvSchema, { opsHost: source['OPS_HOST'] });
+}
+
 export function parseMobileEnv(source: Record<string, string | undefined>): PublicEnv {
   return parse(publicEnvSchema, {
     supabaseUrl: source['EXPO_PUBLIC_SUPABASE_URL'],

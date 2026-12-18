@@ -5,6 +5,7 @@ import {
   parseMobileEnv,
   parseMobileSentryEnv,
   parseWebClientEnv,
+  parseWebOpsEnv,
   parseWebPublicEnv,
   parseWebSentryEnv,
   parseWebServerEnv,
@@ -125,5 +126,20 @@ describe('sentry / mobile config / web client env', () => {
     expect(parseWebClientEnv({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00AA' }).turnstileSiteKey).toBe(
       '1x00AA',
     );
+  });
+});
+
+describe('ops env (ADR-024)', () => {
+  it('treats blank or missing OPS_HOST as disabled', () => {
+    expect(parseWebOpsEnv({}).opsHost).toBeUndefined();
+    expect(parseWebOpsEnv({ OPS_HOST: '  ' }).opsHost).toBeUndefined();
+  });
+
+  it('accepts a bare host (lowercased, optional port) and rejects URLs or paths', () => {
+    expect(parseWebOpsEnv({ OPS_HOST: 'Ops.Example.com' }).opsHost).toBe('ops.example.com');
+    expect(parseWebOpsEnv({ OPS_HOST: 'ops.localhost:3000' }).opsHost).toBe('ops.localhost:3000');
+    for (const bad of ['https://ops.example.com', 'ops.example.com/x', 'ops example', '-ops.com']) {
+      expect(() => parseWebOpsEnv({ OPS_HOST: bad })).toThrow(EnvError);
+    }
   });
 });
