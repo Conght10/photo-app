@@ -34,7 +34,7 @@ import { StatusChip } from './StatusChip';
 import { actionLabel, bookingStrings as s, eventLabel } from './strings';
 
 /** Việc chưa làm xong: ẩn hẳn khỏi màn (docs/20 §0.1 mục 2), không làm mờ, không hứa. */
-const UNFINISHED: readonly BookingAction[] = ['sendPaymentLink', 'reschedule'];
+const UNFINISHED: readonly BookingAction[] = ['sendPaymentLink'];
 const ZALO_TOAST_MS = 8000;
 
 type Confirm = 'cancel' | 'reject' | 'noShow';
@@ -170,8 +170,10 @@ function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: numbe
       case 'reject':
         setConfirm(action);
         return;
-      case 'sendPaymentLink':
       case 'reschedule':
+        router.push({ pathname: '/booking/reschedule', params: { id: booking.id } });
+        return;
+      case 'sendPaymentLink':
         return;
     }
   };

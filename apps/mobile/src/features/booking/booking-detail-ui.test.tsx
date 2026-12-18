@@ -41,7 +41,7 @@ async function open(patch: Partial<OwnerBooking>) {
 describe('BookingDetailScreen (M5, ADR-006)', () => {
   it('hides unfinished actions and says the status once', async () => {
     await open({ status: 'awaiting_deposit' });
-    expect(screen.queryByText('Dời lịch')).toBeNull();
+    expect(screen.getByText('Dời lịch')).toBeTruthy();
     expect(screen.queryByText('Gửi lại link cọc')).toBeNull();
     expect(screen.queryByText(/nối máy chủ/)).toBeNull();
     expect(screen.getAllByText('Chờ cọc')).toHaveLength(1);
