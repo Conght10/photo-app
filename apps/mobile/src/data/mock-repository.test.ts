@@ -55,3 +55,83 @@ describe('mock repository (mirrors owner_* RPC rules)', () => {
     });
   });
 });
+
+describe('mock repository: rescheduleBooking (BF-07)', () => {
+  it('keeps the duration, records the event, and refuses a clash', async () => {
+    const { repo, snapshot } = createMockRepository();
+    const target = snapshot().bookings.find((b) => b.id === 'l8n3r4');
+    const blocker = snapshot().bookings.find((b) => b.id === 'm9p4s5');
+    if (!target || !blocker) throw new Error('mock data missing');
+    const duration = Date.parse(target.endsAt) - Date.parse(target.startsAt);
+
+    expect(await repo.rescheduleBooking('l8n3r4', blocker.startsAt)).toEqual({
+      ok: false,
+      error: 'SLOT_TAKEN',
+    });
+
+    const newStart = new Date(Date.parse(target.startsAt) + 5 * 24 * 3600 * 1000).toISOString();
+    expect((await repo.rescheduleBooking('l8n3r4', newStart)).ok).toBe(true);
+    const moved = snapshot().bookings.find((b) => b.id === 'l8n3r4');
+    expect(Date.parse(moved?.endsAt ?? '') - Date.parse(moved?.startsAt ?? '')).toBe(duration);
+    expect(snapshot().events.at(-1)).toMatchObject({ bookingId: 'l8n3r4', kind: 'rescheduled' });
+  });
+
+  it('rejects closed or missing bookings', async () => {
+    const { repo } = createMockRepository();
+    expect(await repo.rescheduleBooking('q4s7v8', '2027-01-05T02:00:00.000Z')).toEqual({
+      ok: false,
+      error: 'INVALID_TRANSITION',
+    });
+    expect(await repo.rescheduleBooking('missing', '2027-01-05T02:00:00.000Z')).toEqual({
+      ok: false,
+      error: 'NOT_FOUND',
+    });
+  });
+});
+
+describe('mock repository: sửa/xoá khách (M8)', () => {
+  it('updates a client but refuses a phone already used by another client', async () => {
+    const { repo, snapshot } = createMockRepository();
+    expect(
+      await repo.updateClient({ id: 'c1', name: 'Trần Bảo', phone: '+84987654321', note: null }),
+    ).toEqual({ ok: false, error: 'PHONE_TAKEN' });
+    expect(
+      (await repo.updateClient({ id: 'c1', name: 'Bảo', phone: '+84912345678', note: 'ghi chú' })).ok,
+    ).toBe(true);
+    expect(snapshot().clients.find((c) => c.id === 'c1')).toMatchObject({
+      name: 'Bảo',
+      privateNote: 'ghi chú',
+    });
+  });
+
+  it('blocks deleting a client with unfinished bookings, allows it otherwise', async () => {
+    const { repo, snapshot, replace } = createMockRepository();
+    expect(await repo.deleteClient('c1')).toEqual({ ok: false, error: 'CLIENT_HAS_ACTIVE_BOOKING' });
+    replace({ bookings: [] });
+    expect((await repo.deleteClient('c1')).ok).toBe(true);
+    expect(snapshot().clients.some((c) => c.id === 'c1')).toBe(false);
+    expect(await repo.deleteClient('c1')).toEqual({ ok: false, error: 'NOT_FOUND' });
+  });
+});
+
+describe('mock repository: đổi slug / xoá tài khoản (BF-12, BF-13)', () => {
+  it('changes the slug once, then enforces the 30-day cooldown', async () => {
+    const { repo, snapshot } = createMockRepository();
+    expect(await repo.changeSlug('admin')).toEqual({ ok: false, error: 'SLUG_UNAVAILABLE' });
+    expect((await repo.changeSlug('an-chup-anh')).ok).toBe(true);
+    expect(snapshot().profile.slug).toBe('an-chup-anh');
+    expect(snapshot().profile.slugChangedAt).not.toBeNull();
+    expect(await repo.changeSlug('an-chup-anh-2')).toEqual({ ok: false, error: 'SLUG_COOLDOWN' });
+  });
+
+  it('BR-12: account deletion needs a recent confirmation', async () => {
+    const { repo, setReauthRequired } = createMockRepository();
+    setReauthRequired(true);
+    expect(await repo.requestAccountDeletion()).toEqual({ ok: false, error: 'REAUTH_REQUIRED' });
+    expect(
+      await repo.updateBank({ bin: '970436', accountNo: '0123456789', accountName: 'NGUYEN AN' }),
+    ).toEqual({ ok: false, error: 'REAUTH_REQUIRED' });
+    setReauthRequired(false);
+    expect((await repo.requestAccountDeletion()).ok).toBe(true);
+  });
+});

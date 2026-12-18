@@ -34,4 +34,6 @@ export interface AuthService {
   verifyOtp(email: string, code: string, opts?: ReauthOptions): Promise<AuthResult>;
   signInWithGoogle(opts?: ReauthOptions): Promise<AuthResult>;
   signOut(): Promise<void>;
+  /** Đăng xuất mọi máy (thu hồi mọi phiên của tài khoản, kể cả máy này). */
+  signOutEverywhere(): Promise<void>;
 }

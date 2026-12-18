@@ -9,6 +9,8 @@ export type OwnerProfile = {
   appUrl: string;
   bank: { bin: string; accountLast4: string; accountName: string } | null;
   bankChangedAt: string | null;
+  /** Lần đổi link đặt lịch gần nhất (BF-12: 30 ngày/lần); null = chưa đổi. */
+  slugChangedAt: string | null;
   pushEnabled: boolean;
   plan: 'free' | 'pro';
 };
@@ -40,6 +42,9 @@ export type OwnerData = {
 /** Mã lỗi của RPC (docs/04 §5) cộng lỗi mạng phía app. */
 export type RepoError =
   | 'SLUG_UNAVAILABLE'
+  | 'SLUG_COOLDOWN'
+  | 'PHONE_TAKEN'
+  | 'CLIENT_HAS_ACTIVE_BOOKING'
   | 'REAUTH_REQUIRED'
   | 'SLOT_TAKEN'
   | 'INVALID_TRANSITION'
@@ -60,6 +65,8 @@ export type PackageInput = {
   durationMin: number;
   depositPercent: number;
 };
+
+export type ClientUpdateInput = { id: string; name: string; phone: string; note: string | null };
 
 export type FirstPackageInput = { name: string; priceVnd: number; durationMin: number };
 
@@ -82,6 +89,10 @@ export interface OwnerRepository {
   setAvailability(rules: AvailabilityRule[]): Promise<Result>;
   /** Đánh dấu/bỏ đánh dấu cả một ngày nghỉ (LocalDate theo múi giờ hồ sơ). */
   setDayOff(day: string, off: boolean): Promise<Result>;
+  /** BF-12: đổi link đặt lịch (30 ngày/lần → SLUG_COOLDOWN; trùng/cấm → SLUG_UNAVAILABLE). Slug cũ chuyển hướng 90 ngày. */
+  changeSlug(slug: string): Promise<Result>;
+  /** BF-13: yêu cầu xoá tài khoản (cần xác nhận lại ≤10 phút, BR-12 → REAUTH_REQUIRED). Server ẩn hồ sơ ngay, thu hồi phiên, xoá cứng sau 30 ngày. */
+  requestAccountDeletion(): Promise<Result>;
   updateBank(input: { bin: string; accountNo: string; accountName: string }): Promise<Result>;
   setBookingStatus(
     id: string,
@@ -89,6 +100,12 @@ export interface OwnerRepository {
     extra?: { amountVnd?: number; refundVnd?: number; note?: string },
   ): Promise<Result>;
   createManualBooking(input: ManualBookingInput): Promise<Result<{ bookingId: string }>>;
+  /** M8: sửa tên/SĐT/ghi chú khách (ghi thẳng bảng clients nhờ RLS). SĐT trùng khách khác → PHONE_TAKEN. */
+  updateClient(input: ClientUpdateInput): Promise<Result>;
+  /** M8: xoá mềm khách (deleted_at). Còn lịch chưa kết thúc → CLIENT_HAS_ACTIVE_BOOKING. */
+  deleteClient(id: string): Promise<Result>;
+  /** BF-07: dời lịch sang giờ mới (giữ nguyên thời lượng); trùng giờ → SLOT_TAKEN; server ghi booking_events. */
+  rescheduleBooking(id: string, newStartsAt: string): Promise<Result>;
   /** Gắn Expo push token của máy này vào tài khoản (token chuyển chủ nếu máy đổi người dùng). */
   registerDevice(token: string, platform: 'ios' | 'android'): Promise<Result>;
   /** Đăng xuất: gỡ token của máy này để push của tài khoản không tới máy nữa (RLS: chỉ token của mình). */

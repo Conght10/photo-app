@@ -1,4 +1,4 @@
-import type { Database, Json } from '@shotbook/shared';
+import { OCCUPYING_STATUSES, type Database, type Json } from '@shotbook/shared';
 import { appUrl } from '@/lib/env';
 import type { OwnerBooking } from '@/lib/booking-model';
 import type { Db } from '@/lib/supabase';
@@ -217,6 +217,14 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       }
     },
 
+    async changeSlug(slug) {
+      return done(await rpc(db, 'owner_change_slug', { p_slug: slug }));
+    },
+
+    async requestAccountDeletion() {
+      return done(await rpc(db, 'owner_request_account_deletion', {}));
+    },
+
     async updateBank({ bin, accountNo, accountName }) {
       return done(
         await rpc(db, 'owner_update_bank', {
@@ -235,6 +243,52 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           p_amount_vnd: extra.amountVnd ?? null,
           p_refund_vnd: extra.refundVnd ?? null,
           p_note: extra.note ?? null,
+        }),
+      );
+    },
+
+    async updateClient({ id, name, phone, note }) {
+      try {
+        const res = await db.from('clients').update({ name, phone, note }).eq('id', id).select('id');
+        // 23505 = unique (owner_id, phone); 23514 = check_violation
+        if (res.error) {
+          const code = res.error.code;
+          return { ok: false, error: code === '23505' ? 'PHONE_TAKEN' : code === '23514' ? 'VALIDATION' : 'NETWORK' };
+        }
+        return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async deleteClient(id) {
+      try {
+        const active = await db
+          .from('bookings')
+          .select('id', { count: 'exact', head: true })
+          .eq('client_id', id)
+          .is('deleted_at', null)
+          .in('status', [...OCCUPYING_STATUSES]);
+        if (active.error) return { ok: false, error: 'NETWORK' };
+        if ((active.count ?? 0) > 0) return { ok: false, error: 'CLIENT_HAS_ACTIVE_BOOKING' };
+        // Xoá mềm (CLAUDE.md §3): lịch cũ giữ nguyên tên/SĐT đã chụp lại trên lịch.
+        const res = await db
+          .from('clients')
+          .update({ deleted_at: new Date().toISOString() })
+          .eq('id', id)
+          .select('id');
+        if (res.error) return { ok: false, error: 'NETWORK' };
+        return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async rescheduleBooking(id, newStartsAt) {
+      return done(
+        await rpc(db, 'owner_reschedule_booking', {
+          p_booking_id: id,
+          p_new_starts_at: newStartsAt,
         }),
       );
     },

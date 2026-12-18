@@ -47,6 +47,9 @@ export function createMockAuth(): AuthService & { reset(): void } {
     async signOut() {
       set({ status: 'signedOut', user: null });
     },
+    async signOutEverywhere() {
+      set({ status: 'signedOut', user: null });
+    },
     reset() {
       set({ status: 'signedOut', user: null });
     },

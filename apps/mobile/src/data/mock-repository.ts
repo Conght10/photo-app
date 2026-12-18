@@ -1,4 +1,12 @@
-import { canTransition, computeDepositVnd } from '@shotbook/shared';
+import {
+  canReschedule,
+  canTransition,
+  computeDepositVnd,
+  isOccupying,
+  MAX_DAYS_AHEAD,
+  slugCooldownDaysLeft,
+  slugSchema,
+} from '@shotbook/shared';
 import type { OwnerBooking } from '@/lib/booking-model';
 import {
   mockAvailability,
@@ -35,6 +43,8 @@ const newId = (prefix: string) => `${prefix}${Date.now().toString(36)}${(seq++).
 
 export function createMockRepository(seed: () => OwnerData = initialMockData) {
   let db = seed();
+  /** Mô phỏng BR-12: lần xác nhận lại gần nhất đã quá 10 phút → RPC nhạy cảm trả REAUTH_REQUIRED. */
+  let reauthRequired = false;
   const patchBooking = (id: string, patch: Partial<OwnerBooking>) => {
     db = { ...db, bookings: db.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
   };
@@ -86,7 +96,21 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       db = { ...db, profile: { ...db.profile, pushEnabled: false } };
       return ok;
     },
+    async changeSlug(slug) {
+      if (slug === db.profile.slug) return ok;
+      const left = slugCooldownDaysLeft(db.profile.slugChangedAt, Date.now());
+      if (left > 0) return fail('SLUG_COOLDOWN');
+      if (!slugSchema.safeParse(slug).success || mockTakenSlugs.has(slug))
+        return fail('SLUG_UNAVAILABLE');
+      db = { ...db, profile: { ...db.profile, slug, slugChangedAt: new Date().toISOString() } };
+      return ok;
+    },
+    async requestAccountDeletion() {
+      if (reauthRequired) return fail('REAUTH_REQUIRED');
+      return ok;
+    },
     async updateBank({ bin, accountNo, accountName }) {
+      if (reauthRequired) return fail('REAUTH_REQUIRED');
       db = {
         ...db,
         profile: {
@@ -117,6 +141,52 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
             { id: newId('e'), bookingId: id, at: new Date().toISOString(), kind },
           ],
         };
+      return ok;
+    },
+    async updateClient({ id, name, phone, note }) {
+      if (!db.clients.some((c) => c.id === id)) return fail('NOT_FOUND');
+      if (db.clients.some((c) => c.id !== id && c.phone === phone)) return fail('PHONE_TAKEN');
+      db = {
+        ...db,
+        clients: db.clients.map((c) => (c.id === id ? { ...c, name, phone, privateNote: note } : c)),
+      };
+      return ok;
+    },
+    async deleteClient(id) {
+      if (!db.clients.some((c) => c.id === id)) return fail('NOT_FOUND');
+      if (db.bookings.some((b) => b.clientId === id && isOccupying(b.status)))
+        return fail('CLIENT_HAS_ACTIVE_BOOKING');
+      db = { ...db, clients: db.clients.filter((c) => c.id !== id) };
+      return ok;
+    },
+    async rescheduleBooking(id, newStartsAt) {
+      const b = db.bookings.find((x) => x.id === id);
+      if (!b) return fail('NOT_FOUND');
+      if (!canReschedule(b.status)) return fail('INVALID_TRANSITION');
+      const startMs = Date.parse(newStartsAt);
+      if (Number.isNaN(startMs) || startMs > Date.now() + MAX_DAYS_AHEAD * 24 * 3600 * 1000)
+        return fail('VALIDATION');
+      const endMs = startMs + (Date.parse(b.endsAt) - Date.parse(b.startsAt));
+      // Giống exclusion constraint: không chồng lên lịch khác đang chiếm giờ.
+      const clash = db.bookings.some(
+        (o) =>
+          o.id !== id &&
+          isOccupying(o.status) &&
+          startMs < Date.parse(o.endsAt) &&
+          Date.parse(o.startsAt) < endMs,
+      );
+      if (clash) return fail('SLOT_TAKEN');
+      patchBooking(id, {
+        startsAt: new Date(startMs).toISOString(),
+        endsAt: new Date(endMs).toISOString(),
+      });
+      db = {
+        ...db,
+        events: [
+          ...db.events,
+          { id: newId('e'), bookingId: id, at: new Date().toISOString(), kind: 'rescheduled' },
+        ],
+      };
       return ok;
     },
     async createManualBooking(d) {
@@ -170,6 +240,10 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
     /** Chỉ dùng trong test. */
     replace(next: Partial<OwnerData>) {
       db = { ...db, ...next };
+    },
+    /** Chỉ dùng trong test. */
+    setReauthRequired(next: boolean) {
+      reauthRequired = next;
     },
     /** Chỉ dùng trong test. */
     reset() {

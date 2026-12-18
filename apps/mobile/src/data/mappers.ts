@@ -62,6 +62,7 @@ export function toOwnerProfile(
           }
         : null,
     bankChangedAt: r.bank_updated_at,
+    slugChangedAt: r.slug_changed_at,
     pushEnabled: opts.pushEnabled,
     plan: r.plan === 'pro' ? 'pro' : 'free',
   };
@@ -112,6 +113,7 @@ export function toBookingEvent(
 
 const RPC_ERRORS: readonly RepoError[] = [
   'SLUG_UNAVAILABLE',
+  'SLUG_COOLDOWN',
   'REAUTH_REQUIRED',
   'SLOT_TAKEN',
   'INVALID_TRANSITION',

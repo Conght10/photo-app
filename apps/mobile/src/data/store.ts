@@ -93,12 +93,20 @@ export const ownerStore = {
     write((r) => r.setAvailability(rules)),
   setDayOff: (...args: Parameters<OwnerRepository['setDayOff']>) =>
     write((r) => r.setDayOff(...args)),
+  changeSlug: (slug: string) => write((r) => r.changeSlug(slug)),
+  /** Không tải lại: hồ sơ đã bị ẩn, app đăng xuất ngay sau đó. */
+  requestAccountDeletion: () => repo().requestAccountDeletion(),
   updateBank: (input: Parameters<OwnerRepository['updateBank']>[0]) =>
     write((r) => r.updateBank(input)),
   setBookingStatus: (...args: Parameters<OwnerRepository['setBookingStatus']>) =>
     write((r) => r.setBookingStatus(...args)),
   createManualBooking: (input: Parameters<OwnerRepository['createManualBooking']>[0]) =>
     write((r) => r.createManualBooking(input)),
+  updateClient: (input: Parameters<OwnerRepository['updateClient']>[0]) =>
+    write((r) => r.updateClient(input)),
+  deleteClient: (id: string) => write((r) => r.deleteClient(id)),
+  rescheduleBooking: (...args: Parameters<OwnerRepository['rescheduleBooking']>) =>
+    write((r) => r.rescheduleBooking(...args)),
   registerDevice: (...args: Parameters<OwnerRepository['registerDevice']>) =>
     write((r) => r.registerDevice(...args)),
   /** Không tải lại: dùng ngay trước khi đăng xuất. */
@@ -118,6 +126,8 @@ export const mockData = {
   patchProfile(patch: Partial<OwnerProfile>) {
     mockData.replace({ profile: { ...mock.snapshot().profile, ...patch } });
   },
+  /** Mô phỏng server đòi xác nhận lại (BR-12) cho đổi tài khoản nhận cọc / xoá tài khoản. */
+  setReauthRequired: (next: boolean) => mock.setReauthRequired(next),
   snapshot: () => mock.snapshot(),
 };
 
@@ -135,6 +145,7 @@ const PLACEHOLDER_PROFILE: OwnerProfile = {
   appUrl: appUrl(),
   bank: { bin: '', accountLast4: '', accountName: '' },
   bankChangedAt: null,
+  slugChangedAt: null,
   pushEnabled: true,
   plan: 'free',
 };

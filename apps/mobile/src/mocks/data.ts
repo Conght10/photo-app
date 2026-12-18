@@ -13,6 +13,7 @@ export const mockProfile: OwnerProfile = {
   appUrl: 'https://shotbook.app',
   bank: { bin: '970436', accountLast4: '6789', accountName: 'NGUYEN AN' },
   bankChangedAt: null,
+  slugChangedAt: null,
   pushEnabled: false,
   plan: 'free',
 };

@@ -125,5 +125,9 @@ export function createSupabaseAuth(db: () => Db): AuthService {
     async signOut() {
       await db().auth.signOut();
     },
+
+    async signOutEverywhere() {
+      await db().auth.signOut({ scope: 'global' });
+    },
   };
 }
