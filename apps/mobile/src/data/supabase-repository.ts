@@ -70,9 +70,8 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         db
           .from('packages')
           .select(
-            'id, name, price_vnd, duration_min, deposit_percent, category_id, photo_count, location_count, delivery_days, extras',
+            'id, name, price_vnd, duration_min, deposit_percent, category_id, photo_count, location_count, delivery_days, extras, description, active',
           )
-          .eq('active', true)
           .order('sort_order')
           .order('created_at'),
         db.from('availability_rules').select('weekday, start_time, end_time'),
@@ -104,6 +103,8 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           priceVnd: p.price_vnd,
           durationMin: p.duration_min,
           depositPercent: p.deposit_percent,
+          description: p.description ?? '',
+          active: p.active,
           includes: {
             categoryId: p.category_id,
             photoCount: p.photo_count,
@@ -166,13 +167,15 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       }
     },
 
-    async savePackage({ id, name, priceVnd, durationMin, depositPercent, includes }) {
+    async savePackage({ id, name, priceVnd, durationMin, depositPercent, includes, description, active }) {
       try {
         const row = {
           name,
           price_vnd: priceVnd,
           duration_min: durationMin,
           deposit_percent: depositPercent,
+          ...(description === undefined ? {} : { description: description.trim() || null }),
+          ...(active === undefined ? {} : { active }),
           ...(includes
             ? {
                 category_id: includes.categoryId,

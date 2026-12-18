@@ -92,7 +92,7 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
     },
     async archivePackage(id) {
       if (!db.packages.some((p) => p.id === id)) return fail('NOT_FOUND');
-      db = { ...db, packages: db.packages.filter((p) => p.id !== id) };
+      db = { ...db, packages: db.packages.map((p) => (p.id === id ? { ...p, active: false } : p)) };
       return ok;
     },
     async setAvailability(rules) {

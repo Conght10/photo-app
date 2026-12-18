@@ -108,4 +108,33 @@ describe('OwnerPackagesScreen › M13 editor', () => {
     await fireEvent.press(screen.getByLabelText(`${s.stepperClear}: ${s.photoCount}`));
     expect(screen.queryByText('30 ảnh đã chỉnh')).toBeNull();
   });
+
+  it('shows the description in the preview with a counter, and saves description + active=false', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByText(s.addPackage));
+    await fireEvent.changeText(screen.getByLabelText(s.name), 'Gói mô tả');
+    await fireEvent.changeText(screen.getByLabelText(s.price), '1000000');
+    await fireEvent.changeText(screen.getByLabelText(s.description), 'Chụp ngoại cảnh');
+    expect(screen.getAllByText('Chụp ngoại cảnh')).toHaveLength(1);
+    expect(screen.getByText(s.descriptionHint(15))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('switch', { name: s.activeLabel }));
+    expect(screen.getByText(s.activeOff)).toBeTruthy();
+    await fireEvent.press(screen.getByText(s.save));
+    await act(async () => {});
+    expect(mockData.snapshot().packages.find((p) => p.name === 'Gói mô tả')).toMatchObject({
+      description: 'Chụp ngoại cảnh',
+      active: false,
+    });
+    expect(screen.getByText(s.inactiveTag)).toBeTruthy();
+  });
+
+  it('blocks saving a description over 500 characters', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByText(s.addPackage));
+    await fireEvent.changeText(screen.getByLabelText(s.name), 'Gói dài');
+    await fireEvent.changeText(screen.getByLabelText(s.price), '1000000');
+    await fireEvent.changeText(screen.getByLabelText(s.description), 'a'.repeat(501));
+    await fireEvent.press(screen.getByText(s.save));
+    expect(screen.getByText(s.formDescriptionError)).toBeTruthy();
+  });
 });

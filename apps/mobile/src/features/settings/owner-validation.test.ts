@@ -70,3 +70,20 @@ describe('validatePackage — "gồm gì" (docs/28 §2.5, BR-42/43)', () => {
     expect(!r.ok && Object.keys(r.errors).sort()).toEqual(['deliveryDays', 'extras', 'locationCount', 'photoCount']);
   });
 });
+
+describe('validatePackage — mô tả + đang nhận đặt (M13)', () => {
+  const base = { name: 'A', price: '1000', duration: '60', deposit: '30' };
+
+  it('defaults to active with empty description, trims description', () => {
+    const r = validatePackage({ ...base, description: '  Chụp ngoại cảnh  ' });
+    expect(r.ok && r.value).toMatchObject({ description: 'Chụp ngoại cảnh', active: true });
+    const off = validatePackage({ ...base, active: false });
+    expect(off.ok && off.value).toMatchObject({ description: '', active: false });
+  });
+
+  it('allows 500 characters and rejects 501', () => {
+    expect(validatePackage({ ...base, description: 'a'.repeat(500) }).ok).toBe(true);
+    const r = validatePackage({ ...base, description: 'a'.repeat(501) });
+    expect(!r.ok && Object.keys(r.errors)).toEqual(['description']);
+  });
+});
