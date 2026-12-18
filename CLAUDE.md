@@ -4,17 +4,18 @@
 > App quản lý lịch chụp + cọc VietQR cho thợ chụp ảnh tự do ở Việt Nam.
 > Dự án cá nhân của chủ repo, **không liên quan công ty nào**. Không đưa vào repo này bất kỳ code, tài liệu, dữ liệu, tên hệ thống hay khách hàng của nơi làm việc.
 
-Đọc theo thứ tự trước khi code: `docs/00-vision.md` → `docs/01-prd.md` → `docs/12-business-flows.md` → `docs/02-architecture.md` → `docs/03-data-model.md` → `docs/13-authorization.md` → `docs/14-security.md`. Đụng UI đọc `docs/05-ux-flows.md` và `docs/19-ui-guidelines.md` (điểm nhấn, quy tắc thành phần, checklist §6) và phong cách ở ADR-019; đụng dữ liệu cá nhân đọc `docs/15-data-governance.md`. Mọi quyết định kỹ thuật đã chốt nằm ở `docs/11-decisions.md`; muốn đổi phải thêm ADR mới, không tự ý đổi. Quy tắc nghiệp vụ `BR-xx` ở `12-business-flows.md` là nguồn sự thật — ghi mã BR trong test tương ứng.
+Đọc theo thứ tự trước khi code: `docs/00-vision.md` → `docs/01-prd.md` → `docs/12-business-flows.md` → `docs/02-architecture.md` → `docs/03-data-model.md` → `docs/13-authorization.md` → `docs/14-security.md`. Đụng UI đọc `docs/05-ux-flows.md` và `docs/19-ui-guidelines.md` (điểm nhấn, quy tắc thành phần, checklist §6) và phong cách ở ADR-019/ADR-022/ADR-023 (nền kem chung, phía khách lấy ảnh làm chính, màu "rêu khói": `ink` cho nền, `accent` cho chữ/icon, trạng thái không dùng xanh lá); đụng dữ liệu cá nhân đọc `docs/15-data-governance.md`. Mọi quyết định kỹ thuật đã chốt nằm ở `docs/11-decisions.md`; muốn đổi phải thêm ADR mới, không tự ý đổi. Quy tắc nghiệp vụ `BR-xx` ở `12-business-flows.md` là nguồn sự thật — ghi mã BR trong test tương ứng.
 
 Quy tắc giao diện (app thợ + trang khách):
-- Mọi việc giao diện phải theo `docs/20-design-system.md` (nguồn chuẩn bằng chữ) và token trong `apps/mobile/src/ui/tokens.ts` / `packages/shared/src/theme.ts`; chọn template T1–T7 trước khi dựng màn, chỉ dùng component/token có sẵn.
+- Mọi việc giao diện phải theo `docs/20-design-system.md` (nguồn chuẩn bằng chữ) và token trong `apps/mobile/src/ui/tokens.ts` / `packages/shared/src/theme.ts`; chọn template T1–T12 trước khi dựng màn, chỉ dùng component/token có sẵn.
 - Cần component/token/quy tắc mới → cập nhật `docs/20` trước (thêm ADR nếu là đổi quyết định), rồi mới sửa code.
 - `docs/design-system/index.html` là bản xem bằng mắt của docs/20 (mirror, không phải nguồn chuẩn; nếu lệch thì docs/20 thắng). Khi docs/20 đổi thì cập nhật file HTML này trong cùng thay đổi, rồi đăng lại lên artifact Claude "Shotbook — Hệ thống thiết kế" (slug `c11bbe4c-f541-45cd-b1cd-4c5699f5a684`) bằng cùng slug, không tạo artifact mới.
 - Font theo ADR-020 (Jakarta chỉ cho eyebrow/tiêu đề/số chính; còn lại font hệ thống).
 
 ## 1. Phạm vi (scope guard)
 - MVP chỉ gồm: (1) hồ sơ + gói chụp + giờ rảnh, (2) trang đặt lịch công khai, (3) cọc VietQR + thợ xác nhận, (4) danh sách khách + lịch, (5) push thông báo cho thợ.
-- **Không làm** trong MVP: gallery chọn ảnh, thanh toán trực tuyến qua cổng, hợp đồng điện tử, chat, đa nhân viên, sàn thuê thợ, i18n tiếng Anh. Muốn thêm → hỏi chủ repo trước.
+- **Không làm** trong MVP: gallery chọn ảnh (giao ảnh cho khách chọn — khác **ảnh mẫu** của thợ ở ADR-021), thanh toán trực tuyến qua cổng, hợp đồng điện tử, chat, đa nhân viên, i18n tiếng Anh. Muốn thêm → hỏi chủ repo trước.
+- **Hai phía (ADR-021, 2026-12-17):** app phục vụ cả thợ và người tìm thợ (chế độ Khách: Khám phá · Đã lưu · Lịch hẹn · Tài khoản). Phía khách là **GĐ 6** trong `docs/07-roadmap.md`, làm sau khi phía thợ phát hành; không cầm tiền, không thu %, cọc vẫn VietQR thẳng cho thợ (ADR-006). Đặc tả: `docs/21`–`28` (bắt đầu từ `docs/21-requirements-map.md`). Không code phía khách trước khi các điều kiện ở ADR-021 được chốt.
 - Mỗi PR/commit chỉ làm một việc. Không refactor lan man ngoài phạm vi task.
 
 ## 2. Stack (đã chốt, xem ADR-001..006)
