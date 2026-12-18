@@ -397,6 +397,9 @@ isOneToOne: false
 "owner_rotate_booking_token":
 { Args: { "p_booking_id": string }; Returns: Json
                            },
+"owner_set_availability":
+{ Args: { "p_rules": Json }; Returns: Json
+                           },
 "owner_set_booking_status":
 { Args: { "p_amount_vnd"?: number,"p_booking_id": string,"p_note"?: string,"p_refund_vnd"?: number,"p_to": string }; Returns: Json
                            },
