@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"audit_log": {
                   Row: {
-                    "action": string,"actor": string,"actor_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": number,"reason": string | null,"subject_owner_id": string | null
+                    "action": string,"actor": string,"actor_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": number,"reason": string | null,"subject_owner_id": string | null,"subject_user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor": string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null
+                    "action": string,"actor": string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null,"subject_user_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor"?: string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null
+                    "action"?: string,"actor"?: string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null,"subject_user_id"?: string | null
                   }
                   Relationships: [
                     
@@ -169,6 +169,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"feature_flags": {
+                  Row: {
+                    "enabled": boolean,"key": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"key": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "enabled"?: boolean,"key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"notifications_outbox": {
                   Row: {
                     "attempts": number,"audience": string,"created_at": string,"dedupe_key": string | null,"id": number,"kind": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"sent_at": string | null,"status": string,"user_id": string
@@ -185,17 +199,23 @@ isOneToOne: false
                   ]
                 },"packages": {
                   Row: {
-                    "active": boolean,"created_at": string,"deposit_percent": number,"description": string | null,"duration_min": number,"id": string,"name": string,"owner_id": string,"price_vnd": number,"sort_order": number,"updated_at": string
+                    "active": boolean,"category_id": number | null,"created_at": string,"delivery_days": number | null,"deposit_percent": number,"description": string | null,"duration_min": number,"extras": (string)[],"id": string,"inclusions_complete": boolean | null,"location_count": number | null,"name": string,"owner_id": string,"photo_count": number | null,"price_vnd": number,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"deposit_percent"?: number,"description"?: string | null,"duration_min": number,"id"?: string,"name": string,"owner_id"?: string,"price_vnd": number,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min": number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name": string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd": number,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"deposit_percent"?: number,"description"?: string | null,"duration_min"?: number,"id"?: string,"name"?: string,"owner_id"?: string,"price_vnd"?: number,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min"?: number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name"?: string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd"?: number,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "packages_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "shoot_categories"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "packages_owner_id_fkey"
       columns: ["owner_id"]
 isOneToOne: false
@@ -231,14 +251,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "accepted_terms_at": string,"avatar_url": string | null,"bank_account_name": string | null,"bank_account_no": string | null,"bank_bin": string | null,"bank_updated_at": string | null,"bio": string | null,"buffer_min": number,"cancel_policy": string | null,"created_at": string,"deleted_at": string | null,"display_name": string,"hold_hours": number,"id": string,"max_pending_holds": number,"min_notice_hours": number,"phone": string | null,"plan": string,"plan_until": string | null,"slug": string,"slug_changed_at": string | null,"status": string,"status_reason": string | null,"terms_version": string,"timezone": string,"updated_at": string
+                    "accepted_terms_at": string,"avatar_url": string | null,"bank_account_name": string | null,"bank_account_no": string | null,"bank_bin": string | null,"bank_updated_at": string | null,"bio": string | null,"buffer_min": number,"cancel_policy": string | null,"created_at": string,"deleted_at": string | null,"display_name": string,"hold_hours": number,"id": string,"max_pending_holds": number,"min_notice_hours": number,"notify_new_reviews": boolean,"notify_tomorrow": boolean,"phone": string | null,"plan": string,"plan_until": string | null,"slug": string,"slug_changed_at": string | null,"status": string,"status_reason": string | null,"terms_version": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_terms_at": string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"hold_hours"?: number,"id": string,"max_pending_holds"?: number,"min_notice_hours"?: number,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug": string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"timezone"?: string,"updated_at"?: string
+                    "accepted_terms_at": string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"hold_hours"?: number,"id": string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug": string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted_terms_at"?: string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"hold_hours"?: number,"id"?: string,"max_pending_holds"?: number,"min_notice_hours"?: number,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug"?: string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"timezone"?: string,"updated_at"?: string
+                    "accepted_terms_at"?: string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"hold_hours"?: number,"id"?: string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug"?: string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -257,6 +277,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"regions": {
+                  Row: {
+                    "active": boolean,"admin_unit_version": string,"code": string,"id": number,"name": string,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"admin_unit_version": string,"code": string,"id": number,"name": string,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"admin_unit_version"?: string,"code"?: string,"id"?: number,"name"?: string,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reserved_slugs": {
                   Row: {
                     "slug": string
@@ -267,6 +301,20 @@ isOneToOne: false
                   }
                   Update: {
                     "slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"shoot_categories": {
+                  Row: {
+                    "active": boolean,"icon_key": string | null,"id": number,"name": string,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"icon_key"?: string | null,"id": number,"name": string,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"icon_key"?: string | null,"id"?: number,"name"?: string,"slug"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     
@@ -290,6 +338,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"style_tags": {
+                  Row: {
+                    "active": boolean,"id": number,"name": string,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"id": number,"name": string,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"id"?: number,"name"?: string,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"subscriptions": {
                   Row: {
@@ -346,6 +408,9 @@ isOneToOne: false
 "admin_require_reason":
 { Args: { "p_reason": string }; Returns: undefined
                            },
+"admin_set_feature_flag":
+{ Args: { "p_actor"?: string,"p_enabled": boolean,"p_key": string,"p_reason": string }; Returns: Json
+                           },
 "admin_set_plan":
 { Args: { "p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
                            },
@@ -364,8 +429,20 @@ isOneToOne: false
 "gen_public_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"internal_feature_enabled":
+{ Args: { "p_key": string }; Returns: boolean
+                           },
+"internal_notification_opted_out":
+{ Args: { "p_kind": string,"p_user": string }; Returns: boolean
+                           },
+"internal_register_device":
+{ Args: { "p_platform": string,"p_token": string,"p_user": string }; Returns: Json
+                           },
 "is_occupying":
 { Args: { "p_status": string }; Returns: boolean
+                           },
+"is_public_source":
+{ Args: { "p_source": string }; Returns: boolean
                            },
 "owner_cancel_pending_bulk":
 { Args: { "p_since": string }; Returns: Json
@@ -420,6 +497,9 @@ isOneToOne: false
                            },
 "public_get_profile":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"public_list_catalog":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "public_report_profile":
 { Args: { "p_contact": string,"p_detail": string,"p_reason": string,"p_slug": string }; Returns: Json
