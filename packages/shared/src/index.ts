@@ -16,3 +16,5 @@ export * from './client-edit';
 export * from './slug-change';
 export * from './account-deletion';
 export * from './cancel-refund';
+export * from './ics';
+export * from './scrub';

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { EnvError, parseMobileEnv, parseWebPublicEnv, parseWebServerEnv } from './env';
+import {
+  EnvError,
+  parseMobileConfig,
+  parseMobileEnv,
+  parseMobileSentryEnv,
+  parseWebClientEnv,
+  parseWebPublicEnv,
+  parseWebSentryEnv,
+  parseWebServerEnv,
+} from './env';
 
 const anon = 'anon-key-'.padEnd(40, 'x');
 const service = 'service-role-key-'.padEnd(40, 'y');
@@ -56,5 +65,65 @@ describe('env parsing', () => {
         EXPO_PUBLIC_APP_URL: 'not a url',
       }),
     ).toThrow(EnvError);
+  });
+});
+
+describe('sentry / mobile config / web client env', () => {
+  it('sentry is disabled and traces 0 when nothing is set', () => {
+    expect(parseMobileSentryEnv({})).toEqual({
+      dsn: undefined,
+      environment: 'development',
+      tracesSampleRate: 0,
+    });
+    expect(parseWebSentryEnv({ NEXT_PUBLIC_SENTRY_DSN: '' }).dsn).toBeUndefined();
+  });
+
+  it('parses sentry dsn and rate, rejects bad values by name only', () => {
+    const ok = parseWebSentryEnv({
+      NEXT_PUBLIC_SENTRY_DSN: 'https://abc@o1.ingest.sentry.io/2',
+      NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: '0.05',
+    });
+    expect(ok.tracesSampleRate).toBe(0.05);
+    try {
+      parseMobileSentryEnv({ EXPO_PUBLIC_SENTRY_DSN: 'secret-not-a-url' });
+      expect.fail('should throw');
+    } catch (e) {
+      expect((e as EnvError).missing).toEqual(['dsn']);
+      expect((e as EnvError).message).not.toContain('secret-not-a-url');
+    }
+    expect(() => parseMobileSentryEnv({ EXPO_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: '2' })).toThrow(
+      EnvError,
+    );
+  });
+
+  it('mobile mock mode needs no variables (default)', () => {
+    expect(parseMobileConfig({})).toMatchObject({ dataSource: 'mock', googleAuthEnabled: false });
+    expect(parseMobileConfig({ EXPO_PUBLIC_DATA_SOURCE: 'weird' }).dataSource).toBe('mock');
+  });
+
+  it('mobile supabase mode lists every missing variable', () => {
+    try {
+      parseMobileConfig({ EXPO_PUBLIC_DATA_SOURCE: 'supabase', EXPO_PUBLIC_GOOGLE_AUTH: 'on' });
+      expect.fail('should throw');
+    } catch (e) {
+      expect((e as EnvError).missing).toEqual(['supabaseUrl', 'supabaseAnonKey', 'appUrl']);
+    }
+    const cfg = parseMobileConfig({
+      EXPO_PUBLIC_DATA_SOURCE: 'supabase',
+      EXPO_PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: anon,
+      EXPO_PUBLIC_APP_URL: 'https://shotbook.app',
+    });
+    expect(cfg.dataSource).toBe('supabase');
+  });
+
+  it('web client env: turnstile site key optional, blank = unset', () => {
+    expect(parseWebClientEnv({}).turnstileSiteKey).toBeUndefined();
+    expect(
+      parseWebClientEnv({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: '' }).turnstileSiteKey,
+    ).toBeUndefined();
+    expect(parseWebClientEnv({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00AA' }).turnstileSiteKey).toBe(
+      '1x00AA',
+    );
   });
 });

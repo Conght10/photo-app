@@ -65,3 +65,17 @@ export type CreateBookingRequest = z.infer<typeof createBookingRequestSchema>;
 export const publicTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{32}$/);
 
 export const DEPOSIT_CODE_REGEX = /^SB[2-9A-HJ-NP-Z]{6}$/;
+
+/** BF-15 / W5: báo cáo trang thợ. Khớp check constraint của `abuse_reports` (detail ≤ 1000, contact ≤ 100). */
+export const REPORT_REASONS = ['scam', 'impersonation', 'inappropriate', 'other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export const reportRequestSchema = z.object({
+  slug: slugSchema,
+  reason: z.enum(REPORT_REASONS),
+  detail: trimmed(1000).optional(),
+  contact: trimmed(100).optional(),
+  turnstileToken: z.string().min(1).max(2048),
+});
+
+export type ReportRequest = z.infer<typeof reportRequestSchema>;

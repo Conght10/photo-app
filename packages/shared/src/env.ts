@@ -33,6 +33,11 @@ export class EnvError extends Error {
   }
 }
 
+/** Biến để trống trong .env (`KEY=`) coi như chưa đặt. */
+function blankToUndefined(value: unknown): unknown {
+  return typeof value === 'string' && value.trim() === '' ? undefined : value;
+}
+
 function parse<T extends z.ZodTypeAny>(schema: T, input: Record<string, unknown>): z.infer<T> {
   const result = schema.safeParse(input);
   if (!result.success) {
@@ -40,6 +45,75 @@ function parse<T extends z.ZodTypeAny>(schema: T, input: Record<string, unknown>
     throw new EnvError([...new Set(result.error.issues.map((i) => i.path.join('.')))]);
   }
   return result.data;
+}
+
+const optionalString = z.preprocess(blankToUndefined, z.string().min(1).optional());
+
+/**
+ * Sentry (docs/02): DSN trống = tắt hoàn toàn (dev, test, CI). Tracing mặc định 0 để nằm trong gói free.
+ * DSN là địa chỉ công khai của dự án Sentry (không phải bí mật) nên được phép nằm trong NEXT_PUBLIC_* hoặc EXPO_PUBLIC_*.
+ */
+export const sentryEnvSchema = z.object({
+  dsn: z.preprocess(blankToUndefined, z.string().url().optional()),
+  environment: z.preprocess(blankToUndefined, z.string().min(1).default('development')),
+  tracesSampleRate: z.preprocess(blankToUndefined, z.coerce.number().min(0).max(1).default(0)),
+});
+
+export type SentryEnv = z.infer<typeof sentryEnvSchema>;
+
+export function parseWebSentryEnv(source: Record<string, string | undefined>): SentryEnv {
+  return parse(sentryEnvSchema, {
+    dsn: source['NEXT_PUBLIC_SENTRY_DSN'],
+    environment: source['NEXT_PUBLIC_SENTRY_ENVIRONMENT'],
+    tracesSampleRate: source['NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE'],
+  });
+}
+
+export function parseMobileSentryEnv(source: Record<string, string | undefined>): SentryEnv {
+  return parse(sentryEnvSchema, {
+    dsn: source['EXPO_PUBLIC_SENTRY_DSN'],
+    environment: source['EXPO_PUBLIC_SENTRY_ENVIRONMENT'],
+    tracesSampleRate: source['EXPO_PUBLIC_SENTRY_TRACES_SAMPLE_RATE'],
+  });
+}
+
+/** Cấu hình app thợ: `mock` (mặc định, không cần biến nào) hoặc `supabase` (bắt buộc đủ biến Supabase). */
+export const mobileConfigSchema = z
+  .object({
+    dataSource: z.enum(['mock', 'supabase']),
+    googleAuthEnabled: z.boolean(),
+    supabaseUrl: z.preprocess(blankToUndefined, url.optional()),
+    supabaseAnonKey: z.preprocess(blankToUndefined, z.string().min(20).optional()),
+    appUrl: z.preprocess(blankToUndefined, url.optional()),
+  })
+  .superRefine((cfg, ctx) => {
+    if (cfg.dataSource !== 'supabase') return;
+    for (const key of ['supabaseUrl', 'supabaseAnonKey', 'appUrl'] as const) {
+      if (cfg[key] === undefined) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'required when dataSource=supabase' });
+      }
+    }
+  });
+
+export type MobileConfig = z.infer<typeof mobileConfigSchema>;
+
+/** Giá trị lạ của EXPO_PUBLIC_DATA_SOURCE rơi về `mock` (giữ hành vi cũ). */
+export function parseMobileConfig(source: Record<string, string | undefined>): MobileConfig {
+  return parse(mobileConfigSchema, {
+    dataSource: source['EXPO_PUBLIC_DATA_SOURCE'] === 'supabase' ? 'supabase' : 'mock',
+    googleAuthEnabled: source['EXPO_PUBLIC_GOOGLE_AUTH'] === 'on',
+    supabaseUrl: source['EXPO_PUBLIC_SUPABASE_URL'],
+    supabaseAnonKey: source['EXPO_PUBLIC_SUPABASE_ANON_KEY'],
+    appUrl: source['EXPO_PUBLIC_APP_URL'],
+  });
+}
+
+/** Biến web phía công khai (bundle client): Turnstile site key. Thiếu → trang đặt lịch không có captcha. */
+export const webClientEnvSchema = z.object({ turnstileSiteKey: optionalString });
+export type WebClientEnv = z.infer<typeof webClientEnvSchema>;
+
+export function parseWebClientEnv(source: Record<string, string | undefined>): WebClientEnv {
+  return parse(webClientEnvSchema, { turnstileSiteKey: source['NEXT_PUBLIC_TURNSTILE_SITE_KEY'] });
 }
 
 export function parseWebPublicEnv(source: Record<string, string | undefined>): PublicEnv {
