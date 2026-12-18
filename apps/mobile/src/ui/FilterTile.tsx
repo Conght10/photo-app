@@ -24,7 +24,11 @@ export function FilterTile({ label, value, active = false, onPress }: TileProps)
       <Text style={text.caption} numberOfLines={1}>
         {label}
       </Text>
-      <Text style={[text.rowPrimary, active && styles.active]} numberOfLines={1} ellipsizeMode="tail">
+      <Text
+        style={[text.rowPrimary, active && styles.active]}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+      >
         {value}
       </Text>
     </Pressable>
@@ -49,7 +53,13 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', overflow: 'hidden', borderRadius: radius.card },
   cell: { flex: 1 },
   divider: { borderLeftWidth: 1, borderLeftColor: color.divider },
-  tile: { minHeight: 64, justifyContent: 'center', gap: spacing[1], paddingHorizontal: spacing[3], paddingVertical: spacing[2] },
+  tile: {
+    minHeight: 64,
+    justifyContent: 'center',
+    gap: spacing[1],
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+  },
   pressed: { backgroundColor: color.secondary },
   active: { color: color.accent },
 });

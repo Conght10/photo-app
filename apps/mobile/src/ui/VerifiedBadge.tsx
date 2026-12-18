@@ -12,7 +12,11 @@ type Props = {
 };
 
 /** Huy hiệu "Đã xác minh" (docs/20 §2.34): icon + chữ accent. Chỉ hiện khi thợ qua xác minh thật; không có huy hiệu nào khác. */
-export function VerifiedBadge({ size = 'md', label = customerStrings.verified.label, onPress }: Props) {
+export function VerifiedBadge({
+  size = 'md',
+  label = customerStrings.verified.label,
+  onPress,
+}: Props) {
   const body = (
     <>
       <ShieldCheckIcon size={size === 'sm' ? 16 : 18} color={color.accent} />

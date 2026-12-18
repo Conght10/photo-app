@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { toLocalDate } from '@/lib/datetime';
 import { Avatar } from './Avatar';
 import { customerStrings } from './customer-strings';
-import { StarGlyph } from './StarGlyph';
+import { StarIcon } from './icons';
 import { color, minTouch, radius, spacing, surface, text } from './tokens';
 import { useReduceTransparency } from './useReduceTransparency';
 
@@ -37,9 +37,13 @@ export function ReviewCard({ authorName, shotAt, rating, body, reply }: Props) {
           <Text style={text.caption}>{s.shotMonth(Number(month), Number(year))}</Text>
         </View>
       </View>
-      <View accessible accessibilityLabel={customerStrings.rating.input.result(rating)} style={styles.stars}>
+      <View
+        accessible
+        accessibilityLabel={customerStrings.rating.input.result(rating)}
+        style={styles.stars}
+      >
         {[1, 2, 3, 4, 5].map((n) => (
-          <StarGlyph key={n} size={14} color={color.neutral[900]} filled={n <= rating} />
+          <StarIcon key={n} size={14} color={color.neutral[900]} filled={n <= rating} />
         ))}
       </View>
       <Text

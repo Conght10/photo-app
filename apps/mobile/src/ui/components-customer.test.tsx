@@ -71,7 +71,9 @@ describe('PhotographerCard (docs/20 §2.27)', () => {
 
   it('formats the from-price with formatVnd and opens on press', async () => {
     const onPress = jest.fn();
-    await render(<PhotographerCard {...base} onPress={onPress} verified availabilityLabel="Trống T7, CN" />);
+    await render(
+      <PhotographerCard {...base} onPress={onPress} verified availabilityLabel="Trống T7, CN" />,
+    );
     expect(screen.getByText('Từ 1.500.000 ₫')).toBeTruthy();
     expect(screen.getByText('Chân dung · Hà Nội')).toBeTruthy();
     expect(screen.getByText('Đã xác minh')).toBeTruthy();
@@ -83,7 +85,9 @@ describe('PhotographerCard (docs/20 §2.27)', () => {
   it('save button toggles independently of the card and reports its state', async () => {
     const onPress = jest.fn();
     const onToggleSave = jest.fn();
-    await render(<PhotographerCard {...base} onPress={onPress} onToggleSave={onToggleSave} saved />);
+    await render(
+      <PhotographerCard {...base} onPress={onPress} onToggleSave={onToggleSave} saved />,
+    );
     const btn = screen.getByLabelText('Bỏ lưu');
     expect(btn.props.accessibilityState.selected).toBe(true);
     await fireEvent.press(btn);
@@ -171,7 +175,13 @@ describe('SummaryRow + PriceBar', () => {
   it('PriceBar shows formatted money, one primary action and the summary line', async () => {
     const onAction = jest.fn();
     await render(
-      <PriceBar amountVnd={450_000} label="Cọc giữ lịch" summary="T7 19/12" actionLabel="Giữ lịch" onAction={onAction} />,
+      <PriceBar
+        amountVnd={450_000}
+        label="Cọc giữ lịch"
+        summary="T7 19/12"
+        actionLabel="Giữ lịch"
+        onAction={onAction}
+      />,
     );
     expect(screen.getByText('450.000 ₫')).toBeTruthy();
     expect(screen.getByText('T7 19/12')).toBeTruthy();
@@ -198,11 +208,15 @@ describe('WeekStrip + AgendaFreeSlot (docs/20 §2.37)', () => {
         onPreviousWeek={jest.fn()}
         onNextWeek={onNext}
         isDayOff={(d) => d === '2026-12-20'}
-        dotsOf={(d) => (d === '2026-12-17' ? ['warning', 'awaitingDeposit', 'success', 'danger'] : [])}
+        dotsOf={(d) =>
+          d === '2026-12-17' ? ['warning', 'awaitingDeposit', 'success', 'danger'] : []
+        }
       />,
     );
     expect(screen.getByText('Nghỉ')).toBeTruthy();
-    expect(screen.getByLabelText('T4 16/12, hôm nay').props.accessibilityState.selected).toBe(false);
+    expect(screen.getByLabelText('T4 16/12, hôm nay').props.accessibilityState.selected).toBe(
+      false,
+    );
     expect(screen.getByLabelText('T3 15/12').props.accessibilityState.selected).toBe(true);
     await fireEvent.press(screen.getByLabelText('T5 17/12, 4 lịch'));
     expect(onSelect).toHaveBeenCalledWith('2026-12-17');
@@ -213,7 +227,11 @@ describe('WeekStrip + AgendaFreeSlot (docs/20 §2.37)', () => {
   it('AgendaFreeSlot shows duration and range in Asia/Ho_Chi_Minh and creates', async () => {
     const onCreate = jest.fn();
     await render(
-      <AgendaFreeSlot startIso="2026-12-18T06:00:00Z" endIso="2026-12-18T09:00:00Z" onCreate={onCreate} />,
+      <AgendaFreeSlot
+        startIso="2026-12-18T06:00:00Z"
+        endIso="2026-12-18T09:00:00Z"
+        onCreate={onCreate}
+      />,
     );
     expect(screen.getByText('Trống 3 giờ · 13:00–16:00')).toBeTruthy();
     await fireEvent.press(screen.getByText('+ Tạo lịch'));
@@ -262,7 +280,12 @@ describe('MonthCalendar (docs/20 §2.46)', () => {
   it('navigates months, blocking directions outside the window', async () => {
     const onMonthChange = jest.fn();
     await render(
-      <MonthCalendar {...props} onMonthChange={onMonthChange} month="2026-12-10" minDate="2026-12-18" />,
+      <MonthCalendar
+        {...props}
+        onMonthChange={onMonthChange}
+        month="2026-12-10"
+        minDate="2026-12-18"
+      />,
     );
     expect(screen.getByLabelText('Tháng trước').props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(screen.getByLabelText('Tháng sau'));

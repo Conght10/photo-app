@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { StarGlyph } from './StarGlyph';
+import { StarIcon } from './icons';
 import { customerStrings } from './customer-strings';
 import { color, minTouch, spacing, text } from './tokens';
 
@@ -19,7 +19,11 @@ export function RatingInput({ value, onChange, accessibilityLabel }: Props) {
   const current = value ?? 0;
   return (
     <View style={styles.wrap}>
-      <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={styles.row}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={accessibilityLabel}
+        style={styles.row}
+      >
         {STARS.map((n) => (
           <Pressable
             key={n}
@@ -29,7 +33,7 @@ export function RatingInput({ value, onChange, accessibilityLabel }: Props) {
             onPress={() => onChange(n)}
             style={({ pressed }) => [styles.star, pressed && styles.pressed]}
           >
-            <StarGlyph size={32} color={color.neutral[900]} filled={n <= current} />
+            <StarIcon size={32} color={color.neutral[900]} filled={n <= current} />
           </Pressable>
         ))}
       </View>

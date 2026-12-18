@@ -271,10 +271,14 @@ export function ShareIcon({ size = 24, color }: IconProps) {
 }
 
 /** Điểm đánh giá (chỉ đi cùng số điểm và số đánh giá). */
-export function StarIcon({ size = 16, color }: IconProps) {
+export function StarIcon({ size = 16, color, filled = false }: IconProps & { filled?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <Path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z" {...stroke(color)} />
+      <Path
+        d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z"
+        {...stroke(color)}
+        fill={filled ? color : 'none'}
+      />
     </Svg>
   );
 }

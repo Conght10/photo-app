@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { color } from './tokens';
 
-export type PhotoSource = { uri: string; blurhash?: string; width?: number; height?: number };
+import type { PhotoSource } from './PhotoImage';
+export type { PhotoSource };
 type Props = {
   source?: PhotoSource | null;
   height?: number;

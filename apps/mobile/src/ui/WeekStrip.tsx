@@ -99,10 +99,14 @@ export function WeekStrip({
                 active && styles.cellActive,
               ]}
             >
-              <Text style={[styles.wd, off && !active && styles.offText, active && styles.activeText]}>
+              <Text
+                style={[styles.wd, off && !active && styles.offText, active && styles.activeText]}
+              >
                 {off && !active ? s.dayOff : weekdayShort(day)}
               </Text>
-              <Text style={[styles.date, off && !active && styles.offText, active && styles.activeText]}>
+              <Text
+                style={[styles.date, off && !active && styles.offText, active && styles.activeText]}
+              >
                 {day.slice(8)}
               </Text>
               <View style={styles.dots}>

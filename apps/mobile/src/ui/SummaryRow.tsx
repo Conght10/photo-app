@@ -50,7 +50,12 @@ export function SummaryRow({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: minTouch },
   text: { flex: 1, paddingVertical: spacing[2] },
-  action: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
+  action: {
+    minWidth: minTouch,
+    minHeight: minTouch,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.5 },
   actionText: { color: color.accent },
 });

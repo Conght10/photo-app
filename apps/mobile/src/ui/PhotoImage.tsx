@@ -3,7 +3,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 import { color } from './tokens';
 
 /** Nguồn ảnh chung cho component phía khách. `blurhash` để dành cho lớp tải ảnh sau này (chưa có thư viện vẽ). */
-export type PhotoSource = { uri: string; blurhash?: string };
+export type PhotoSource = { uri: string; blurhash?: string; width?: number; height?: number };
 
 /** Ô ảnh: nền `photoPlaceholder` khi chưa tải xong hoặc ảnh lỗi (docs/20 §1.1). Ảnh trang trí → ẩn khỏi trình đọc màn hình. */
 export function PhotoImage({
@@ -22,7 +22,10 @@ export function PhotoImage({
       style={[styles.box, style]}
       {...(accessibilityLabel
         ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel }
-        : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const })}
+        : {
+            accessibilityElementsHidden: true,
+            importantForAccessibility: 'no-hide-descendants' as const,
+          })}
     >
       {failed ? null : (
         <Image

@@ -53,5 +53,10 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', overflow: 'hidden', borderRadius: radius.card },
   cell: { flex: 1 },
   divider: { borderLeftWidth: 1, borderLeftColor: color.divider },
-  tile: { alignItems: 'center', gap: spacing[1], paddingVertical: spacing[4], paddingHorizontal: spacing[2] },
+  tile: {
+    alignItems: 'center',
+    gap: spacing[1],
+    paddingVertical: spacing[4],
+    paddingHorizontal: spacing[2],
+  },
 });

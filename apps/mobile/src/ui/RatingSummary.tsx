@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { customerStrings } from './customer-strings';
-import { StarGlyph } from './StarGlyph';
+import { StarIcon } from './icons';
 import { color, spacing, text } from './tokens';
 
 /** Dưới ngưỡng này chỉ hiện số đánh giá, không điểm trung bình (docs/20 §3.9, đề xuất chờ docs/27). */
@@ -30,7 +30,7 @@ export function RatingSummary({ score, count, variant = 'full' }: Props) {
   const compact = variant === 'compact';
   return (
     <View accessible accessibilityLabel={s.a11y(scoreText, count)} style={styles.row}>
-      <StarGlyph size={compact ? 14 : 16} color={color.neutral[900]} />
+      <StarIcon size={compact ? 14 : 16} color={color.neutral[900]} filled />
       <Text style={[compact ? text.secondary : text.rowPrimary, text.numeric, styles.score]}>
         {compact ? s.compact(scoreText, count) : scoreText}
       </Text>
