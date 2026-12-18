@@ -1,15 +1,19 @@
 // Lõi `media-process` (docs/28 §3.3, §3.4; BR-58): kiểm tra tệp → giải mã lại pixel → áp hướng EXIF → mã hoá lại WebP 480/1080/1920
 // từ pixel (nên KHÔNG metadata nào sống sót) → ghi derived vào portfolio-incoming → xoá bản gốc → báo kết quả.
 // Không phụ thuộc Deno/wasm: codec được tiêm vào (index.ts nối wasm thật; test dùng codec giả). Không log đường dẫn/nội dung/PII.
+// Import thẳng từng tệp có đuôi `.ts` (Deno không phân giải `export … from './x'` không đuôi trong index.ts).
 import {
   DERIVED_WIDTHS,
   MEDIA_LIMITS,
+  derivedSize,
+  incomingDerivedPath,
+  type MediaJobResult,
+} from '../../../packages/shared/src/media.ts';
+import {
   FORMAT_MIME,
   applyOrientation,
   dHash64,
-  derivedSize,
   encodeBlurhash,
-  incomingDerivedPath,
   isAnimatedImage,
   readExifOrientation,
   readImageSize,
@@ -17,9 +21,8 @@ import {
   sniffImageFormat,
   webpMetadataChunks,
   type ImageFormat,
-  type MediaJobResult,
   type Rgba,
-} from '../../../packages/shared/src/index.ts';
+} from '../../../packages/shared/src/media-pixels.ts';
 
 export type Codec = {
   decode(bytes: Uint8Array, format: ImageFormat): Promise<Rgba>;
