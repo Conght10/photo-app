@@ -440,3 +440,11 @@ enabled = true
 # không phải JWT người dùng → tắt verify_jwt; hàm tự kiểm khoá. Thiết lập local: `pnpm push:local` (scripts/push-local-setup.sh).
 [functions.notify]
 verify_jwt = false
+
+# Edge Function xử lý ảnh (docs/28 §3.3, §3.4) và dọn tệp (§3.7). Gọi từ DB qua pg_net bằng khoá riêng `x-media-secret`
+# (Vault: media_process_url, media_gc_url, media_secret) → tắt verify_jwt; hàm tự kiểm khoá. Thiết lập local: scripts/push-local-setup.sh.
+[functions.media-process]
+verify_jwt = false
+
+[functions.media-gc]
+verify_jwt = false
