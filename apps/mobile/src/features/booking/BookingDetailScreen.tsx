@@ -1,9 +1,8 @@
 // UI: M5 — chi tiết lịch (T2). Chỉ giao diện; mọi chuyển trạng thái đi qua ownerStore.setBookingStatus.
-import { cancelNote, formatPhoneVn, formatVnd } from '@shotbook/shared';
+import { formatPhoneVn, formatVnd } from '@shotbook/shared';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
-import { actionsFor, type BookingAction } from '@/lib/booking-actions';
+import { StyleSheet, Text, View } from 'react-native';
+import { actionsFor } from '@/lib/booking-actions';
 import type { OwnerBooking } from '@/lib/booking-model';
 import {
   formatDayShort,
@@ -21,21 +20,17 @@ import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
 import { ChatIcon, PhoneIcon, PinIcon } from '@/ui/icons';
 import { EmptyState, QueryView } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { commonStrings } from '@/ui/strings';
 import { SectionHeader } from '@/ui/Text';
 import { useToast } from '@/ui/Toast';
 import { color, spacing, text } from '@/ui/tokens';
-import { BookingDialogs, type OpenDialog } from './BookingDialogs';
-import type { CancelResult } from './CancelDialog';
-import { cancelStrings as cs } from './cancel-strings';
+import { BookingDialogs } from './BookingDialogs';
 import { ClaimedPanel } from './ClaimedPanel';
 import { ConfirmDepositDialog } from './ConfirmDepositDialog';
 import { PaymentCard } from './PaymentCard';
-import { callPhone, copyAndOpenZalo, openDirections, openZalo } from './contact';
+import { callPhone, openDirections, openZalo } from './contact';
 import { StatusChip } from './StatusChip';
+import { useBookingActions } from './use-booking-actions';
 import { actionLabel, bookingStrings as s, eventLabel } from './strings';
-
-const ZALO_TOAST_MS = 8000;
 
 export function BookingDetailScreen({ id, nowMs = Date.now() }: { id: string; nowMs?: number }) {
   const query = useBookings();
@@ -73,127 +68,27 @@ export function BookingDetailScreen({ id, nowMs = Date.now() }: { id: string; no
 function BookingDetail({ booking, nowMs }: { booking: OwnerBooking; nowMs: number }) {
   const profile = useProfile();
   const toast = useToast();
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [dialog, setDialog] = useState<OpenDialog>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const actions = actionsFor(booking, nowMs);
   const primary = actions.primary;
   // Tin gửi khách luôn ghi ngày cụ thể (không "Hôm nay"); màn hình dùng cách nói gần gũi.
   const whenAbsolute = `${formatDayShort(toLocalDate(booking.startsAt))} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`;
   const when = formatWhen(booking.startsAt, booking.endsAt, { now: nowMs });
-  const bookingLink = `${profile.appUrl}/b/${booking.publicToken}`;
   const allEvents = useEvents();
   const events = allEvents.filter((e) => e.bookingId === booking.id);
 
-  /** Ghi qua RPC; lỗi thì nói rõ, không giả như đã xong. */
-  const change = async (
-    to: 'confirmed' | 'completed' | 'no_show' | 'cancelled',
-    extra: { amountVnd?: number; refundVnd?: number; note?: string } = {},
-  ): Promise<boolean> => {
-    setBusy(true);
-    setError(null);
-    const r = await ownerStore.setBookingStatus(booking.id, to, extra);
-    setBusy(false);
-    if (r.ok) return true;
-    if (r.error !== 'NETWORK') void ownerStore.refresh();
-    setError(commonStrings.repoErrors[r.error]);
-    return false;
-  };
-
-  const sendZaloConfirmation = async (amountVnd: number) => {
-    await copyAndOpenZalo(
-      booking.clientPhone,
-      s.zaloMessage(booking.clientName, formatVnd(amountVnd), whenAbsolute, bookingLink),
-    );
-    toast.show(s.zaloCopied);
-  };
-
-  const confirmDeposit = async (amountVnd: number) => {
-    const ok = await change('confirmed', { amountVnd });
-    setDepositOpen(false);
-    if (!ok) return;
-    toast.show(s.depositDone, {
-      actionLabel: s.zaloSuggest,
-      onAction: () => void sendZaloConfirmation(amountVnd),
-      durationMs: ZALO_TOAST_MS,
-    });
-  };
-
-  const confirmNoShow = async () => {
-    const ok = await change('no_show');
-    setDialog(null);
-    if (ok) toast.show(s.done.noShow);
-  };
-
-  /** BF-08: huỷ/từ chối, kèm số tiền hoàn (thợ tự chuyển ngoài app) nếu đã nhận tiền. */
-  const confirmCancel = async ({ reason, refundVnd }: CancelResult) => {
-    const ok = await change('cancelled', {
-      note: cancelNote(reason),
-      ...(booking.paidVnd > 0 ? { refundVnd } : {}),
-    });
-    setDialog(null);
-    if (!ok) return;
-    toast.show(refundVnd > 0 ? cs.doneWithRefund : dialog === 'reject' ? cs.doneRejected : s.done.cancelled);
-  };
-
-  /** BF-04: tạo token mới (link cũ hết hiệu lực) rồi mở bảng chia sẻ của hệ điều hành. */
-  const resendLink = async () => {
-    setBusy(true);
-    setError(null);
-    const r = await ownerStore.rotateBookingToken(booking.id);
-    setBusy(false);
-    if (!r.ok) {
-      if (r.error !== 'NETWORK') void ownerStore.refresh();
-      setDialog(null);
-      setError(commonStrings.repoErrors[r.error]);
-      return;
-    }
-    setDialog(null);
-    toast.show(s.resendDone);
-    try {
-      await Share.share({
-        message: s.resendMessage(
-          booking.clientName,
-          whenAbsolute,
-          formatVnd(booking.depositVnd),
-          `${profile.appUrl}/b/${r.value.publicToken}`,
-        ),
-      });
-    } catch {
-      // Đóng bảng chia sẻ không phải lỗi; thợ bấm "Gửi lại link cọc" lần nữa nếu cần.
-    }
-  };
-
-  const run = async (action: BookingAction) => {
-    switch (action) {
-      case 'confirmDeposit':
-        setDepositOpen(true);
-        return;
-      case 'approve':
-        if (await change('confirmed')) toast.show(s.done.approved);
-        return;
-      case 'complete':
-        if (await change('completed')) toast.show(s.done.completed);
-        return;
-      case 'noShow':
-        setDialog('noShow');
-        return;
-      case 'sendZaloConfirmation':
-        await sendZaloConfirmation(booking.paidVnd || booking.depositVnd);
-        return;
-      case 'cancel':
-      case 'reject':
-        setDialog(action);
-        return;
-      case 'reschedule':
-        router.push({ pathname: '/booking/reschedule', params: { id: booking.id } });
-        return;
-      case 'sendPaymentLink':
-        setDialog('resend');
-        return;
-    }
-  };
+  const {
+    depositOpen,
+    setDepositOpen,
+    dialog,
+    setDialog,
+    busy,
+    error,
+    run,
+    confirmDeposit,
+    confirmNoShow,
+    confirmCancel,
+    resendLink,
+  } = useBookingActions(booking, profile.appUrl, whenAbsolute);
 
   const visible = actions.secondary;
   const destructive = visible.filter((a) => a === 'cancel' || a === 'reject');
