@@ -591,7 +591,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_claim_moderation_item":
+            "admin_add_operator":
+{ Args: { "p_actor": string,"p_reason": string,"p_role": string,"p_user_id": string }; Returns: Json
+                           },
+"admin_claim_moderation_item":
 { Args: { "p_actor": string,"p_item_id": number }; Returns: Json
                            },
 "admin_close_report":
@@ -609,14 +612,35 @@ isOneToOne: false
 "admin_export_owner_data":
 { Args: { "p_owner": string,"p_reason": string }; Returns: Json
                            },
+"admin_get_appeal_subject":
+{ Args: { "p_actor": string,"p_appeal_id": number }; Returns: Json
+                           },
+"admin_get_media_review":
+{ Args: { "p_actor": string,"p_media_id": string }; Returns: Json
+                           },
+"admin_get_operator_role":
+{ Args: { "p_user_id": string }; Returns: string
+                           },
+"admin_issue_media_preview":
+{ Args: { "p_actor": string,"p_media_id": string }; Returns: Json
+                           },
 "admin_list_appeals":
 { Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_status"?: string }; Returns: Json
+                           },
+"admin_list_audit":
+{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_filters"?: Json,"p_limit"?: number }; Returns: Json
+                           },
+"admin_list_catalog":
+{ Args: { "p_actor"?: string,"p_include_inactive"?: boolean,"p_kind": string }; Returns: Json
                            },
 "admin_list_moderation_queue":
 { Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_only_unflagged"?: boolean,"p_status"?: string,"p_type"?: string }; Returns: Json
                            },
 "admin_require_reason":
 { Args: { "p_reason": string }; Returns: undefined
+                           },
+"admin_revoke_operator":
+{ Args: { "p_actor": string,"p_reason": string,"p_user_id": string }; Returns: Json
                            },
 "admin_set_feature_flag":
 { Args: { "p_actor"?: string,"p_enabled": boolean,"p_key": string,"p_reason": string }; Returns: Json
@@ -629,6 +653,15 @@ isOneToOne: false
                            },
 "admin_unsuspend_profile":
 { Args: { "p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"admin_upsert_category":
+{ Args: { "p_active": boolean,"p_actor": string,"p_icon_key": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
+                           },
+"admin_upsert_region":
+{ Args: { "p_active": boolean,"p_actor": string,"p_admin_unit_version": string,"p_code": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
+                           },
+"admin_upsert_style_tag":
+{ Args: { "p_active": boolean,"p_actor": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
                            },
 "compute_deposit_vnd":
 { Args: { "p_pct": number,"p_total": number }; Returns: number
