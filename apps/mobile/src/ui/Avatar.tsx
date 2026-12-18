@@ -19,7 +19,7 @@ export function Avatar({
   tone?: 'ink' | 'warm';
 }) {
   const bg = tone === 'warm' ? color.warm.avatarBg : color.inkTint;
-  const fg = tone === 'warm' ? color.warm.avatarFg : color.ink;
+  const fg = tone === 'warm' ? color.warm.avatarFg : color.accent;
   return (
     <View
       aria-hidden

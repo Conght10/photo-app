@@ -111,7 +111,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
           {d?.photographerPhone ? (
             <p className="text-sm font-medium text-neutral-600">
               {s.contact}{' '}
-              <a className="font-bold text-ink underline" href={`tel:${d.photographerPhone}`}>
+              <a className="font-bold text-accent underline" href={`tel:${d.photographerPhone}`}>
                 {d.photographerPhone}
               </a>
             </p>

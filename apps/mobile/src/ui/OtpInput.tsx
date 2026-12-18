@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.secondary,
   },
   filled: { borderColor: color.neutral[400], backgroundColor: color.white },
-  active: { borderColor: color.ink, borderWidth: 2, backgroundColor: color.white },
+  active: { borderColor: color.accent, borderWidth: 2, backgroundColor: color.white },
   invalid: { borderColor: color.status.danger.fg },
   digit: {
     ...fonts.bold,

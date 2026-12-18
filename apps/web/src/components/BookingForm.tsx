@@ -96,7 +96,7 @@ export function BookingForm({
           <button
             type="button"
             onClick={onBack}
-            className="-ml-2 inline-flex min-h-touch items-center px-2 font-bold text-ink"
+            className="-ml-2 inline-flex min-h-touch items-center px-2 font-bold text-accent"
           >
             ‹ {s.changeTime}
           </button>
@@ -188,7 +188,7 @@ export function BookingForm({
               />
               <span>
                 {s.privacy} {/* TODO: trỏ tới trang chính sách khi có (docs/15). */}
-                <span className="font-semibold text-ink underline">{s.privacyLink}</span>
+                <span className="font-semibold text-accent underline">{s.privacyLink}</span>
               </span>
             </label>
             {errors.privacy ? (

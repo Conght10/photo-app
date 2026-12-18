@@ -4,7 +4,7 @@ import { color, fonts, minTouch, radius, spacing, text } from './tokens';
 type Option<T extends string> = { value: T; label: string; disabled?: boolean };
 
 /**
- * Nhóm lựa chọn dạng chip pill (thay radio): chọn = ink/trắng, chưa chọn = #EEEFF6, vô hiệu = disabledBg/disabledFg.
+ * Nhóm lựa chọn dạng chip pill (thay radio): chọn = ink/trắng, chưa chọn = xám lá (`color.secondary`), vô hiệu = disabledBg/disabledFg.
  * Vô hiệu cả nhóm (`disabled`) hoặc từng lựa chọn (`option.disabled`). Vùng chạm ≥ 44.
  */
 export function Choice<T extends string>({

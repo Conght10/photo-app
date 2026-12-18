@@ -16,7 +16,7 @@ export function AppPreview() {
     <View style={styles.wrap}>
       <View accessible accessibilityLabel={p.a11y} style={styles.phone}>
         <View style={styles.notch} />
-        <LinearGradient colors={[...backdrop.app.linear3]} style={styles.screen}>
+        <LinearGradient colors={[...backdrop.cream.base]} style={styles.screen}>
           <Text style={styles.date}>{p.date}</Text>
           <Text style={styles.today}>{p.today}</Text>
 

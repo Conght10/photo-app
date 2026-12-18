@@ -7,7 +7,7 @@ const PAIR: Record<Tone, { bg: string; fg: string }> = {
   warning: color.status.warning,
   danger: color.status.danger,
   neutral: color.status.neutral,
-  info: { bg: color.secondary, fg: color.ink },
+  info: { bg: color.secondary, fg: color.accent },
 };
 
 export function Banner({

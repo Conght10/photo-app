@@ -13,7 +13,7 @@ type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel' | 'editable'> &
   numeric?: boolean;
 };
 
-/** Ô nhập có nhãn; lỗi hiển thị ngay dưới ô (docs/05 §3). Nền #EEEFF6 bo 16, đặt được trong thẻ. */
+/** Ô nhập có nhãn; lỗi hiển thị ngay dưới ô (docs/05 §3). Nền xám lá (`color.secondary`) bo 16, đặt được trong thẻ. */
 export function TextField({ label, error, hint, suffix, disabled = false, numeric = false, ...input }: Props) {
   return (
     <View style={styles.wrap}>

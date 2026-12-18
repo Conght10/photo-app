@@ -61,7 +61,7 @@ export function BookingFlow({ slug, packageId, pkg, days, turnstile }: BookingFl
           <Link
             href={`/${slug}`}
             aria-label={s.backA11y}
-            className="-ml-2 inline-flex min-h-touch items-center px-2 font-bold text-ink"
+            className="-ml-2 inline-flex min-h-touch items-center px-2 font-bold text-accent"
           >
             ‹ {s.back}
           </Link>

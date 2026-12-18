@@ -49,7 +49,7 @@ export function GlassTabBar({ state, descriptors, navigateToTab, insets }: Botto
             const focused = index === state.index;
             const label = descriptors[route.key]?.options.title ?? route.name;
             const Icon = ICONS[route.name] ?? HomeIcon;
-            const tint = focused ? color.ink : color.neutral[600];
+            const tint = focused ? color.accent : color.neutral[600];
             return (
               <Pressable
                 key={route.key}

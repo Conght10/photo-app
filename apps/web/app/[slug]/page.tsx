@@ -39,11 +39,6 @@ export default async function PhotographerPage({ params }: Params) {
 
   return (
     <div className="backdrop-customer relative min-h-screen overflow-hidden">
-      {/* Vệt màu nằm dưới hero, không phủ lên ảnh. */}
-      <div
-        aria-hidden="true"
-        className="backdrop-customer-glow pointer-events-none absolute inset-x-0 top-[280px] h-[900px]"
-      />
       <main className="relative mx-auto max-w-xl px-3 pb-36 pt-3">
         <div
           aria-hidden="true"
@@ -75,7 +70,7 @@ export default async function PhotographerPage({ params }: Params) {
             <Link
               key={item.id}
               href={`/${slug}/book/${item.id}`}
-              className="card-soft flex min-h-touch flex-col gap-1.5 p-[17px] text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+              className="card-soft flex min-h-touch flex-col gap-1.5 p-[17px] text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-[17px] font-bold">{item.name}</h3>

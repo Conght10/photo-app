@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { color, minTouch, radius, shadows, spacing, text } from './tokens';
 
 /**
- * primary: pill ink, tối đa một nút trong vùng nhìn thấy · secondary: pill #EEEFF6 · ghost: chữ ink (điều hướng phụ)
+ * primary: pill ink, tối đa một nút trong vùng nhìn thấy · secondary: pill xám lá (`color.secondary`) · ghost: chữ accent (điều hướng phụ)
  * dangerText: huỷ/xoá — chữ đỏ, không bao giờ là nút chính (docs/19 §4) · danger: chỉ trong hộp xác nhận.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'dangerText';
@@ -38,7 +38,7 @@ const FG: Record<ButtonVariant, string> = {
   primary: color.white,
   secondary: color.neutral[900],
   danger: color.white,
-  ghost: color.ink,
+  ghost: color.accent,
   dangerText: color.status.danger.fg,
 };
 

@@ -1,132 +1,122 @@
 /**
- * Design tokens dùng chung cho web (Tailwind) và mobile (StyleSheet). Xem docs/05-ux-flows.md §2, ADR-016 và ADR-019.
- * Phong cách "Giờ vàng → Giờ xanh" (ADR-019): nền gradient nhạt trên mọi màn, thẻ trắng trong mờ bo lớn,
- * nút pill, một màu ink xanh-đêm duy nhất cho thương hiệu/CTA. Kính chỉ cho lớp nổi (tab bar, thanh CTA, sheet).
+ * Design tokens dùng chung cho web (Tailwind) và mobile (StyleSheet). Nguồn chuẩn: docs/20-design-system.md §1.
+ * Phong cách ADR-019 (thẻ mờ bo lớn, nút pill, kính chỉ cho lớp nổi) + nền kem chung (ADR-022)
+ * + màu chủ đạo "Rêu khói" (ADR-023): `ink` rêu đậm cho NỀN đặc, `accent` rêu cho NÉT (chữ/icon/viền).
+ * Không màu trạng thái nào là xanh lá ("Đã xác nhận" = xanh lam xám).
  */
 /** Font hệ thống (ADR-020): SF Pro / Roboto / Segoe UI. */
 export const systemStack =
   'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
+/** Nền kem dọc, tĩnh (ADR-022, giá trị ADR-023). `css` cho web; `base` cho expo-linear-gradient. */
+const cream = {
+  css: 'linear-gradient(180deg, #F3EFE7 0%, #F1ECE3 100%)',
+  base: ['#F3EFE7', '#F1ECE3'],
+  /** Màu đặc khớp đầu nền: tấm nội dung đè ảnh bìa, nền màn trước khi vẽ gradient. */
+  solid: '#F3EFE7',
+} as const;
+
 export const theme = {
   color: {
-    /** Ink "giờ xanh": màu thương hiệu duy nhất — nút chính, eyebrow, liên kết, chip/ngày được chọn. */
-    ink: '#2A3380',
-    inkPressed: '#1F2766',
+    /** Rêu đậm — màu NỀN đặc của thương hiệu: nút chính, nút +, chip/ngày đang chọn, công tắc bật, toast. */
+    ink: '#1F2E26',
+    inkPressed: '#15201A',
     /** Alias của ink — giữ khoá `primary` để code cũ vẫn chạy. */
-    primary: '#2A3380',
-    /** Liên kết và thao tác phụ dạng chữ (= ink). */
-    link: '#2A3380',
-    success: '#1E9E5A',
+    primary: '#1F2E26',
+    /** Rêu — màu NÉT của thương hiệu: eyebrow, liên kết, nút chữ, icon nội dung, tab đang chọn, viền chọn, focus. */
+    accent: '#2F4A3A',
+    /** Liên kết và thao tác phụ dạng chữ (= accent). */
+    link: '#2F4A3A',
+    /** Màu thô chỉ cho icon/đường nét lớn (không cho chữ). success = xanh lam xám (ADR-023). */
+    success: '#3D6A99',
     warning: '#D98B00',
     danger: '#D64545',
-    surface: '#FFFFFF',
+    surface: '#FBF9F5',
     neutral: {
-      50: '#F7F7F8',
-      100: '#EFEFF1',
-      200: '#E2E2E6',
-      400: '#9A9AA3',
+      50: '#F7F5F0',
+      100: '#EFECE5',
+      200: '#E2DDD2',
+      400: '#9B988F',
       /** Chữ phụ (muted). */
-      600: '#565A6E',
-      800: '#2A2A30',
+      600: '#5B6058',
+      800: '#2C302D',
       /** Chữ chính. */
-      900: '#1B1D2E',
+      900: '#1F2421',
     },
     /** Đường kẻ mảnh, track thanh tiến độ. */
-    divider: '#ECECF2',
-    /** Viền ô nhập: mặc định trong suốt (ô nền `secondary`), focus = ink, lỗi = danger.fg. */
-    border: { input: 'transparent', inputFocus: '#2A3380', inputError: '#A32F2F' },
-    /** Nền nút phụ / chip chưa chọn. */
-    secondary: '#EEEFF6',
+    divider: '#E2DDD2',
+    /** Viền ô nhập: mặc định trong suốt (ô nền `secondary`), focus = accent, lỗi = danger.fg. */
+    border: { input: 'transparent', inputFocus: '#2F4A3A', inputError: '#A32F2F' },
+    /** Xám lá: nút phụ, chip chưa chọn, ô nhập, ô ngày chưa chọn, banner thông tin. */
+    secondary: '#DDE3D6',
     /** Nút/ngày bị vô hiệu ("Kín"). */
-    disabledBg: '#F4F4F7',
-    disabledFg: '#9A9DAE',
-    /** Cặp nền/chữ của trạng thái; fg ≥ 4.5:1 trên bg và trên trắng. */
+    disabledBg: '#ECE8E0',
+    disabledFg: '#9B988F',
+    /** Nền ô ảnh khi chưa tải xong / ảnh lỗi. */
+    photoPlaceholder: '#DDD6CA',
+    /** Cặp nền/chữ của trạng thái; fg ≥ 4.5:1 trên bg và trên trắng. Không cặp nào là xanh lá (ADR-023). */
     status: {
       /** Chờ cọc. */
       warning: { bg: '#FBEBD0', fg: '#7A4A00' },
       /** Khách báo đã chuyển (E1) — chip. */
       claimed: { bg: '#FBE3BF', fg: '#7A4A00' },
-      /** Đã cọc. */
-      success: { bg: '#DFF1E6', fg: '#1C6B43' },
+      /** Đã xác nhận; thành công (xanh lam xám). */
+      success: { bg: '#E3EAF2', fg: '#2F4F73' },
       /** Chờ duyệt. */
       pending: { bg: '#ECE6F7', fg: '#5B3D99' },
       /** Huỷ. */
       danger: { bg: '#FBE7E7', fg: '#A32F2F' },
-      /** Hoàn thành. */
-      neutral: { bg: '#ECECEF', fg: '#4A4C5A' },
+      /** Hoàn thành, hết hạn. */
+      neutral: { bg: '#ECE8E0', fg: '#4C4A44' },
     },
     /** Thẻ tiền E1 (khách báo đã chuyển): nền ấm + viền hổ phách. */
     claimedCard: { bg: 'rgba(255,248,238,0.94)', border: '#F0D2A6' },
-    /** Thẻ nội dung: trắng trong mờ, KHÔNG blur (rẻ trên Android). Giảm độ trong suốt → solid (#FFFFFF). */
+    /** Thẻ nội dung: kem trắng trong mờ, KHÔNG blur (rẻ trên Android). Giảm độ trong suốt / QR → solid (#FFFFFF). */
     card: {
-      bg: 'rgba(255,255,255,0.86)',
-      border: 'rgba(255,255,255,0.95)',
+      bg: 'rgba(251,249,245,0.92)',
+      border: '#E9E4DA',
       solid: '#FFFFFF',
     },
-    /** Lớp kính nổi (tab bar, thanh CTA dưới, sheet). Chữ trên kính luôn dùng neutral.900. */
+    /** Lớp kính nổi (tab bar, thanh CTA dưới, sheet, nút tròn trên ảnh). Chữ trên kính luôn dùng neutral.900. */
     glass: {
-      tint: 'rgba(255,255,255,0.78)',
+      tint: 'rgba(251,249,245,0.78)',
       /** Android/không có blur: gần đặc để vẫn đạt tương phản. */
-      tintStrong: 'rgba(255,255,255,0.92)',
+      tintStrong: 'rgba(251,249,245,0.92)',
       border: 'rgba(255,255,255,0.9)',
-      edge: 'rgba(27,29,46,0.08)',
+      edge: 'rgba(31,46,38,0.08)',
     },
-    /**
-     * Gradient nền app thợ dạng 3 điểm dừng (tương thích code cũ: expo-linear-gradient `colors`).
-     * Bản đầy đủ có blob nằm ở `theme.backdrop.app`.
-     */
-    backdrop: ['#DFE2F5', '#F1E6EE', '#F5F0EA'],
+    /** Nền kem dạng 3 điểm dừng (tương thích code cũ: expo-linear-gradient `colors`). */
+    backdrop: ['#F3EFE7', '#F2EEE5', '#F1ECE3'],
   },
-  /** Nền theo ADR-019. `css` cho web; `base`/`blobs`/`linear3` cho expo-linear-gradient. Tĩnh, không animation. */
+  /** Nền kem chung cho mọi màn hai chế độ và web (ADR-022/023). `app`/`customer` là alias cũ của `cream`. */
   backdrop: {
-    app: {
-      css: 'radial-gradient(130% 45% at 0% 0%, #D9DDF5 0%, transparent 70%), radial-gradient(90% 40% at 100% 40%, #F8DCC8 0%, transparent 70%), linear-gradient(180deg, #ECECF6 0%, #F5F0EA 100%)',
-      /** Nền gốc dọc: trên → dưới. */
-      base: ['#ECECF6', '#F5F0EA'],
-      /** Hai vệt màu mềm vẽ chồng lên base (x/y/w/h theo % của màn hình; blob mờ dần về trong suốt). */
-      blobs: [
-        { color: '#D9DDF5', x: 0, y: 0, w: 1.3, h: 0.45 },
-        { color: '#F8DCC8', x: 1, y: 0.4, w: 0.9, h: 0.4 },
-      ],
-      /** Phương án 3 điểm dừng nếu không vẽ blob. */
-      linear3: ['#DFE2F5', '#F1E6EE', '#F5F0EA'],
-    },
-    customer: {
-      /** Trang khách: ảnh của thợ trên nền đặc; vệt tím/đào chỉ đặt DƯỚI ảnh hero. */
-      css: 'linear-gradient(180deg, #F6F4F0, #F5F0EA)',
-      base: ['#F6F4F0', '#F5F0EA'],
-      /** Vệt sáng đặt dưới hero (CSS, dùng thêm khi cần). */
-      glowCss:
-        'radial-gradient(90% 40% at 0% 0%, #D9DDF5 0%, transparent 70%), radial-gradient(80% 40% at 100% 30%, #F8DCC8 0%, transparent 70%)',
-      blobs: [
-        { color: '#D9DDF5', x: 0, y: 0, w: 0.9, h: 0.4 },
-        { color: '#F8DCC8', x: 1, y: 0.3, w: 0.8, h: 0.4 },
-      ],
-    },
+    cream,
+    app: cream,
+    customer: cream,
   },
   /** Bóng đổ (RN iOS: shadowOffset/Opacity/Radius; Android: elevation). `css` cho web. */
   shadow: {
     card: {
-      color: 'rgba(30,30,70,0.05)',
+      color: 'rgba(31,46,38,0.05)',
       x: 0,
       y: 8,
       blur: 24,
-      css: '0 8px 24px rgba(30,30,70,0.05)',
+      css: '0 8px 24px rgba(31,46,38,0.05)',
     },
     glass: {
-      color: 'rgba(30,30,70,0.12)',
+      color: 'rgba(31,46,38,0.12)',
       x: 0,
       y: 10,
       blur: 30,
-      css: '0 10px 30px rgba(30,30,70,0.12)',
+      css: '0 10px 30px rgba(31,46,38,0.12)',
     },
     /** Mức 2 — hộp xác nhận, sheet, toast (luôn có lớp mờ phía sau). */
     overlay: {
-      color: 'rgba(30,30,70,0.18)',
+      color: 'rgba(31,46,38,0.18)',
       x: 0,
       y: 16,
       blur: 40,
-      css: '0 16px 40px rgba(30,30,70,0.18)',
+      css: '0 16px 40px rgba(31,46,38,0.18)',
     },
   },
   /**
@@ -140,8 +130,8 @@ export const theme = {
     /** CSS easing (ease-out). Mobile dùng `Easing.out(Easing.cubic)`. */
     easing: 'cubic-bezier(0.2, 0, 0, 1)',
   },
-  /** Vòng focus bàn phím (web khách): ink 2px, cách 2px. Mobile chưa cần. */
-  focusRing: { color: '#2A3380', width: 2, offset: 2, css: '2px solid #2A3380' },
+  /** Vòng focus bàn phím (web khách): accent 2px, cách 2px. Mobile chưa cần. */
+  focusRing: { color: '#2F4A3A', width: 2, offset: 2, css: '2px solid #2F4A3A' },
   /** ADR-020: display = Plus Jakarta Sans (tiêu đề, eyebrow, số chính); body = font hệ thống. */
   font: { body: systemStack, display: 'Plus Jakarta Sans' },
   fontSize: {

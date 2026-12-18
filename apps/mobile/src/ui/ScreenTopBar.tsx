@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.5 },
-  actionText: { ...text.chip, color: color.ink },
+  actionText: { ...text.chip, color: color.accent },
 });

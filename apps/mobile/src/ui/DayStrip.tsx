@@ -5,7 +5,7 @@ import { commonStrings } from './strings';
 import { color, radius, text } from './tokens';
 
 /**
- * Dải ngày cuộn ngang (thứ + ngày). Chọn = ink/trắng; chưa chọn = #EEEFF6; ngày mờ = nền xám nhạt, số gạch ngang.
+ * Dải ngày cuộn ngang (thứ + ngày). Chọn = ink/trắng; chưa chọn = xám lá (`color.secondary`); ngày mờ = nền xám nhạt, số gạch ngang.
  * Nhãn phân biệt lý do: ngày nghỉ của thợ → "Nghỉ", đã kín giờ → "Kín". Ngày mờ vẫn chọn được
  * (thợ có thể tạo lịch ngoài giờ; form tự cảnh báo ngoài giờ/trùng lịch).
  */

@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.white,
   },
-  boxOn: { borderColor: color.status.success.fg, backgroundColor: color.status.success.fg },
+  boxOn: { borderColor: color.ink, backgroundColor: color.ink },
   tick: { ...fonts.bold, color: color.white, fontSize: 14 },
   texts: { flex: 1, gap: 2 },
   label: { ...text.body, ...fonts.semibold },

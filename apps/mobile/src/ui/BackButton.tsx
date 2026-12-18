@@ -31,7 +31,7 @@ export function BackButton({
       hitSlop={4}
       style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
     >
-      <ChevronLeftIcon size={ICON} color={color.ink} />
+      <ChevronLeftIcon size={ICON} color={color.accent} />
     </Pressable>
   );
 }

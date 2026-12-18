@@ -2,29 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Token ADR-019 (giữ đồng bộ với packages/shared/src/theme.ts). */
+/* Token ADR-019/022/023 "Rêu khói" (giữ đồng bộ với packages/shared/src/theme.ts). */
 :root {
-  --color-ink: #2a3380;
-  --color-ink-pressed: #1f2766;
-  --color-text: #1b1d2e;
-  --color-text-muted: #565a6e;
-  --color-divider: #ececf2;
-  --color-secondary: #eeeff6;
-  --card-bg: rgba(255, 255, 255, 0.86);
-  --card-border: rgba(255, 255, 255, 0.95);
-  --card-shadow: 0 8px 24px rgba(30, 30, 70, 0.05);
+  --color-ink: #1f2e26;
+  --color-ink-pressed: #15201a;
+  --color-accent: #2f4a3a;
+  --color-text: #1f2421;
+  --color-text-muted: #5b6058;
+  --color-divider: #e2ddd2;
+  --color-secondary: #dde3d6;
+  --card-bg: rgba(251, 249, 245, 0.92);
+  --card-border: #e9e4da;
+  --card-shadow: 0 8px 24px rgba(31, 46, 38, 0.05);
   --claimed-card-bg: rgba(255, 248, 238, 0.94);
   --claimed-card-border: #f0d2a6;
-  --glass-shadow: 0 10px 30px rgba(30, 30, 70, 0.12);
-  --backdrop-app:
-    radial-gradient(130% 45% at 0% 0%, #d9ddf5 0%, transparent 70%),
-    radial-gradient(90% 40% at 100% 40%, #f8dcc8 0%, transparent 70%),
-    linear-gradient(180deg, #ececf6 0%, #f5f0ea 100%);
-  --backdrop-customer: linear-gradient(180deg, #f6f4f0, #f5f0ea);
-  /* Vệt tím/đào của trang khách: chỉ đặt DƯỚI ảnh hero (.backdrop-customer-glow). */
-  --backdrop-customer-glow:
-    radial-gradient(90% 40% at 0% 0%, #d9ddf5 0%, transparent 70%),
-    radial-gradient(80% 40% at 100% 30%, #f8dcc8 0%, transparent 70%);
+  --glass-shadow: 0 10px 30px rgba(31, 46, 38, 0.12);
+  /* Nền kem chung cho mọi trang (ADR-022), không vệt màu. */
+  --backdrop-cream: linear-gradient(180deg, #f3efe7 0%, #f1ece3 100%);
 }
 
 html {
@@ -32,21 +26,15 @@ html {
 }
 body {
   margin: 0;
-  background: #ffffff;
-  color: #1b1d2e;
+  background: #f3efe7;
+  color: #1f2421;
 }
 
-/* Nền gradient mọi màn (ADR-019). Tĩnh, không animation. */
-.backdrop-app {
-  background: var(--backdrop-app);
-  background-color: #f5f0ea;
-}
+/* Nền kem mọi trang. Tĩnh, không animation. `.backdrop-app` giữ làm alias. */
+.backdrop-app,
 .backdrop-customer {
-  background: var(--backdrop-customer);
-  background-color: #f5f0ea;
-}
-.backdrop-customer-glow {
-  background-image: var(--backdrop-customer-glow);
+  background: var(--backdrop-cream);
+  background-color: #f1ece3;
 }
 
 /* Thẻ trong mờ, KHÔNG blur. Giảm độ trong suốt → trắng đặc. */
@@ -107,7 +95,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink);
+  color: var(--color-accent);
 }
 .text-section-label {
   font-size: 12px;

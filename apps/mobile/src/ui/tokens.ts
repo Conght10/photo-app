@@ -12,7 +12,8 @@ export const color = {
   dangerFg: theme.color.status.danger.fg,
   successBg: theme.color.status.success.bg,
   successFg: theme.color.status.success.fg,
-  infoBg: '#ECF1FD',
+  /** Banner thông tin = xám lá (ADR-023). */
+  infoBg: theme.color.secondary,
   /** Tông ấm của thẻ E1 (khách báo đã chuyển) — Main/Booking.dc.html. Chữ ≥ 4.5:1 trên claimedCard.bg. */
   warm: {
     label: '#7A4A00',
@@ -27,14 +28,14 @@ export const color = {
   /** Nút "Tiếp tục với Google": theo hướng dẫn nhận diện của Google (viền xám, chữ gần đen). */
   google: { border: '#747775', text: '#1F1F1F' },
   /** Khung máy minh hoạ ở trang giới thiệu. */
-  phoneFrame: '#1B1D2E',
-  /** Nền avatar khách (ink nhạt) + chữ tóm tắt trên thanh kính. */
-  inkTint: '#DDE0F4',
-  summaryText: '#3A3D52',
+  phoneFrame: '#1F2421',
+  /** Nền avatar khách (xám lá) + chữ tóm tắt trên thanh kính. */
+  inkTint: theme.color.secondary,
+  summaryText: '#3A3F3B',
   /** Lớp phủ tối nhẹ phía sau hộp xác nhận / sheet. */
   scrim: 'rgba(20,20,20,0.35)',
-  /** Nền toast (ink đậm) — chữ trắng ≥ 4.5:1. */
-  toastBg: '#1B1D2E',
+  /** Nền toast (ink rêu đậm) — chữ trắng 14:1. */
+  toastBg: theme.color.ink,
 } as const;
 
 export const { spacing, fontSize, radius, minTouch, layout, lineHeight, backdrop, motion, focusRing } =
@@ -109,11 +110,11 @@ const muted = theme.color.neutral[600];
 const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
 const roles = {
-  /** Trên tiêu đề màn hình: 12/16 · 700 · 0.08em · HOA · ink. */
+  /** Trên tiêu đề màn hình: 12/16 · 700 · 0.08em · HOA · accent. */
   eyebrow: role(displayFont.bold, 12, 16, {
     letterSpacing: em(12, theme.letterSpacing.eyebrow),
     textTransform: 'uppercase',
-    color: theme.color.ink,
+    color: theme.color.accent,
   }),
   /** Tiêu đề gốc của tab (Hôm nay, Lịch, Khách, Cài đặt): 30/36 · 800. */
   titleTab: role(displayFont.extrabold, 30, 36, {
@@ -160,7 +161,7 @@ const roles = {
 } satisfies Record<string, TextStyle>;
 
 /**
- * Preset chữ theo ADR-019 + thang chữ (docs/19 §4). Dùng: `<Text style={text.rowPrimary}>`;
+ * Preset chữ theo ADR-019/023 + thang chữ (docs/19 §4). Dùng: `<Text style={text.rowPrimary}>`;
  * thêm `color` ở nơi dùng nếu cần khác mặc định. Tên cũ giữ làm alias để code cũ vẫn chạy
  * (display→titleTab, displayLong→titlePushed, bigNumber→keyNumber, bodyMuted→secondary).
  */
