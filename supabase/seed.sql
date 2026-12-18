@@ -6,11 +6,7 @@ values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000
         'demo@shotbook.local', 'authenticated', 'authenticated', now(),
         '{"provider":"email","providers":["email"]}', '{}');
 
-insert into public.reserved_slugs (slug) values
-  ('admin'), ('api'), ('app'), ('b'), ('book'), ('help'), ('login'), ('logout'), ('privacy'),
-  ('report'), ('settings'), ('shotbook'), ('signup'), ('support'), ('terms'), ('www'),
-  ('vietcombank'), ('vietinbank'), ('bidv'), ('agribank'), ('techcombank'), ('mbbank'),
-  ('acb'), ('vpbank'), ('tpbank'), ('sacombank'), ('momo'), ('zalopay'), ('zalo'), ('napas');
+-- Slug cấm: nằm trong migration 20261218000008 (chạy ở mọi môi trường), không đặt ở seed.
 
 insert into public.profiles (id, slug, display_name, phone, bio, cancel_policy, terms_version, accepted_terms_at,
                              bank_bin, bank_account_no, bank_account_name)
