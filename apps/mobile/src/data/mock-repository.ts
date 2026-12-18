@@ -14,6 +14,7 @@ import {
   mockBookings,
   mockClients,
   mockEvents,
+  mockCategories,
   mockPackages,
   mockProfile,
   mockTakenSlugs,
@@ -73,6 +74,20 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       } else {
         db = { ...db, packages: [...db.packages, { id: newId('p'), ...rest }] };
       }
+      return ok;
+    },
+    async listCategories() {
+      return { ok: true as const, value: mockCategories.map((c) => ({ ...c })) };
+    },
+    async setNotifyPrefs(prefs) {
+      db = {
+        ...db,
+        profile: {
+          ...db.profile,
+          ...(prefs.notifyTomorrow === undefined ? {} : { notifyTomorrow: prefs.notifyTomorrow }),
+          ...(prefs.notifyNewReviews === undefined ? {} : { notifyNewReviews: prefs.notifyNewReviews }),
+        },
+      };
       return ok;
     },
     async archivePackage(id) {

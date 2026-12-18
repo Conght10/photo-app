@@ -2,7 +2,7 @@ import { findBank } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { pushDevice } from '@/data/push';
-import { useProfile } from '@/data/store';
+import { ownerStore, useProfile } from '@/data/store';
 import { appUrl } from '@/lib/env';
 import { formatHoldTime, DEFAULT_HOLD_HOURS } from '@/lib/datetime';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
@@ -60,6 +60,17 @@ export function SettingsScreen() {
           value={profile.pushEnabled ? s.notificationsOn : s.notificationsOff}
           warn={!profile.pushEnabled}
           onPress={() => void pushDevice.enable().then((r) => toast.show(s.push[r]))}
+        />
+        {/* "Có đánh giá mới" (notify_new_reviews) chưa có công tắc: đánh giá chưa phát hành (ADR-025) — mục chưa có tính năng thì ẩn. */}
+        <ListRow
+          label={s.notifyTomorrow}
+          value={s.notifyTomorrowValue}
+          switchValue={profile.notifyTomorrow}
+          onSwitchChange={(next) =>
+            void ownerStore.setNotifyPrefs({ notifyTomorrow: next }).then((r) => {
+              if (!r.ok) toast.show(s.notifyPrefError);
+            })
+          }
         />
       </ListGroup>
       <ListGroup title={a.groupSecurity}>

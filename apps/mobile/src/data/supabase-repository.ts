@@ -1,4 +1,4 @@
-import { OCCUPYING_STATUSES, type Database, type Json } from '@shotbook/shared';
+import { OCCUPYING_STATUSES, cleanExtras, type Database, type Json } from '@shotbook/shared';
 import { appUrl } from '@/lib/env';
 import type { OwnerBooking } from '@/lib/booking-model';
 import type { Db } from '@/lib/supabase';
@@ -69,7 +69,9 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         db.from('clients').select('id, name, phone, note').is('deleted_at', null).order('name'),
         db
           .from('packages')
-          .select('id, name, price_vnd, duration_min, deposit_percent')
+          .select(
+            'id, name, price_vnd, duration_min, deposit_percent, category_id, photo_count, location_count, delivery_days, extras',
+          )
           .eq('active', true)
           .order('sort_order')
           .order('created_at'),
@@ -102,6 +104,13 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           priceVnd: p.price_vnd,
           durationMin: p.duration_min,
           depositPercent: p.deposit_percent,
+          includes: {
+            categoryId: p.category_id,
+            photoCount: p.photo_count,
+            locationCount: p.location_count,
+            deliveryDays: p.delivery_days,
+            extras: p.extras,
+          },
         })),
         availability: must(rules).map(toAvailabilityRule),
         timeOffDays: timeOffDays(must(timeOff), profile.timezone),
@@ -157,19 +166,56 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       }
     },
 
-    async savePackage({ id, name, priceVnd, durationMin, depositPercent }) {
+    async savePackage({ id, name, priceVnd, durationMin, depositPercent, includes }) {
       try {
         const row = {
           name,
           price_vnd: priceVnd,
           duration_min: durationMin,
           deposit_percent: depositPercent,
+          ...(includes
+            ? {
+                category_id: includes.categoryId,
+                photo_count: includes.photoCount,
+                location_count: includes.locationCount,
+                delivery_days: includes.deliveryDays,
+                extras: cleanExtras(includes.extras),
+              }
+            : {}),
         };
         const res = id
           ? await db.from('packages').update(row).eq('id', id).select('id')
           : await db.from('packages').insert(row).select('id');
         if (res.error)
           return { ok: false, error: res.error.code === '23514' ? 'VALIDATION' : 'NETWORK' };
+        return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async listCategories() {
+      try {
+        // RLS chỉ trả hàng active (docs/28 §2.7).
+        const res = await db.from('shoot_categories').select('id, name').order('sort_order');
+        if (res.error) return { ok: false, error: 'NETWORK' };
+        return { ok: true, value: res.data.map((c) => ({ id: c.id, name: c.name })) };
+      } catch {
+        return { ok: false, error: 'NETWORK' };
+      }
+    },
+
+    async setNotifyPrefs({ notifyTomorrow, notifyNewReviews }) {
+      try {
+        const session = await db.auth.getSession();
+        const uid = session.data.session?.user.id;
+        if (!uid) return { ok: false, error: 'NETWORK' };
+        const row = {
+          ...(notifyTomorrow === undefined ? {} : { notify_tomorrow: notifyTomorrow }),
+          ...(notifyNewReviews === undefined ? {} : { notify_new_reviews: notifyNewReviews }),
+        };
+        const res = await db.from('profiles').update(row).eq('id', uid).select('id');
+        if (res.error) return { ok: false, error: 'NETWORK' };
         return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
       } catch {
         return { ok: false, error: 'NETWORK' };

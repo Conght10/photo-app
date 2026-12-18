@@ -1,9 +1,43 @@
-import { isValidPackagePriceVnd } from '@shotbook/shared';
+import {
+  cleanExtras,
+  isValidPackagePriceVnd,
+  parseCount,
+  validateIncludes,
+  type IncludesError,
+} from '@shotbook/shared';
 import type { AvailabilityRule } from '@/data/types';
 import { ownerSettingsStrings as s } from './owner-strings';
 
-export type PackageFields = { name: string; price: string; duration: string; deposit: string };
+export type PackageFields = {
+  name: string;
+  price: string;
+  duration: string;
+  deposit: string;
+  /** "Gói gồm" (tuỳ chọn, ô trống = chưa ghi). `categoryId` là id thể loại dạng chuỗi; `extras` mỗi dòng một mục. */
+  categoryId?: string;
+  photoCount?: string;
+  locationCount?: string;
+  deliveryDays?: string;
+  extras?: string;
+};
 export type PackageErrors = Partial<Record<keyof PackageFields, string>>;
+
+const includesErrorField: Record<IncludesError, keyof PackageFields> = {
+  PHOTO_COUNT: 'photoCount',
+  LOCATION_COUNT: 'locationCount',
+  DELIVERY_DAYS: 'deliveryDays',
+  EXTRAS_COUNT: 'extras',
+  EXTRAS_LENGTH: 'extras',
+  EXTRAS_CONTACT: 'extras',
+};
+const includesErrorMessage: Record<IncludesError, string> = {
+  PHOTO_COUNT: s.formPhotoCountError,
+  LOCATION_COUNT: s.formLocationCountError,
+  DELIVERY_DAYS: s.formDeliveryDaysError,
+  EXTRAS_COUNT: s.formExtrasCountError,
+  EXTRAS_LENGTH: s.formExtrasLengthError,
+  EXTRAS_CONTACT: s.formExtrasContactError,
+};
 const integer = (value: string) => /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
 
 export function validatePackage(fields: PackageFields) {
@@ -17,9 +51,27 @@ export function validatePackage(fields: PackageFields) {
   if (!isValidPackagePriceVnd(priceVnd)) errors.price = s.formPriceError;
   if (!Number.isSafeInteger(durationMin) || durationMin < 15 || durationMin > 960) errors.duration = s.formDurationError;
   if (!Number.isSafeInteger(depositPercent) || depositPercent < 0 || depositPercent > 100) errors.deposit = s.formDepositError;
+  // "Gồm gì": ô không điền = null. Ô điền sai định dạng (không phải số nguyên) cũng báo lỗi ở đúng ô.
+  const optionalCount = (raw: string | undefined, field: keyof PackageFields) => {
+    if (raw === undefined || raw.trim() === '') return null;
+    const n = parseCount(raw);
+    if (n === null) errors[field] = field === 'photoCount' ? s.formPhotoCountError : field === 'locationCount' ? s.formLocationCountError : s.formDeliveryDaysError;
+    return n;
+  };
+  const photoCount = optionalCount(fields.photoCount, 'photoCount');
+  const locationCount = optionalCount(fields.locationCount, 'locationCount');
+  const deliveryDays = optionalCount(fields.deliveryDays, 'deliveryDays');
+  const categoryRaw = fields.categoryId?.trim() ?? '';
+  const categoryId = /^\d+$/.test(categoryRaw) ? Number(categoryRaw) : null;
+  const extras = cleanExtras((fields.extras ?? '').split('\n'));
+  const includes = { categoryId, photoCount, locationCount, deliveryDays, extras };
+  for (const code of validateIncludes(includes)) {
+    const field = includesErrorField[code];
+    errors[field] ??= includesErrorMessage[code];
+  }
   return Object.keys(errors).length
     ? { ok: false as const, errors }
-    : { ok: true as const, value: { name, priceVnd, durationMin, depositPercent } };
+    : { ok: true as const, value: { name, priceVnd, durationMin, depositPercent, includes } };
 }
 
 const toMinutes = (time: string) => {

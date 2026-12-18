@@ -212,3 +212,23 @@ describe('mock repository: đổi slug / xoá tài khoản (BF-12, BF-13)', () =
     expect(snapshot().availability).toEqual([{ weekday: 2, start: '09:00', end: '12:00' }]);
   });
 });
+
+describe('mock repository: gói gồm gì + tuỳ chọn thông báo (docs/28 §2.5, §2.16)', () => {
+  it('saves includes with the package and lists categories', async () => {
+    const { repo, snapshot } = createMockRepository();
+    const includes = { categoryId: 1, photoCount: 30, locationCount: 1, deliveryDays: 7, extras: ['In 1 ảnh'] };
+    expect((await repo.savePackage({ name: 'G', priceVnd: 1000, durationMin: 60, depositPercent: 30, includes })).ok).toBe(true);
+    const data = snapshot();
+    expect(data.packages.find((p) => p.name === 'G')?.includes).toEqual(includes);
+    const cats = await repo.listCategories();
+    expect(cats.ok && cats.value.length).toBeGreaterThan(0);
+  });
+
+  it('toggles notify prefs independently', async () => {
+    const { repo, snapshot } = createMockRepository();
+    await repo.setNotifyPrefs({ notifyTomorrow: false });
+    const data = snapshot();
+    expect(data.profile.notifyTomorrow).toBe(false);
+    expect(data.profile.notifyNewReviews).toBe(true);
+  });
+});

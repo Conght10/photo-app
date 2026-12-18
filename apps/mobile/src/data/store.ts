@@ -89,6 +89,10 @@ export const ownerStore = {
   savePackage: (input: Parameters<OwnerRepository['savePackage']>[0]) =>
     write((r) => r.savePackage(input)),
   archivePackage: (id: string) => write((r) => r.archivePackage(id)),
+  setNotifyPrefs: (prefs: Parameters<OwnerRepository['setNotifyPrefs']>[0]) =>
+    write((r) => r.setNotifyPrefs(prefs)),
+  /** Danh mục tĩnh: đọc thẳng, không đổi state của store. */
+  listCategories: () => repo().listCategories(),
   setAvailability: (rules: Parameters<OwnerRepository['setAvailability']>[0]) =>
     write((r) => r.setAvailability(rules)),
   setDayOff: (...args: Parameters<OwnerRepository['setDayOff']>) =>
@@ -149,6 +153,8 @@ const PLACEHOLDER_PROFILE: OwnerProfile = {
   slugChangedAt: null,
   pushEnabled: true,
   plan: 'free',
+  notifyTomorrow: true,
+  notifyNewReviews: true,
 };
 
 function useStore<T>(select: (s: State) => T): T {

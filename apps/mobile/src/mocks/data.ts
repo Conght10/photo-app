@@ -2,7 +2,13 @@
  * Dữ liệu GIẢ cho phát triển UI trước khi nối Supabase. Không phải dữ liệu khách thật.
  * Thời gian tạo tương đối so với lúc mở app để màn "Hôm nay" luôn có nội dung.
  */
-import type { AvailabilityRule, OwnerClient, OwnerPackage, OwnerProfile } from '@/data/types';
+import type {
+  AvailabilityRule,
+  OwnerClient,
+  OwnerPackage,
+  OwnerProfile,
+  ShootCategory,
+} from '@/data/types';
 import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
 
 const HOUR = 3_600_000;
@@ -16,7 +22,17 @@ export const mockProfile: OwnerProfile = {
   slugChangedAt: null,
   pushEnabled: false,
   plan: 'free',
+  notifyTomorrow: true,
+  notifyNewReviews: true,
 };
+
+/** Thể loại giả (khớp một phần seed `shoot_categories`). */
+export const mockCategories: ShootCategory[] = [
+  { id: 1, name: 'Chân dung' },
+  { id: 2, name: 'Cặp đôi' },
+  { id: 3, name: 'Gia đình' },
+  { id: 5, name: 'Kỷ yếu' },
+];
 
 export const mockPackages: OwnerPackage[] = [
   {

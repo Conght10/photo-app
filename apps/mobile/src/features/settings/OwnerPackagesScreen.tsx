@@ -1,29 +1,49 @@
 import { computeDepositVnd, formatVnd } from '@shotbook/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ownerStore, usePackages, useStoreStatus } from '@/data/store';
-import type { OwnerPackage } from '@/data/types';
+import type { OwnerPackage, ShootCategory } from '@/data/types';
 import { formatDuration, formatPackageMeta } from '@/lib/datetime';
 import { formatMoneyInput } from '@/lib/money-input';
 import { Banner } from '@/ui/Banner';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ListGroup, ListRow } from '@/ui/ListRow';
-import { MoneyField } from '@/ui/MoneyField';
 import { EmptyState, ErrorState, Skeleton } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
-import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
 import { spacing } from '@/ui/tokens';
 import { ownerSettingsStrings as s } from './owner-strings';
+import { PackageEditor } from './PackageEditor';
 import { validatePackage, type PackageErrors, type PackageFields } from './owner-validation';
 
-const blank: PackageFields = { name: '', price: '', duration: '60', deposit: '30' };
+const blank: PackageFields = {
+  name: '',
+  price: '',
+  duration: '60',
+  deposit: '30',
+  categoryId: '',
+  photoCount: '',
+  locationCount: '',
+  deliveryDays: '',
+  extras: '',
+};
 const digits = (value: string) => value.replace(/\D/g, '');
 const asInt = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+
+const durationHint = (fields: PackageFields) => {
+  const minutes = asInt(fields.duration);
+  return minutes !== null && minutes >= 15 && minutes <= 960 ? formatDuration(minutes) : undefined;
+};
+const depositHint = (fields: PackageFields) => {
+  const price = asInt(digits(fields.price));
+  const percent = asInt(fields.deposit);
+  return price !== null && price > 0 && percent !== null && percent >= 1 && percent <= 100
+    ? s.depositHint(formatVnd(computeDepositVnd(price, percent)))
+    : undefined;
+};
 
 const header = { back: true, eyebrow: commonStrings.tabs.settings, title: s.packagesTitle } as const;
 
@@ -38,6 +58,18 @@ export function OwnerPackagesScreen() {
   const [saving, setSaving] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [categories, setCategories] = useState<ShootCategory[]>([]);
+
+  // Danh mục thể loại (RLS: chỉ hàng active). Lỗi tải → bỏ phần chọn thể loại, không chặn lưu gói.
+  useEffect(() => {
+    let alive = true;
+    void ownerStore.listCategories().then((r) => {
+      if (alive && r.ok) setCategories(r.value);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const begin = (item?: OwnerPackage) => {
     setEditing(item ?? null);
@@ -48,6 +80,11 @@ export function OwnerPackagesScreen() {
             price: formatMoneyInput(String(item.priceVnd)),
             duration: String(item.durationMin),
             deposit: String(item.depositPercent),
+            categoryId: item.includes?.categoryId == null ? '' : String(item.includes.categoryId),
+            photoCount: item.includes?.photoCount == null ? '' : String(item.includes.photoCount),
+            locationCount: item.includes?.locationCount == null ? '' : String(item.includes.locationCount),
+            deliveryDays: item.includes?.deliveryDays == null ? '' : String(item.includes.deliveryDays),
+            extras: (item.includes?.extras ?? []).join('\n'),
           }
         : blank,
     );
@@ -123,7 +160,14 @@ export function OwnerPackagesScreen() {
       {failed ? <Banner tone="danger" text={s.saveError} /> : null}
       {editor ? (
         <>
-          <PackageEditor fields={fields} errors={errors} setFields={setFields} />
+          <PackageEditor
+            fields={fields}
+            errors={errors}
+            categories={categories}
+            setFields={setFields}
+            depositHint={depositHint(fields)}
+            durationHint={durationHint(fields)}
+          />
           {editing ? (
             <View style={styles.archive}>
               <Button
@@ -161,63 +205,6 @@ export function OwnerPackagesScreen() {
         onCancel={() => setConfirmArchive(false)}
       />
     </Screen>
-  );
-}
-
-function PackageEditor({
-  fields,
-  errors,
-  setFields,
-}: {
-  fields: PackageFields;
-  errors: PackageErrors;
-  setFields: (next: PackageFields) => void;
-}) {
-  const update = (key: keyof PackageFields, value: string) =>
-    setFields({ ...fields, [key]: value });
-  const price = asInt(digits(fields.price));
-  const minutes = asInt(fields.duration);
-  const percent = asInt(fields.deposit);
-  const durationHint =
-    minutes !== null && minutes >= 15 && minutes <= 960 ? formatDuration(minutes) : undefined;
-  const depositHint =
-    price !== null && price > 0 && percent !== null && percent >= 1 && percent <= 100
-      ? s.depositHint(formatVnd(computeDepositVnd(price, percent)))
-      : undefined;
-  return (
-    <Card>
-      <TextField
-        label={s.name}
-        value={fields.name}
-        onChangeText={(v) => update('name', v)}
-        error={errors.name ?? null}
-        maxLength={80}
-      />
-      <MoneyField
-        label={s.price}
-        value={fields.price}
-        onChangeValue={(formatted) => update('price', formatted)}
-        error={errors.price ?? null}
-      />
-      <TextField
-        label={s.duration}
-        value={fields.duration}
-        onChangeText={(v) => update('duration', v)}
-        error={errors.duration ?? null}
-        keyboardType="number-pad"
-        numeric
-        {...(durationHint ? { hint: durationHint } : {})}
-      />
-      <TextField
-        label={s.deposit}
-        value={fields.deposit}
-        onChangeText={(v) => update('deposit', v)}
-        error={errors.deposit ?? null}
-        keyboardType="number-pad"
-        numeric
-        {...(depositHint ? { hint: depositHint } : {})}
-      />
-    </Card>
   );
 }
 

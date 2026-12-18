@@ -14,6 +14,9 @@ export const settingsStrings = {
   notifications: 'Thông báo',
   notificationsOff: 'Đang tắt · bật để nhận tin lịch mới',
   notificationsOn: 'Đang bật',
+  notifyTomorrow: 'Nhắc lịch ngày mai',
+  notifyTomorrowValue: 'Báo lúc 18:00 hôm trước',
+  notifyPrefError: 'Chưa lưu được lựa chọn. Kiểm tra kết nối rồi thử lại.',
   /** Kết quả khi bấm "Thông báo" (data/push-device.ts) */
   push: {
     enabled:

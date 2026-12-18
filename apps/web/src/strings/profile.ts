@@ -3,6 +3,7 @@ export const profileStrings = {
   hours: (min: number) => `${String(min / 60).replace('.', ',')} giờ`,
   noDeposit: 'Không cần cọc — thợ xác nhận lịch trực tiếp',
   deposit: 'Cọc',
+  includesLabel: 'Gói gồm',
   emptyPackages: 'Thợ chưa mở lịch đặt.',
   contact: 'Liên hệ qua Zalo',
   cancellation: 'Chính sách huỷ',

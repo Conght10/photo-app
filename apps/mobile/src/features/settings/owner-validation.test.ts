@@ -30,3 +30,43 @@ describe('owner management validation', () => {
     ])).toBeNull();
   });
 });
+
+describe('validatePackage — "gồm gì" (docs/28 §2.5, BR-42/43)', () => {
+  const base = { name: 'A', price: '1000', duration: '60', deposit: '30' };
+
+  it('keeps old-style packages valid: blank fields mean "not noted"', () => {
+    const r = validatePackage(base);
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.value.includes).toEqual({
+      categoryId: null,
+      photoCount: null,
+      locationCount: null,
+      deliveryDays: null,
+      extras: [],
+    });
+  });
+
+  it('parses counts, category and extras (one per line, blanks dropped)', () => {
+    const r = validatePackage({
+      ...base,
+      categoryId: '3',
+      photoCount: '30',
+      locationCount: '1',
+      deliveryDays: '0',
+      extras: 'Tặng 1 ảnh in\n\n  Trang phục 2 bộ ',
+    });
+    expect(r.ok && r.value.includes).toEqual({
+      categoryId: 3,
+      photoCount: 30,
+      locationCount: 1,
+      deliveryDays: 0,
+      extras: ['Tặng 1 ảnh in', 'Trang phục 2 bộ'],
+    });
+  });
+
+  it('reports errors on the right field and never allows 0 photos', () => {
+    const r = validatePackage({ ...base, photoCount: '0', locationCount: '6', deliveryDays: '61', extras: 'gọi 0901 234 567' });
+    expect(r.ok).toBe(false);
+    expect(!r.ok && Object.keys(r.errors).sort()).toEqual(['deliveryDays', 'extras', 'locationCount', 'photoCount']);
+  });
+});

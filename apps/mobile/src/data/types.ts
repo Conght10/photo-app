@@ -1,4 +1,4 @@
-import type { BookingStatus } from '@shotbook/shared';
+import type { BookingStatus, PackageIncludes } from '@shotbook/shared';
 import type { ManualBookingDraft } from '@/features/booking/manual-booking-form';
 import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
 
@@ -13,6 +13,9 @@ export type OwnerProfile = {
   slugChangedAt: string | null;
   pushEnabled: boolean;
   plan: 'free' | 'pro';
+  /** Tuỳ chọn push (docs/28 §2.16): nhắc lịch ngày mai, có đánh giá mới. Mặc định bật. */
+  notifyTomorrow: boolean;
+  notifyNewReviews: boolean;
 };
 
 export type OwnerClient = { id: string; name: string; phone: string; privateNote: string | null };
@@ -23,7 +26,12 @@ export type OwnerPackage = {
   priceVnd: number;
   durationMin: number;
   depositPercent: number;
+  /** "Gói gồm" (docs/28 §2.5); thiếu = gói cũ chưa ghi (BR-43). */
+  includes?: PackageIncludes;
 };
+
+/** Thể loại chụp (`shoot_categories`, chỉ hàng active). */
+export type ShootCategory = { id: number; name: string };
 
 /** weekday 0 = CN; giờ "HH:MM" theo múi giờ của hồ sơ. */
 export type AvailabilityRule = { weekday: number; start: string; end: string };
@@ -65,6 +73,7 @@ export type PackageInput = {
   priceVnd: number;
   durationMin: number;
   depositPercent: number;
+  includes?: PackageIncludes;
 };
 
 export type ClientUpdateInput = { id: string; name: string; phone: string; note: string | null };
@@ -84,6 +93,10 @@ export interface OwnerRepository {
   createFirstPackage(input: FirstPackageInput): Promise<Result>;
   /** Tạo/sửa gói (ghi thẳng bảng packages nhờ RLS; giá cọc vẫn do server tính lại, BR-01). */
   savePackage(input: PackageInput): Promise<Result>;
+  /** Thể loại đang dùng được, để chọn ở M13. */
+  listCategories(): Promise<Result<ShootCategory[]>>;
+  /** Bật/tắt push nhắc ngày mai / đánh giá mới (ghi thẳng cột profiles.notify_*, docs/28 §2.16). */
+  setNotifyPrefs(prefs: { notifyTomorrow?: boolean; notifyNewReviews?: boolean }): Promise<Result>;
   /** Ẩn gói (active=false); booking cũ giữ nguyên snapshot tên/giá. */
   archivePackage(id: string): Promise<Result>;
   /** Thay toàn bộ giờ rảnh theo tuần. Mỗi ngày tối đa vài khoảng, end > start, không chồng nhau. */

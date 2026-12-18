@@ -65,6 +65,8 @@ export function toOwnerProfile(
     slugChangedAt: r.slug_changed_at,
     pushEnabled: opts.pushEnabled,
     plan: r.plan === 'pro' ? 'pro' : 'free',
+    notifyTomorrow: r.notify_tomorrow,
+    notifyNewReviews: r.notify_new_reviews,
   };
 }
 

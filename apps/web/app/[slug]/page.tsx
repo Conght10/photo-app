@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatVnd } from '@shotbook/shared';
+import { formatIncludesLines, formatVnd, parseIncludes } from '@shotbook/shared';
 import { loadProfile } from '../../src/server/queries';
 import { profileStrings as s } from '../../src/strings/profile';
 
@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 const footerLink =
   'inline-flex min-h-touch items-center underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
+
+const includesLines = (raw: unknown) => formatIncludesLines(parseIncludes(raw));
 
 function initials(name: string): string {
   return name
@@ -83,6 +85,16 @@ export default async function PhotographerPage({ params }: Params) {
               </div>
               {item.description ? (
                 <p className="text-sm font-medium text-neutral-600">{item.description}</p>
+              ) : null}
+              {includesLines(item.includes).length > 0 ? (
+                <ul
+                  aria-label={s.includesLabel}
+                  className="list-disc pl-5 text-sm font-medium text-neutral-600"
+                >
+                  {includesLines(item.includes).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
               ) : null}
               <p className="font-display text-xl tracking-[-0.01em] tabular-nums">
                 {formatVnd(item.priceVnd)} · {s.hours(item.durationMin)}
