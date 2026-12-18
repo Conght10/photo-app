@@ -104,6 +104,31 @@ describe('mock repository: sửa/xoá khách (M8)', () => {
     });
   });
 
+  it('reports a phone that belongs to a deleted (hidden) client with its own error', async () => {
+    const m = createMockRepository();
+    m.replace({ bookings: [] });
+    expect((await m.repo.deleteClient('c1')).ok).toBe(true);
+    expect(
+      await m.repo.updateClient({ id: 'c2', name: 'Lê Minh', phone: '+84912345678', note: null }),
+    ).toEqual({ ok: false, error: 'PHONE_OF_DELETED_CLIENT' });
+    // Tạo lịch mới với SĐT đó hồi sinh khách → SĐT đó thuộc khách còn sống (PHONE_TAKEN)
+    const created = await m.repo.createManualBooking({
+      client: { kind: 'new', name: 'Bảo mới', phone: '+84912345678' },
+      packageId: 'p1',
+      packageName: 'Gói',
+      durationMin: 60,
+      totalVnd: 1_000_000,
+      depositVnd: 0,
+      paidVnd: 0,
+      startsAt: '2027-01-05T02:00:00.000Z',
+      endsAt: '2027-01-05T03:00:00.000Z',
+    });
+    expect(created.ok).toBe(true);
+    expect(
+      await m.repo.updateClient({ id: 'c2', name: 'Lê Minh', phone: '+84912345678', note: null }),
+    ).toEqual({ ok: false, error: 'PHONE_TAKEN' });
+  });
+
   it('blocks deleting a client with unfinished bookings, allows it otherwise', async () => {
     const { repo, snapshot, replace } = createMockRepository();
     expect(await repo.deleteClient('c1')).toEqual({ ok: false, error: 'CLIENT_HAS_ACTIVE_BOOKING' });
@@ -157,5 +182,33 @@ describe('mock repository: đổi slug / xoá tài khoản (BF-12, BF-13)', () =
     expect(r.ok && r.value.publicToken).not.toBe(before);
     expect(snapshot().bookings.find((b) => b.id === 'k7m2q9')?.publicToken).toBe(r.ok && r.value.publicToken);
     expect(await repo.rotateBookingToken('missing')).toEqual({ ok: false, error: 'NOT_FOUND' });
+  });
+
+  it('BF-04: cancelled/expired bookings cannot rotate their token (server rule)', async () => {
+    const { repo, replace, snapshot } = createMockRepository();
+    const b = snapshot().bookings.find((x) => x.id === 'k7m2q9');
+    if (!b) throw new Error('seed');
+    replace({ bookings: [{ ...b, status: 'cancelled' }] });
+    expect(await repo.rotateBookingToken('k7m2q9')).toEqual({ ok: false, error: 'INVALID_TRANSITION' });
+    replace({ bookings: [{ ...b, status: 'completed' }] });
+    expect((await repo.rotateBookingToken('k7m2q9')).ok).toBe(true);
+  });
+
+  it('setAvailability rejects an invalid batch and keeps the old rules (atomic)', async () => {
+    const { repo, snapshot } = createMockRepository();
+    const before = snapshot().availability;
+    expect(
+      await repo.setAvailability([
+        { weekday: 1, start: '09:00', end: '12:00' },
+        { weekday: 1, start: '11:00', end: '14:00' },
+      ]),
+    ).toEqual({ ok: false, error: 'VALIDATION' });
+    expect(await repo.setAvailability([{ weekday: 2, start: '10:00', end: '09:00' }])).toEqual({
+      ok: false,
+      error: 'VALIDATION',
+    });
+    expect(snapshot().availability).toEqual(before);
+    expect((await repo.setAvailability([{ weekday: 2, start: '09:00', end: '12:00' }])).ok).toBe(true);
+    expect(snapshot().availability).toEqual([{ weekday: 2, start: '09:00', end: '12:00' }]);
   });
 });

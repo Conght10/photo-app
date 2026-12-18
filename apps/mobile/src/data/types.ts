@@ -44,6 +44,7 @@ export type RepoError =
   | 'SLUG_UNAVAILABLE'
   | 'SLUG_COOLDOWN'
   | 'PHONE_TAKEN'
+  | 'PHONE_OF_DELETED_CLIENT'
   | 'CLIENT_HAS_ACTIVE_BOOKING'
   | 'REAUTH_REQUIRED'
   | 'SLOT_TAKEN'
@@ -102,7 +103,8 @@ export interface OwnerRepository {
   /** BF-04: tạo lại token trang khách (/b/<token>); link cũ ngừng mở được. Trả token mới để chia sẻ. */
   rotateBookingToken(id: string): Promise<Result<{ publicToken: string }>>;
   createManualBooking(input: ManualBookingInput): Promise<Result<{ bookingId: string }>>;
-  /** M8: sửa tên/SĐT/ghi chú khách (ghi thẳng bảng clients nhờ RLS). SĐT trùng khách khác → PHONE_TAKEN. */
+  /** M8: sửa tên/SĐT/ghi chú khách (ghi thẳng bảng clients nhờ RLS). SĐT trùng khách khác → PHONE_TAKEN;
+   * trùng khách đã xoá mềm (đang ẩn, unique vẫn tính) → PHONE_OF_DELETED_CLIENT. */
   updateClient(input: ClientUpdateInput): Promise<Result>;
   /** M8: xoá mềm khách (deleted_at). Còn lịch chưa kết thúc → CLIENT_HAS_ACTIVE_BOOKING. */
   deleteClient(id: string): Promise<Result>;

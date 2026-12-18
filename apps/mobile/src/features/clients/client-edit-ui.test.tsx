@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { mockData } from '@/data/store';
+import { mockData, ownerStore } from '@/data/store';
 import { ClientDetailScreen } from './ClientDetailScreen';
 
 jest.mock('expo-router', () => ({
@@ -51,6 +51,19 @@ describe('ClientDetailScreen › sửa khách (M8)', () => {
     expect(
       screen.getByText('Số điện thoại này đang là của một khách khác trong danh sách của bạn.'),
     ).toBeTruthy();
+  });
+
+  it('explains a phone that belongs to a deleted client (distinct from another live client)', async () => {
+    mockData.replace({ bookings: [] });
+    await act(async () => {
+      await ownerStore.deleteClient('c3');
+    });
+    await openEdit();
+    await fireEvent.changeText(screen.getByLabelText('Số điện thoại'), '0909123456');
+    await fireEvent.press(screen.getByText('Lưu thay đổi'));
+    await act(async () => {});
+    expect(screen.getByText(/thuộc một khách bạn đã xoá trước đó/)).toBeTruthy();
+    expect(mockData.snapshot().clients.find((c) => c.id === 'c1')?.phone).toBe('+84912345678');
   });
 
   it('blocks deleting a client who still has unfinished bookings', async () => {

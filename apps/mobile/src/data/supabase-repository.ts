@@ -187,20 +187,12 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
     },
 
     async setAvailability(rules) {
-      try {
-        // Xoá rồi chèn lại; lỗi giữa chừng thì load() lần sau cho thấy trạng thái thật.
-        const del = await db.from('availability_rules').delete().not('id', 'is', null);
-        if (del.error) return { ok: false, error: 'NETWORK' };
-        if (!rules.length) return { ok: true, value: undefined };
-        const ins = await db
-          .from('availability_rules')
-          .insert(rules.map((r) => ({ weekday: r.weekday, start_time: r.start, end_time: r.end })));
-        if (ins.error)
-          return { ok: false, error: ins.error.code === '23514' ? 'VALIDATION' : 'NETWORK' };
-        return { ok: true, value: undefined };
-      } catch {
-        return { ok: false, error: 'NETWORK' };
-      }
+      // Một RPC = một giao dịch: sai thì giờ rảnh cũ giữ nguyên.
+      return done(
+        await rpc(db, 'owner_set_availability', {
+          p_rules: rules.map((r) => ({ weekday: r.weekday, start: r.start, end: r.end })),
+        }),
+      );
     },
 
     async setDayOff(day, off) {
@@ -262,7 +254,16 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         // 23505 = unique (owner_id, phone); 23514 = check_violation
         if (res.error) {
           const code = res.error.code;
-          return { ok: false, error: code === '23505' ? 'PHONE_TAKEN' : code === '23514' ? 'VALIDATION' : 'NETWORK' };
+          if (code === '23505') {
+            // Unique tính cả khách đã xoá mềm (đang ẩn): báo riêng để thợ không bối rối.
+            const hidden = await db
+              .from('clients')
+              .select('id', { count: 'exact', head: true })
+              .eq('phone', phone)
+              .not('deleted_at', 'is', null);
+            return { ok: false, error: !hidden.error && hidden.count ? 'PHONE_OF_DELETED_CLIENT' : 'PHONE_TAKEN' };
+          }
+          return { ok: false, error: code === '23514' ? 'VALIDATION' : 'NETWORK' };
         }
         return res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
       } catch {

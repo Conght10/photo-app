@@ -52,6 +52,8 @@ export const commonStrings = {
     SLUG_UNAVAILABLE: 'Link này đã có người dùng. Thử link khác.',
     SLUG_COOLDOWN: 'Link đặt lịch chỉ đổi được 30 ngày một lần. Bạn thử lại sau nhé.',
     PHONE_TAKEN: 'Số điện thoại này đang là của một khách khác trong danh sách của bạn.',
+    PHONE_OF_DELETED_CLIENT:
+      'Số điện thoại này thuộc một khách bạn đã xoá trước đó. Dùng số khác, hoặc tạo lịch mới với số này để khôi phục khách đó.',
     CLIENT_HAS_ACTIVE_BOOKING:
       'Khách này còn lịch chưa kết thúc. Hoàn thành hoặc huỷ các lịch đó trước khi xoá.',
     REAUTH_REQUIRED: 'Nhập mã gửi qua email để xác nhận đây là bạn.',

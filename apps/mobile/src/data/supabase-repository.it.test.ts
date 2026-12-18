@@ -129,6 +129,9 @@ run('Supabase repository (integration)', () => {
       { weekday: 1, start: '08:00', end: '12:00' },
       { weekday: 1, start: '13:00', end: '17:00' },
     ]);
+    // Lô sai (chồng giờ) bị từ chối, giờ cũ giữ nguyên (RPC atomic)
+    expect(await repo.setAvailability([{ weekday: 2, start: '08:00', end: '12:00' }, { weekday: 2, start: '11:00', end: '14:00' }])).toEqual({ ok: false, error: 'VALIDATION' });
+    expect((await repo.load())?.availability).toHaveLength(2);
     const day = new Date(Date.now() + 10 * 86_400_000 + 7 * 3600_000).toISOString().slice(0, 10);
     expect((await repo.setDayOff(day, true)).ok).toBe(true);
     expect((await repo.load())?.timeOffDays.has(day)).toBe(true);

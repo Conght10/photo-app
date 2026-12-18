@@ -7,6 +7,7 @@ import {
   slugCooldownDaysLeft,
   slugSchema,
 } from '@shotbook/shared';
+import { validateAvailability } from '@/features/settings/owner-validation';
 import type { OwnerBooking } from '@/lib/booking-model';
 import {
   mockAvailability,
@@ -45,6 +46,8 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
   let db = seed();
   /** Mô phỏng BR-12: lần xác nhận lại gần nhất đã quá 10 phút → RPC nhạy cảm trả REAUTH_REQUIRED. */
   let reauthRequired = false;
+  /** SĐT của khách đã xoá mềm: unique thật vẫn tính, tạo lịch mới với SĐT này hồi sinh khách (migration A3). */
+  const deletedPhones = new Set<string>();
   const patchBooking = (id: string, patch: Partial<OwnerBooking>) => {
     db = { ...db, bookings: db.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
   };
@@ -78,6 +81,8 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       return ok;
     },
     async setAvailability(rules) {
+      // Giống RPC owner_set_availability: sai thì giữ nguyên bản cũ.
+      if (validateAvailability(rules) !== null) return fail('VALIDATION');
       db = { ...db, availability: [...rules] };
       return ok;
     },
@@ -149,7 +154,10 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       return ok;
     },
     async rotateBookingToken(id) {
-      if (!db.bookings.some((x) => x.id === id)) return fail('NOT_FOUND');
+      const target = db.bookings.find((x) => x.id === id);
+      if (!target) return fail('NOT_FOUND');
+      // Giống RPC: lịch đã huỷ/hết hạn không còn gì để thu hồi.
+      if (target.status === 'cancelled' || target.status === 'expired') return fail('INVALID_TRANSITION');
       const publicToken = newId('t').padEnd(32, '0');
       patchBooking(id, { publicToken });
       return { ok: true, value: { publicToken } } as const;
@@ -157,6 +165,7 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
     async updateClient({ id, name, phone, note }) {
       if (!db.clients.some((c) => c.id === id)) return fail('NOT_FOUND');
       if (db.clients.some((c) => c.id !== id && c.phone === phone)) return fail('PHONE_TAKEN');
+      if (deletedPhones.has(phone)) return fail('PHONE_OF_DELETED_CLIENT');
       db = {
         ...db,
         clients: db.clients.map((c) => (c.id === id ? { ...c, name, phone, privateNote: note } : c)),
@@ -167,6 +176,8 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       if (!db.clients.some((c) => c.id === id)) return fail('NOT_FOUND');
       if (db.bookings.some((b) => b.clientId === id && isOccupying(b.status)))
         return fail('CLIENT_HAS_ACTIVE_BOOKING');
+      const gone = db.clients.find((c) => c.id === id);
+      if (gone) deletedPhones.add(gone.phone);
       db = { ...db, clients: db.clients.filter((c) => c.id !== id) };
       return ok;
     },
@@ -213,6 +224,7 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
           privateNote: null,
         };
         if (!db.clients.includes(client)) db = { ...db, clients: [...db.clients, client] };
+        deletedPhones.delete(phone);
       }
       if (!client) return fail('NOT_FOUND');
       const id = newId('m');
@@ -259,6 +271,7 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
     /** Chỉ dùng trong test. */
     reset() {
       db = seed();
+      deletedPhones.clear();
     },
     snapshot: () => db,
   };

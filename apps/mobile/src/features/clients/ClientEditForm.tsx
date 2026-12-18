@@ -66,7 +66,7 @@ export function ClientEditForm({
     const r = await ownerStore.updateClient({ id: client.id, ...v.value });
     setBusy(false);
     if (!r.ok) {
-      if (r.error === 'PHONE_TAKEN') setErrors({ phone: 'INVALID' });
+      if (r.error === 'PHONE_TAKEN' || r.error === 'PHONE_OF_DELETED_CLIENT') setErrors({ phone: 'INVALID' });
       setSaveError(commonStrings.repoErrors[r.error]);
       return;
     }
