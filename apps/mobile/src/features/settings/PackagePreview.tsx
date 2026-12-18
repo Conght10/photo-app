@@ -42,6 +42,7 @@ export function PackagePreview({ fields }: { fields: PackageFields }) {
     <LivePreview label={s.previewLabel}>
       <PackageCard
         name={fields.name.trim() || s.previewNamePlaceholder}
+        {...(fields.description?.trim() ? { description: fields.description.trim() } : {})}
         includes={fieldsToIncludes(fields)}
         durationLabel={minutes !== null && minutes >= 15 ? formatDuration(minutes) : null}
         priceLabel={validPrice ? formatVnd(price) : s.previewNoPrice}

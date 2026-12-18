@@ -5,7 +5,6 @@ import {
   isInclusionsComplete,
 } from '@shotbook/shared';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { ownerStore, usePackages, useStoreStatus } from '@/data/store';
 import type { OwnerPackage, ShootCategory } from '@/data/types';
 import { formatDuration, formatPackageMeta } from '@/lib/datetime';
@@ -13,14 +12,12 @@ import { formatMoneyInput } from '@/lib/money-input';
 import { Banner } from '@/ui/Banner';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
-import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { EmptyState, ErrorState, Skeleton } from '@/ui/QueryView';
 import { Screen } from '@/ui/Screen';
 import { Tag } from '@/ui/Tag';
 import { useToast } from '@/ui/Toast';
 import { commonStrings } from '@/ui/strings';
-import { spacing } from '@/ui/tokens';
 import { ownerSettingsStrings as s } from './owner-strings';
 import { PackageEditor } from './PackageEditor';
 import { validatePackage, type PackageErrors, type PackageFields } from './owner-validation';
@@ -35,6 +32,8 @@ const blank: PackageFields = {
   locationCount: '',
   deliveryDays: '',
   extras: '',
+  description: '',
+  active: true,
 };
 const digits = (value: string) => value.replace(/\D/g, '');
 const asInt = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
@@ -62,8 +61,6 @@ export function OwnerPackagesScreen() {
   const [errors, setErrors] = useState<PackageErrors>({});
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [confirmArchive, setConfirmArchive] = useState(false);
-  const [archiving, setArchiving] = useState(false);
   const [categories, setCategories] = useState<ShootCategory[]>([]);
 
   // Danh mục thể loại (RLS: chỉ hàng active). Lỗi tải → bỏ phần chọn thể loại, không chặn lưu gói.
@@ -91,6 +88,8 @@ export function OwnerPackagesScreen() {
             locationCount: item.includes?.locationCount == null ? '' : String(item.includes.locationCount),
             deliveryDays: item.includes?.deliveryDays == null ? '' : String(item.includes.deliveryDays),
             extras: (item.includes?.extras ?? []).join('\n'),
+            description: item.description ?? '',
+            active: item.active !== false,
           }
         : blank,
     );
@@ -116,18 +115,6 @@ export function OwnerPackagesScreen() {
       toast.show(s.saved);
     } else setFailed(true);
   };
-  const archive = async () => {
-    if (!editing) return;
-    setArchiving(true);
-    const r = await ownerStore.archivePackage(editing.id);
-    setArchiving(false);
-    setConfirmArchive(false);
-    if (r.ok) {
-      setEditing(false);
-      toast.show(s.archived);
-    } else setFailed(true);
-  };
-
   if (status === 'loading' || status === 'idle') {
     return (
       <Screen {...header}>
@@ -174,16 +161,6 @@ export function OwnerPackagesScreen() {
             depositHint={depositHint(fields)}
             durationHint={durationHint(fields)}
           />
-          {editing ? (
-            <View style={styles.archive}>
-              <Button
-                label={s.archive}
-                variant="dangerText"
-                compact
-                onPress={() => setConfirmArchive(true)}
-              />
-            </View>
-          ) : null}
         </>
       ) : packages.length === 0 ? (
         <EmptyState text={s.emptyPackages} />
@@ -195,28 +172,15 @@ export function OwnerPackagesScreen() {
               label={item.name}
               value={formatPackageMeta(item)}
               onPress={() => begin(item)}
-              {...(isInclusionsComplete(item.includes ?? EMPTY_INCLUDES)
-                ? {}
-                : { trailing: <Tag label={s.notNoted} /> })}
+              {...(item.active === false
+                ? { trailing: <Tag label={s.inactiveTag} /> }
+                : isInclusionsComplete(item.includes ?? EMPTY_INCLUDES)
+                  ? {}
+                  : { trailing: <Tag label={s.notNoted} /> })}
             />
           ))}
         </ListGroup>
       )}
-      <ConfirmDialog
-        visible={confirmArchive}
-        title={s.archiveTitle}
-        body={s.archiveBody}
-        confirmLabel={s.confirmArchive}
-        cancelLabel={s.cancel}
-        tone="danger"
-        loading={archiving}
-        onConfirm={() => void archive()}
-        onCancel={() => setConfirmArchive(false)}
-      />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  archive: { alignItems: 'center', paddingTop: spacing[2] },
-});

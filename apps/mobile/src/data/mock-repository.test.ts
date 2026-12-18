@@ -224,6 +224,18 @@ describe('mock repository: gói gồm gì + tuỳ chọn thông báo (docs/28 §
     expect(cats.ok && cats.value.length).toBeGreaterThan(0);
   });
 
+  it('keeps the package (not deleting it) when archived and stores description/active', async () => {
+    const { repo, snapshot } = createMockRepository();
+    await repo.savePackage({ name: 'H', priceVnd: 1000, durationMin: 60, depositPercent: 30, description: 'Mô tả', active: true });
+    const saved = snapshot().packages.find((p) => p.name === 'H');
+    if (!saved) throw new Error('missing');
+    expect(saved).toMatchObject({ description: 'Mô tả', active: true });
+    await repo.savePackage({ id: saved.id, name: 'H', priceVnd: 1000, durationMin: 60, depositPercent: 30, active: false });
+    expect(snapshot().packages.find((p) => p.id === saved.id)).toMatchObject({ active: false, description: 'Mô tả' });
+    await repo.archivePackage(saved.id);
+    expect(snapshot().packages.find((p) => p.id === saved.id)?.active).toBe(false);
+  });
+
   it('toggles notify prefs independently', async () => {
     const { repo, snapshot } = createMockRepository();
     await repo.setNotifyPrefs({ notifyTomorrow: false });

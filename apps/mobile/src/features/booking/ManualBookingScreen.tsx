@@ -78,7 +78,8 @@ export function ManualBookingScreen({ nowMs = Date.now() }: { nowMs?: number }) 
   const today = epochToLocalDate(nowMs, DEFAULT_TZ);
   const bookingsState = useBookings();
   const existing = bookingsState.status === 'success' ? bookingsState.data : NO_BOOKINGS;
-  const packages = usePackages();
+  const allPackages = usePackages();
+  const packages = useMemo(() => allPackages.filter((p) => p.active !== false), [allPackages]);
   const clients = useClients();
   const rules = useAvailability();
   const isDayOff = useIsDayOff();

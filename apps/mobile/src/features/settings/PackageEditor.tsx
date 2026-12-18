@@ -4,6 +4,7 @@ import { Card } from '@/ui/Card';
 import { Choice } from '@/ui/Choice';
 import { MoneyField } from '@/ui/MoneyField';
 import { Stepper } from '@/ui/Stepper';
+import { Switch } from '@/ui/Switch';
 import { TextField } from '@/ui/TextField';
 import { Body, SectionHeader } from '@/ui/Text';
 import { ownerSettingsStrings as s } from './owner-strings';
@@ -54,6 +55,20 @@ export function PackageEditor({
             onChange={(v) => update('categoryId', fields.categoryId === v ? '' : v)}
           />
         ) : null}
+        <TextField
+          label={s.description}
+          value={fields.description ?? ''}
+          onChangeText={(v) => update('description', v)}
+          error={errors.description ?? null}
+          multiline
+          hint={s.descriptionHint((fields.description ?? '').length)}
+        />
+        <Switch
+          label={s.activeLabel}
+          description={fields.active === false ? s.activeOff : s.activeOn}
+          value={fields.active !== false}
+          onValueChange={(v) => setFields({ ...fields, active: v })}
+        />
       </Card>
       <Card>
         <SectionHeader>{s.groupPrice}</SectionHeader>

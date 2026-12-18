@@ -19,6 +19,9 @@ export type PackageFields = {
   locationCount?: string;
   deliveryDays?: string;
   extras?: string;
+  /** "Mô tả cho khách" (tuỳ chọn, ≤ 500 ký tự) và công tắc "Đang nhận đặt" (thiếu = bật). */
+  description?: string;
+  active?: boolean;
 };
 export type PackageErrors = Partial<Record<keyof PackageFields, string>>;
 
@@ -39,6 +42,7 @@ const includesErrorMessage: Record<IncludesError, string> = {
   EXTRAS_CONTACT: s.formExtrasContactError,
 };
 const integer = (value: string) => /^\d+$/.test(value.trim()) ? Number(value.trim()) : NaN;
+export const DESCRIPTION_MAX = 500;
 
 export function validatePackage(fields: PackageFields) {
   const errors: PackageErrors = {};
@@ -69,9 +73,22 @@ export function validatePackage(fields: PackageFields) {
     const field = includesErrorField[code];
     errors[field] ??= includesErrorMessage[code];
   }
+  const description = (fields.description ?? '').trim();
+  if (description.length > DESCRIPTION_MAX) errors.description = s.formDescriptionError;
   return Object.keys(errors).length
     ? { ok: false as const, errors }
-    : { ok: true as const, value: { name, priceVnd, durationMin, depositPercent, includes } };
+    : {
+        ok: true as const,
+        value: {
+          name,
+          priceVnd,
+          durationMin,
+          depositPercent,
+          includes,
+          description,
+          active: fields.active ?? true,
+        },
+      };
 }
 
 const toMinutes = (time: string) => {

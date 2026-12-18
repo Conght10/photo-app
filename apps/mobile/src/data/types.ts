@@ -28,6 +28,10 @@ export type OwnerPackage = {
   depositPercent: number;
   /** "Gói gồm" (docs/28 §2.5); thiếu = gói cũ chưa ghi (BR-43). */
   includes?: PackageIncludes;
+  /** "Mô tả cho khách" (≤ 500 ký tự); thiếu = chưa viết. */
+  description?: string;
+  /** Đang nhận đặt (packages.active); thiếu = true. false = khách không thấy gói. */
+  active?: boolean;
 };
 
 /** Thể loại chụp (`shoot_categories`, chỉ hàng active). */
@@ -74,6 +78,8 @@ export type PackageInput = {
   durationMin: number;
   depositPercent: number;
   includes?: PackageIncludes;
+  description?: string;
+  active?: boolean;
 };
 
 export type ClientUpdateInput = { id: string; name: string; phone: string; note: string | null };
