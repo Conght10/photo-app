@@ -1,987 +1,591 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-  public: {
-    Tables: {
-      abuse_reports: {
-        Row: {
-          closed_at: string | null;
-          created_at: string;
-          detail: string | null;
-          id: string;
-          reason: string;
-          reporter_contact: string | null;
-          status: string;
-          target_owner_id: string | null;
-          target_slug: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          closed_at?: string | null;
-          created_at?: string;
-          detail?: string | null;
-          id?: string;
-          reason: string;
-          reporter_contact?: string | null;
-          status?: string;
-          target_owner_id?: string | null;
-          target_slug: string;
-        };
-        Update: {
-          closed_at?: string | null;
-          created_at?: string;
-          detail?: string | null;
-          id?: string;
-          reason?: string;
-          reporter_contact?: string | null;
-          status?: string;
-          target_owner_id?: string | null;
-          target_slug?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'abuse_reports_target_owner_id_fkey';
-            columns: ['target_owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      audit_log: {
-        Row: {
-          action: string;
-          actor: string;
-          actor_id: string | null;
-          created_at: string;
-          data: NonNullable<Json>;
-          id: number;
-          reason: string | null;
-          subject_owner_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          action: string;
-          actor: string;
-          actor_id?: string | null;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          id?: never;
-          reason?: string | null;
-          subject_owner_id?: string | null;
-        };
-        Update: {
-          action?: string;
-          actor?: string;
-          actor_id?: string | null;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          id?: never;
-          reason?: string | null;
-          subject_owner_id?: string | null;
-        };
-        Relationships: [];
-      };
-      availability_rules: {
-        Row: {
-          end_time: string;
-          id: string;
-          owner_id: string;
-          start_time: string;
-          weekday: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          end_time: string;
-          id?: string;
-          owner_id?: string;
-          start_time: string;
-          weekday: number;
-        };
-        Update: {
-          end_time?: string;
-          id?: string;
-          owner_id?: string;
-          start_time?: string;
-          weekday?: number;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'availability_rules_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      booking_events: {
-        Row: {
-          actor: string;
-          booking_id: string;
-          created_at: string;
-          data: NonNullable<Json>;
-          event: string;
-          from_status: string | null;
-          id: number;
-          owner_id: string;
-          to_status: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          actor: string;
-          booking_id: string;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          event: string;
-          from_status?: string | null;
-          id?: never;
-          owner_id: string;
-          to_status?: string | null;
-        };
-        Update: {
-          actor?: string;
-          booking_id?: string;
-          created_at?: string;
-          data?: NonNullable<Json>;
-          event?: string;
-          from_status?: string | null;
-          id?: never;
-          owner_id?: string;
-          to_status?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'booking_events_booking_id_fkey';
-            columns: ['booking_id'];
-            isOneToOne: false;
-            referencedRelation: 'bookings';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'booking_events_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      bookings: {
-        Row: {
-          anonymized_at: string | null;
-          cancel_reason: string | null;
-          client_claimed_paid_at: string | null;
-          client_id: string;
-          client_name: string;
-          client_phone: string;
-          created_at: string;
-          deleted_at: string | null;
-          deposit_code: string;
-          deposit_vnd: number;
-          ends_at: string;
-          hold_expires_at: string | null;
-          hold_extended: boolean;
-          id: string;
-          location: string | null;
-          note: string | null;
-          owner_id: string;
-          package_id: string | null;
-          package_name: string;
-          privacy_ack_at: string | null;
-          privacy_version: string | null;
-          public_token: string;
-          source: string;
-          starts_at: string;
-          status: string;
-          total_vnd: number;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          anonymized_at?: string | null;
-          cancel_reason?: string | null;
-          client_claimed_paid_at?: string | null;
-          client_id: string;
-          client_name: string;
-          client_phone: string;
-          created_at?: string;
-          deleted_at?: string | null;
-          deposit_code?: string;
-          deposit_vnd: number;
-          ends_at: string;
-          hold_expires_at?: string | null;
-          hold_extended?: boolean;
-          id?: string;
-          location?: string | null;
-          note?: string | null;
-          owner_id: string;
-          package_id?: string | null;
-          package_name: string;
-          privacy_ack_at?: string | null;
-          privacy_version?: string | null;
-          public_token?: string;
-          source: string;
-          starts_at: string;
-          status: string;
-          total_vnd: number;
-          updated_at?: string;
-        };
-        Update: {
-          anonymized_at?: string | null;
-          cancel_reason?: string | null;
-          client_claimed_paid_at?: string | null;
-          client_id?: string;
-          client_name?: string;
-          client_phone?: string;
-          created_at?: string;
-          deleted_at?: string | null;
-          deposit_code?: string;
-          deposit_vnd?: number;
-          ends_at?: string;
-          hold_expires_at?: string | null;
-          hold_extended?: boolean;
-          id?: string;
-          location?: string | null;
-          note?: string | null;
-          owner_id?: string;
-          package_id?: string | null;
-          package_name?: string;
-          privacy_ack_at?: string | null;
-          privacy_version?: string | null;
-          public_token?: string;
-          source?: string;
-          starts_at?: string;
-          status?: string;
-          total_vnd?: number;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'bookings_client_id_fkey';
-            columns: ['client_id'];
-            isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'bookings_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'bookings_package_id_fkey';
-            columns: ['package_id'];
-            isOneToOne: false;
-            referencedRelation: 'packages';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      clients: {
-        Row: {
-          created_at: string;
-          deleted_at: string | null;
-          email: string | null;
-          id: string;
-          name: string;
-          note: string | null;
-          owner_id: string;
-          phone: string;
-          updated_at: string;
-          zalo: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          deleted_at?: string | null;
-          email?: string | null;
-          id?: string;
-          name: string;
-          note?: string | null;
-          owner_id?: string;
-          phone: string;
-          updated_at?: string;
-          zalo?: string | null;
-        };
-        Update: {
-          created_at?: string;
-          deleted_at?: string | null;
-          email?: string | null;
-          id?: string;
-          name?: string;
-          note?: string | null;
-          owner_id?: string;
-          phone?: string;
-          updated_at?: string;
-          zalo?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'clients_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      device_tokens: {
-        Row: {
-          created_at: string;
-          expo_token: string;
-          id: string;
-          last_seen_at: string;
-          platform: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          expo_token: string;
-          id?: string;
-          last_seen_at?: string;
-          platform: string;
-          user_id: string;
-        };
-        Update: {
-          created_at?: string;
-          expo_token?: string;
-          id?: string;
-          last_seen_at?: string;
-          platform?: string;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'device_tokens_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      notifications_outbox: {
-        Row: {
-          attempts: number;
-          created_at: string;
-          dedupe_key: string | null;
-          id: number;
-          kind: string;
-          last_error: string | null;
-          next_attempt_at: string;
-          payload: NonNullable<Json>;
-          sent_at: string | null;
-          status: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          attempts?: number;
-          created_at?: string;
-          dedupe_key?: string | null;
-          id?: never;
-          kind: string;
-          last_error?: string | null;
-          next_attempt_at?: string;
-          payload: NonNullable<Json>;
-          sent_at?: string | null;
-          status?: string;
-          user_id: string;
-        };
-        Update: {
-          attempts?: number;
-          created_at?: string;
-          dedupe_key?: string | null;
-          id?: never;
-          kind?: string;
-          last_error?: string | null;
-          next_attempt_at?: string;
-          payload?: NonNullable<Json>;
-          sent_at?: string | null;
-          status?: string;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'notifications_outbox_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      packages: {
-        Row: {
-          active: boolean;
-          created_at: string;
-          deposit_percent: number;
-          description: string | null;
-          duration_min: number;
-          id: string;
-          name: string;
-          owner_id: string;
-          price_vnd: number;
-          sort_order: number;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          active?: boolean;
-          created_at?: string;
-          deposit_percent?: number;
-          description?: string | null;
-          duration_min: number;
-          id?: string;
-          name: string;
-          owner_id?: string;
-          price_vnd: number;
-          sort_order?: number;
-          updated_at?: string;
-        };
-        Update: {
-          active?: boolean;
-          created_at?: string;
-          deposit_percent?: number;
-          description?: string | null;
-          duration_min?: number;
-          id?: string;
-          name?: string;
-          owner_id?: string;
-          price_vnd?: number;
-          sort_order?: number;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'packages_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      payments: {
-        Row: {
-          amount_vnd: number;
-          booking_id: string;
-          confirmed_at: string;
-          id: string;
-          kind: string;
-          note: string | null;
-          owner_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          amount_vnd: number;
-          booking_id: string;
-          confirmed_at?: string;
-          id?: string;
-          kind: string;
-          note?: string | null;
-          owner_id: string;
-        };
-        Update: {
-          amount_vnd?: number;
-          booking_id?: string;
-          confirmed_at?: string;
-          id?: string;
-          kind?: string;
-          note?: string | null;
-          owner_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'payments_booking_id_fkey';
-            columns: ['booking_id'];
-            isOneToOne: false;
-            referencedRelation: 'bookings';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'payments_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      profiles: {
-        Row: {
-          accepted_terms_at: string;
-          avatar_url: string | null;
-          bank_account_name: string | null;
-          bank_account_no: string | null;
-          bank_bin: string | null;
-          bank_updated_at: string | null;
-          bio: string | null;
-          buffer_min: number;
-          cancel_policy: string | null;
-          created_at: string;
-          deleted_at: string | null;
-          display_name: string;
-          hold_hours: number;
-          id: string;
-          max_pending_holds: number;
-          min_notice_hours: number;
-          phone: string | null;
-          plan: string;
-          plan_until: string | null;
-          slug: string;
-          slug_changed_at: string | null;
-          status: string;
-          status_reason: string | null;
-          terms_version: string;
-          timezone: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          accepted_terms_at: string;
-          avatar_url?: string | null;
-          bank_account_name?: string | null;
-          bank_account_no?: string | null;
-          bank_bin?: string | null;
-          bank_updated_at?: string | null;
-          bio?: string | null;
-          buffer_min?: number;
-          cancel_policy?: string | null;
-          created_at?: string;
-          deleted_at?: string | null;
-          display_name: string;
-          hold_hours?: number;
-          id: string;
-          max_pending_holds?: number;
-          min_notice_hours?: number;
-          phone?: string | null;
-          plan?: string;
-          plan_until?: string | null;
-          slug: string;
-          slug_changed_at?: string | null;
-          status?: string;
-          status_reason?: string | null;
-          terms_version: string;
-          timezone?: string;
-          updated_at?: string;
-        };
-        Update: {
-          accepted_terms_at?: string;
-          avatar_url?: string | null;
-          bank_account_name?: string | null;
-          bank_account_no?: string | null;
-          bank_bin?: string | null;
-          bank_updated_at?: string | null;
-          bio?: string | null;
-          buffer_min?: number;
-          cancel_policy?: string | null;
-          created_at?: string;
-          deleted_at?: string | null;
-          display_name?: string;
-          hold_hours?: number;
-          id?: string;
-          max_pending_holds?: number;
-          min_notice_hours?: number;
-          phone?: string | null;
-          plan?: string;
-          plan_until?: string | null;
-          slug?: string;
-          slug_changed_at?: string | null;
-          status?: string;
-          status_reason?: string | null;
-          terms_version?: string;
-          timezone?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
-      rate_limits: {
-        Row: {
-          count: number;
-          key: string;
-          window_start: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          count: number;
-          key: string;
-          window_start: string;
-        };
-        Update: {
-          count?: number;
-          key?: string;
-          window_start?: string;
-        };
-        Relationships: [];
-      };
-      reserved_slugs: {
-        Row: {
-          slug: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          slug: string;
-        };
-        Update: {
-          slug?: string;
-        };
-        Relationships: [];
-      };
-      slug_history: {
-        Row: {
-          old_slug: string;
-          owner_id: string;
-          released_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          old_slug: string;
-          owner_id: string;
-          released_at?: string;
-        };
-        Update: {
-          old_slug?: string;
-          owner_id?: string;
-          released_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'slug_history_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      subscriptions: {
-        Row: {
-          amount_vnd: number;
-          created_at: string;
-          id: string;
-          owner_id: string | null;
-          paid_at: string;
-          period_end: string;
-          period_start: string;
-          plan: string;
-          reference: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          amount_vnd: number;
-          created_at?: string;
-          id?: string;
-          owner_id?: string | null;
-          paid_at: string;
-          period_end: string;
-          period_start: string;
-          plan: string;
-          reference?: string | null;
-        };
-        Update: {
-          amount_vnd?: number;
-          created_at?: string;
-          id?: string;
-          owner_id?: string | null;
-          paid_at?: string;
-          period_end?: string;
-          period_start?: string;
-          plan?: string;
-          reference?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'subscriptions_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      time_off: {
-        Row: {
-          ends_at: string;
-          id: string;
-          owner_id: string;
-          reason: string | null;
-          starts_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          ends_at: string;
-          id?: string;
-          owner_id?: string;
-          reason?: string | null;
-          starts_at: string;
-        };
-        Update: {
-          ends_at?: string;
-          id?: string;
-          owner_id?: string;
-          reason?: string | null;
-          starts_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'time_off_owner_id_fkey';
-            columns: ['owner_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      admin_close_report: {
-        Args: { p_reason: string; p_report_id: string; p_status: string };
-        Returns: Json;
-      };
-      admin_export_owner_data: { Args: { p_owner: string; p_reason: string }; Returns: Json };
-      admin_require_reason: { Args: { p_reason: string }; Returns: undefined };
-      admin_set_plan: {
-        Args: {
-          p_amount_vnd: number;
-          p_owner: string;
-          p_reason: string;
-          p_reference: string;
-          p_until: string;
-        };
-        Returns: Json;
-      };
-      admin_suspend_profile: { Args: { p_owner: string; p_reason: string }; Returns: Json };
-      admin_unsuspend_profile: { Args: { p_owner: string; p_reason: string }; Returns: Json };
-      compute_deposit_vnd: { Args: { p_pct: number; p_total: number }; Returns: number };
-      gen_deposit_code: { Args: Record<PropertyKey, never>; Returns: string };
-      gen_public_token: { Args: Record<PropertyKey, never>; Returns: string };
-      is_occupying: { Args: { p_status: string }; Returns: boolean };
-      owner_cancel_pending_bulk: { Args: { p_since: string }; Returns: Json };
-      owner_change_slug: { Args: { p_slug: string }; Returns: Json };
-      owner_check_slug: { Args: { p_slug: string }; Returns: Json };
-      owner_complete_onboarding: {
-        Args: { p_display_name: string; p_slug: string; p_terms_version: string };
-        Returns: Json;
-      };
-      owner_create_manual_booking: {
-        Args: {
-          p_client: Json;
-          p_client_id: string;
-          p_custom: Json;
-          p_location?: string;
-          p_note?: string;
-          p_package_id: string;
-          p_paid_deposit_vnd?: number;
-          p_starts_at: string;
-        };
-        Returns: Json;
-      };
-      owner_record_balance: { Args: { p_amount_vnd: number; p_booking_id: string }; Returns: Json };
-      owner_register_device: { Args: { p_platform: string; p_token: string }; Returns: Json };
-      owner_request_account_deletion: { Args: Record<PropertyKey, never>; Returns: Json };
-      owner_reschedule_booking: {
-        Args: { p_booking_id: string; p_new_starts_at: string };
-        Returns: Json;
-      };
-      owner_rotate_booking_token: { Args: { p_booking_id: string }; Returns: Json };
-      owner_set_booking_status: {
-        Args: {
-          p_amount_vnd?: number;
-          p_booking_id: string;
-          p_note?: string;
-          p_refund_vnd?: number;
-          p_to: string;
-        };
-        Returns: Json;
-      };
-      owner_update_bank: {
-        Args: { p_account_name: string; p_account_no: string; p_bin: string };
-        Returns: Json;
-      };
-      public_claim_paid: { Args: { p_token: string }; Returns: Json };
-      public_create_booking: {
-        Args: {
-          p_client: Json;
-          p_location: string;
-          p_note: string;
-          p_package_id: string;
-          p_privacy_version: string;
-          p_slug: string;
-          p_starts_at: string;
-        };
-        Returns: Json;
-      };
-      public_get_booking: { Args: { p_token: string }; Returns: Json };
-      public_get_busy: { Args: { p_from: string; p_slug: string; p_to: string }; Returns: Json };
-      public_get_profile: { Args: { p_slug: string }; Returns: Json };
-      public_report_profile: {
-        Args: { p_contact: string; p_detail: string; p_reason: string; p_slug: string };
-        Returns: Json;
-      };
-      recently_authenticated: { Args: { p_minutes?: number }; Returns: boolean };
-      rpc_error: { Args: { p_code: string }; Returns: Json };
-      system_anonymize: { Args: Record<PropertyKey, never>; Returns: number };
-      system_claim_notifications: { Args: { p_limit?: number }; Returns: Json };
-      system_complete_notifications: {
-        Args: { p_invalid_tokens?: Json; p_results: Json };
-        Returns: number;
-      };
-      system_dispatch_notifications: { Args: Record<PropertyKey, never>; Returns: boolean };
-      system_downgrade_plans: { Args: Record<PropertyKey, never>; Returns: number };
-      system_enqueue_hold_expiring: { Args: Record<PropertyKey, never>; Returns: number };
-      system_enqueue_pending_reminders: { Args: Record<PropertyKey, never>; Returns: number };
-      system_enqueue_tomorrow_reminders: { Args: Record<PropertyKey, never>; Returns: number };
-      system_expire_holds: { Args: { p_owner?: string }; Returns: number };
-      system_hard_delete: { Args: Record<PropertyKey, never>; Returns: number };
-      system_purge: { Args: Record<PropertyKey, never>; Returns: Json };
-      system_rate_limit: {
-        Args: { p_key: string; p_limit: number; p_window_seconds: number };
-        Returns: boolean;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "abuse_reports": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"detail": string | null,"id": string,"reason": string,"reporter_contact": string | null,"status": string,"target_owner_id": string | null,"target_slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"id"?: string,"reason": string,"reporter_contact"?: string | null,"status"?: string,"target_owner_id"?: string | null,"target_slug": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"id"?: string,"reason"?: string,"reporter_contact"?: string | null,"status"?: string,"target_owner_id"?: string | null,"target_slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "abuse_reports_target_owner_id_fkey"
+      columns: ["target_owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor": string,"actor_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": number,"reason": string | null,"subject_owner_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor": string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor"?: string,"actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"id"?: never,"reason"?: string | null,"subject_owner_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"availability_rules": {
+                  Row: {
+                    "end_time": string,"id": string,"owner_id": string,"start_time": string,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "end_time": string,"id"?: string,"owner_id"?: string,"start_time": string,"weekday": number
+                  }
+                  Update: {
+                    "end_time"?: string,"id"?: string,"owner_id"?: string,"start_time"?: string,"weekday"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "availability_rules_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"booking_events": {
+                  Row: {
+                    "actor": string,"booking_id": string,"created_at": string,"data": NonNullable<Json>,"event": string,"from_status": string | null,"id": number,"owner_id": string,"to_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"booking_id": string,"created_at"?: string,"data"?: NonNullable<Json>,"event": string,"from_status"?: string | null,"id"?: never,"owner_id": string,"to_status"?: string | null
+                  }
+                  Update: {
+                    "actor"?: string,"booking_id"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"event"?: string,"from_status"?: string | null,"id"?: never,"owner_id"?: string,"to_status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "booking_events_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_events_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bookings": {
+                  Row: {
+                    "anonymized_at": string | null,"cancel_reason": string | null,"client_claimed_paid_at": string | null,"client_id": string,"client_name": string,"client_phone": string,"created_at": string,"deleted_at": string | null,"deposit_code": string,"deposit_vnd": number,"ends_at": string,"hold_expires_at": string | null,"hold_extended": boolean,"id": string,"location": string | null,"note": string | null,"owner_id": string,"package_id": string | null,"package_name": string,"privacy_ack_at": string | null,"privacy_version": string | null,"public_token": string,"source": string,"starts_at": string,"status": string,"total_vnd": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymized_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id": string,"client_name": string,"client_phone": string,"created_at"?: string,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd": number,"ends_at": string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id": string,"package_id"?: string | null,"package_name": string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"source": string,"starts_at": string,"status": string,"total_vnd": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "anonymized_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id"?: string,"client_name"?: string,"client_phone"?: string,"created_at"?: string,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd"?: number,"ends_at"?: string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id"?: string,"package_id"?: string | null,"package_name"?: string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"source"?: string,"starts_at"?: string,"status"?: string,"total_vnd"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_package_id_fkey"
+      columns: ["package_id"]
+isOneToOne: false
+      referencedRelation: "packages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clients": {
+                  Row: {
+                    "created_at": string,"deleted_at": string | null,"email": string | null,"id": string,"name": string,"note": string | null,"owner_id": string,"phone": string,"updated_at": string,"zalo": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"id"?: string,"name": string,"note"?: string | null,"owner_id"?: string,"phone": string,"updated_at"?: string,"zalo"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"id"?: string,"name"?: string,"note"?: string | null,"owner_id"?: string,"phone"?: string,"updated_at"?: string,"zalo"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clients_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"device_tokens": {
+                  Row: {
+                    "created_at": string,"expo_token": string,"id": string,"last_seen_at": string,"platform": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expo_token": string,"id"?: string,"last_seen_at"?: string,"platform": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expo_token"?: string,"id"?: string,"last_seen_at"?: string,"platform"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications_outbox": {
+                  Row: {
+                    "attempts": number,"audience": string,"created_at": string,"dedupe_key": string | null,"id": number,"kind": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"sent_at": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"audience"?: string,"created_at"?: string,"dedupe_key"?: string | null,"id"?: never,"kind": string,"last_error"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"sent_at"?: string | null,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"audience"?: string,"created_at"?: string,"dedupe_key"?: string | null,"id"?: never,"kind"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"sent_at"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"packages": {
+                  Row: {
+                    "active": boolean,"created_at": string,"deposit_percent": number,"description": string | null,"duration_min": number,"id": string,"name": string,"owner_id": string,"price_vnd": number,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"deposit_percent"?: number,"description"?: string | null,"duration_min": number,"id"?: string,"name": string,"owner_id"?: string,"price_vnd": number,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"deposit_percent"?: number,"description"?: string | null,"duration_min"?: number,"id"?: string,"name"?: string,"owner_id"?: string,"price_vnd"?: number,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "packages_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_vnd": number,"booking_id": string,"confirmed_at": string,"id": string,"kind": string,"note": string | null,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_vnd": number,"booking_id": string,"confirmed_at"?: string,"id"?: string,"kind": string,"note"?: string | null,"owner_id": string
+                  }
+                  Update: {
+                    "amount_vnd"?: number,"booking_id"?: string,"confirmed_at"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "accepted_terms_at": string,"avatar_url": string | null,"bank_account_name": string | null,"bank_account_no": string | null,"bank_bin": string | null,"bank_updated_at": string | null,"bio": string | null,"buffer_min": number,"cancel_policy": string | null,"created_at": string,"deleted_at": string | null,"display_name": string,"hold_hours": number,"id": string,"max_pending_holds": number,"min_notice_hours": number,"phone": string | null,"plan": string,"plan_until": string | null,"slug": string,"slug_changed_at": string | null,"status": string,"status_reason": string | null,"terms_version": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_terms_at": string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"hold_hours"?: number,"id": string,"max_pending_holds"?: number,"min_notice_hours"?: number,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug": string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_terms_at"?: string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"hold_hours"?: number,"id"?: string,"max_pending_holds"?: number,"min_notice_hours"?: number,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug"?: string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "count": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count": number,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "count"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reserved_slugs": {
+                  Row: {
+                    "slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "slug": string
+                  }
+                  Update: {
+                    "slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"slug_history": {
+                  Row: {
+                    "old_slug": string,"owner_id": string,"released_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "old_slug": string,"owner_id": string,"released_at"?: string
+                  }
+                  Update: {
+                    "old_slug"?: string,"owner_id"?: string,"released_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "slug_history_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"subscriptions": {
+                  Row: {
+                    "amount_vnd": number,"created_at": string,"id": string,"owner_id": string | null,"paid_at": string,"period_end": string,"period_start": string,"plan": string,"reference": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_vnd": number,"created_at"?: string,"id"?: string,"owner_id"?: string | null,"paid_at": string,"period_end": string,"period_start": string,"plan": string,"reference"?: string | null
+                  }
+                  Update: {
+                    "amount_vnd"?: number,"created_at"?: string,"id"?: string,"owner_id"?: string | null,"paid_at"?: string,"period_end"?: string,"period_start"?: string,"plan"?: string,"reference"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"time_off": {
+                  Row: {
+                    "ends_at": string,"id": string,"owner_id": string,"reason": string | null,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ends_at": string,"id"?: string,"owner_id"?: string,"reason"?: string | null,"starts_at": string
+                  }
+                  Update: {
+                    "ends_at"?: string,"id"?: string,"owner_id"?: string,"reason"?: string | null,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_off_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "admin_close_report":
+{ Args: { "p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
+                           },
+"admin_export_owner_data":
+{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"admin_require_reason":
+{ Args: { "p_reason": string }; Returns: undefined
+                           },
+"admin_set_plan":
+{ Args: { "p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
+                           },
+"admin_suspend_profile":
+{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"admin_unsuspend_profile":
+{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"compute_deposit_vnd":
+{ Args: { "p_pct": number,"p_total": number }; Returns: number
+                           },
+"gen_deposit_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"gen_public_token":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"is_occupying":
+{ Args: { "p_status": string }; Returns: boolean
+                           },
+"owner_cancel_pending_bulk":
+{ Args: { "p_since": string }; Returns: Json
+                           },
+"owner_change_slug":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"owner_check_slug":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"owner_complete_onboarding":
+{ Args: { "p_display_name": string,"p_slug": string,"p_terms_version": string }; Returns: Json
+                           },
+"owner_create_manual_booking":
+{ Args: { "p_client": Json,"p_client_id": string,"p_custom": Json,"p_location"?: string,"p_note"?: string,"p_package_id": string,"p_paid_deposit_vnd"?: number,"p_starts_at": string }; Returns: Json
+                           },
+"owner_record_balance":
+{ Args: { "p_amount_vnd": number,"p_booking_id": string }; Returns: Json
+                           },
+"owner_register_device":
+{ Args: { "p_platform": string,"p_token": string }; Returns: Json
+                           },
+"owner_request_account_deletion":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"owner_reschedule_booking":
+{ Args: { "p_booking_id": string,"p_new_starts_at": string }; Returns: Json
+                           },
+"owner_rotate_booking_token":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
+"owner_set_booking_status":
+{ Args: { "p_amount_vnd"?: number,"p_booking_id": string,"p_note"?: string,"p_refund_vnd"?: number,"p_to": string }; Returns: Json
+                           },
+"owner_update_bank":
+{ Args: { "p_account_name": string,"p_account_no": string,"p_bin": string }; Returns: Json
+                           },
+"public_claim_paid":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"public_create_booking":
+{ Args: { "p_client": Json,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_starts_at": string }; Returns: Json
+                           },
+"public_get_booking":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"public_get_busy":
+{ Args: { "p_from": string,"p_slug": string,"p_to": string }; Returns: Json
+                           },
+"public_get_profile":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"public_report_profile":
+{ Args: { "p_contact": string,"p_detail": string,"p_reason": string,"p_slug": string }; Returns: Json
+                           },
+"recently_authenticated":
+{ Args: { "p_minutes"?: number }; Returns: boolean
+                           },
+"rpc_error":
+{ Args: { "p_code": string }; Returns: Json
+                           },
+"system_anonymize":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_claim_notifications":
+{ Args: { "p_limit"?: number }; Returns: Json
+                           },
+"system_complete_notifications":
+{ Args: { "p_invalid_tokens"?: Json,"p_results": Json }; Returns: number
+                           },
+"system_dispatch_notifications":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"system_downgrade_plans":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_enqueue_hold_expiring":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_enqueue_pending_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_enqueue_tomorrow_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_expire_holds":
+{ Args: { "p_owner"?: string }; Returns: number
+                           },
+"system_hard_delete":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_purge":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"system_rate_limit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never) = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
-      Row: infer R;
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
-      }
-      ? R
-      : never
-    : never;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Insert: infer I;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
-      }
-      ? I
-      : never
-    : never;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Update: infer U;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
-      }
-      ? U
-      : never
-    : never;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
-  public: {
-    Enums: {},
-  },
-} as const;
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const
