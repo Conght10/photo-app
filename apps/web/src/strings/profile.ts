@@ -8,6 +8,7 @@ export const profileStrings = {
   cancellation: 'Chính sách huỷ',
   report: 'Báo cáo trang này',
   terms: 'Điều khoản',
+  privacy: 'Quyền riêng tư',
   choose: 'Chọn gói',
   book: 'Đặt lịch',
   fromPrice: 'Từ',

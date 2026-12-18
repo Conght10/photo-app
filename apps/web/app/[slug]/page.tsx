@@ -21,6 +21,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+const footerLink =
+  'inline-flex min-h-touch items-center underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
+
 function initials(name: string): string {
   return name
     .trim()
@@ -101,8 +104,15 @@ export default async function PhotographerPage({ params }: Params) {
           </p>
         </details>
         <footer className="mt-6 flex flex-wrap gap-4 px-3 text-sm font-medium text-neutral-600">
-          <span>{s.report}</span>
-          <span>{s.terms}</span>
+          <Link href={`/${slug}/bao-cao`} className={footerLink}>
+            {s.report}
+          </Link>
+          <Link href="/dieu-khoan" className={footerLink}>
+            {s.terms}
+          </Link>
+          <Link href="/chinh-sach-rieng-tu" className={footerLink}>
+            {s.privacy}
+          </Link>
         </footer>
       </main>
 

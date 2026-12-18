@@ -8,6 +8,8 @@ export const RATE_LIMITS = {
   bookingPhone: { limit: 5, windowS: 86_400 },
   bookingViewIp: { limit: 60, windowS: 60 },
   claimToken: { limit: 5, windowS: 3600 },
+  icsIp: { limit: 30, windowS: 60 },
+  reportIp: { limit: 5, windowS: 86_400 },
 } as const;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

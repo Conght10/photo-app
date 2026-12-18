@@ -100,6 +100,19 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
             </>
           ) : null}
 
+          {booking.status === 'confirmed' && d ? (
+            <section className="card-soft p-4">
+              <a
+                href={`/api/public/bookings/${encodeURIComponent(token)}/ics`}
+                download
+                className="inline-flex min-h-touch items-center justify-center rounded-pill bg-ink px-6 font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:bg-inkPressed"
+              >
+                {s.addToCalendar}
+              </a>
+              <p className="mt-2 text-sm font-medium text-neutral-600">{s.addToCalendarHint}</p>
+            </section>
+          ) : null}
+
           {d?.cancelPolicy ? (
             <details className="card-soft p-4">
               <summary className="min-h-touch cursor-pointer font-bold">{s.cancelPolicy}</summary>

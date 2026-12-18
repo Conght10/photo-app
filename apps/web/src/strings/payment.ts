@@ -24,6 +24,8 @@ export const paymentStrings = {
   claimRateLimited: 'Bạn đã báo nhiều lần. Thợ sẽ kiểm tra, đợi một chút nhé.',
   claimTooLate: 'Lịch này không còn chờ cọc. Tải lại trang để xem trạng thái mới.',
   cancelPolicy: 'Chính sách huỷ',
+  addToCalendar: 'Thêm vào lịch',
+  addToCalendarHint: 'Tải file .ics để thêm lịch chụp vào lịch trên điện thoại.',
   contact: 'Liên hệ thợ:',
   noCustody: 'Bạn chuyển khoản thẳng cho thợ — Shotbook không giữ tiền.',
   status: {
