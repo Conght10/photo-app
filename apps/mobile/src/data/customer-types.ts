@@ -6,6 +6,7 @@ import type {
   SlotsByDate,
   TrustLevel,
 } from '@shotbook/shared';
+import type { CustomerSocialRepository } from './customer-social-types';
 
 // Một nguồn duy nhất ở packages/shared (constants.ts, errors.ts); re-export cho UI hiện có.
 export type { HoldLimitScope, TrustLevel };
@@ -114,6 +115,8 @@ export type PhotographerPage = {
   packages: PublicPackage[];
   /** Trang của chính người đang xem (thợ xem như khách): ẩn PriceBar, `FORBIDDEN` khi đặt. */
   isSelf: boolean;
+  /** Khách đang đăng nhập đã lưu thợ này. Vắng = chưa biết/chưa đăng nhập → coi như chưa lưu. */
+  saved?: boolean;
 };
 
 export type SlotsQuery = {
@@ -224,10 +227,12 @@ export type CustomerBooking = {
   events: CustomerBookingEvent[];
   canReview: boolean;
   reviewed: boolean;
+  /** Khách đã bấm "Đã chụp xong" (customer_mark_shoot_happened); vắng/null = chưa. */
+  shootMarkedAt?: string | null;
 };
 
 // ---------------------------------------------------------------- repository
-export interface CustomerRepository {
+export interface CustomerRepository extends CustomerSocialRepository {
   /** `customer_ensure_profile` — idempotent; không ghi đè tên đã có. */
   ensureProfile(input: EnsureProfileInput): Promise<CustomerResult<CustomerMe>>;
   /** `customer_get_me` — ACCOUNT_REQUIRED nếu chưa có hồ sơ khách. */

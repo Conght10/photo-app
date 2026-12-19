@@ -30,6 +30,21 @@ export function signInHref(reason: SignInReason, returnTo: string): string {
 }
 
 /**
+ * Cổng đăng nhập cho hành động cần tài khoản (lưu thợ, viết đánh giá, báo cáo): chưa vào → mở K4 với `returnTo`
+ * (sau khi đăng nhập quay lại đúng màn, khách bấm lại hành động); đã vào → chạy hành động.
+ */
+export function runGated(
+  out: boolean,
+  reason: SignInReason,
+  returnTo: string,
+  push: (href: string) => void,
+  action: () => void,
+): void {
+  if (out) push(signInHref(reason, returnTo));
+  else action();
+}
+
+/**
  * Bản nháp K3 giữ ở bộ nhớ tiến trình (chứa SĐT → không ghi đĩa, không log). Xoá khi giữ lịch xong, đăng xuất
  * hoặc thoát K3 có xác nhận. Google OAuth rời app nhưng không giết tiến trình; hết hạn giữ khi app bị đóng (Q2).
  */

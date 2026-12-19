@@ -29,7 +29,7 @@ export const customerScreenStrings = {
     eyebrow: 'ĐÃ LƯU',
     title: 'Thợ bạn đã lưu',
     signedOut: 'Đăng nhập để xem thợ bạn đã lưu.',
-    empty: 'Tính năng lưu thợ sẽ có trong bản tới.',
+    empty: 'Bạn chưa lưu thợ nào. Chạm hình trái tim ở trang thợ để lưu lại xem sau.',
   },
   // K2
   profile: {

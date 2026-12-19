@@ -23,8 +23,12 @@ import { VerifiedBadge } from '@/ui/VerifiedBadge';
 import { backdrop, color, spacing, text } from '@/ui/tokens';
 import { Collapse } from './Collapse';
 import { PackagesSection } from './PackagesSection';
+import { ReviewsSection } from './ReviewsSection';
+import { useReportSheet } from './ReportSheet';
+import { socialStrings } from './social-strings';
 import { customerScreenStrings } from './strings';
 import { useCustomerQuery } from './use-customer-query';
+import { useSaveToggle } from './use-save-toggle';
 
 const s = customerScreenStrings.profile;
 
@@ -74,6 +78,8 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
   // Context (không phải hook) để không vỡ khi chưa có SafeAreaProvider (test).
   const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const selected = page.packages.find((p) => p.id === selectedId);
+  const { saved, toggle } = useSaveToggle(page.slug, page.saved ?? false);
+  const report = useReportSheet(`/p/${page.slug}`, page.displayName);
   const area = areaLabel(page.regions);
   const cheapest = page.packages.reduce<number | null>(
     (min, p) => (min === null || p.priceVnd < min ? p.priceVnd : min),
@@ -99,7 +105,17 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
           topInset={topInset}
         >
           <PhotoButton action="back" accessibilityLabel={s.back} onPress={onBack} />
-          <PhotoButton action="share" accessibilityLabel={s.shareA11y} onPress={share} />
+          <View style={styles.heroActions}>
+            {page.isSelf ? null : (
+              <PhotoButton
+                action="favorite"
+                selected={saved}
+                accessibilityLabel={saved ? socialStrings.save.unsave : socialStrings.save.save}
+                onPress={toggle}
+              />
+            )}
+            <PhotoButton action="share" accessibilityLabel={s.shareA11y} onPress={share} />
+          </View>
         </CoverHero>
         <OverlaySheet>
           {page.isSelf ? <Banner tone="info" text={s.selfBanner} /> : null}
@@ -161,16 +177,24 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
             )}
           </View>
           <View style={styles.section}>
-            <Text style={text.cardTitle}>{s.reviewsTitle}</Text>
-            <Text style={[text.secondary, styles.muted]}>{s.noReviews}</Text>
+            <ReviewsSection slug={page.slug} name={page.displayName} />
           </View>
           <Collapse title={s.cancelTitle}>
             <Text style={[text.body, styles.muted]}>
               {page.cancelPolicy ?? s.cancelFallback(page.displayName)}
             </Text>
           </Collapse>
+          {page.isSelf ? null : (
+            <Button
+              variant="ghost"
+              compact
+              label={customerScreenStrings.detail.reportProfile}
+              onPress={() => report.ask({ type: 'photographer', slug: page.slug })}
+            />
+          )}
         </OverlaySheet>
       </ScrollView>
+      {report.element}
       {showBar ? (
         selected ? (
           <PriceBar amountVnd={selected.priceVnd} actionLabel={s.book} onAction={book} />
@@ -192,6 +216,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: backdrop.cream.solid },
   center: { flex: 1, justifyContent: 'center' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  heroActions: { flexDirection: 'row', gap: spacing[2] },
   identityText: { flex: 1, gap: 4 },
   trust: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], flexWrap: 'wrap' },
   bio: { gap: spacing[1] },

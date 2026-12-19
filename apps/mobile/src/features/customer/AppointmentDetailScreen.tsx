@@ -7,7 +7,6 @@ import type { CustomerBooking } from '@/data/customer-types';
 import { callPhone } from '@/features/booking/contact';
 import { formatMoment, formatWhen } from '@/lib/datetime';
 import type { QueryState } from '@/lib/query-state';
-import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
@@ -22,7 +21,9 @@ import { SectionHeader } from '@/ui/Text';
 import { color, text } from '@/ui/tokens';
 import { View } from 'react-native';
 import { Collapse } from './Collapse';
+import { DetailBottomBar } from './DetailBottomBar';
 import { eventText, hasContact, todoFor } from './detail-view';
+import { useReportSheet } from './ReportSheet';
 import { customerScreenStrings } from './strings';
 import { useCustomerQuery } from './use-customer-query';
 
@@ -47,14 +48,15 @@ export function AppointmentDetailScreen({ id }: { id: string }) {
     query.status === 'success' ? { status: 'success', data: query.data } : { status: query.status };
   return (
     <QueryView state={state} onRetry={query.reload}>
-      {(b) => <Detail b={b} />}
+      {(b) => <Detail b={b} reload={query.reload} />}
     </QueryView>
   );
 }
 
-function Detail({ b }: { b: CustomerBooking }) {
+function Detail({ b, reload }: { b: CustomerBooking; reload: () => void }) {
   const todo = todoFor(b);
   const name = b.photographer.displayName;
+  const report = useReportSheet(`/appointments/${b.bookingId}`, name);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/appointments'));
   return (
     <Screen
@@ -64,16 +66,10 @@ function Detail({ b }: { b: CustomerBooking }) {
       headerExtra={
         <StatusChip status={b.status} claimed={b.clientClaimedPaid} audience="customer" />
       }
-      {...(todo.action === 'pay'
+      {...(todo.action
         ? {
             bottomBar: (
-              <BottomBar>
-                <Button
-                  size="lg"
-                  label={s.pay}
-                  onPress={() => router.push(`/pay/${b.bookingId}`)}
-                />
-              </BottomBar>
+              <DetailBottomBar action={todo.action} bookingId={b.bookingId} onChanged={reload} />
             ),
           }
         : {})}
@@ -125,6 +121,13 @@ function Detail({ b }: { b: CustomerBooking }) {
         {b.cancelPolicy ? <Text style={text.body}>{b.cancelPolicy}</Text> : null}
         <Text style={text.body}>{s.policyBody}</Text>
       </Collapse>
+      <Button
+        variant="ghost"
+        compact
+        label={s.reportProfile}
+        onPress={() => report.ask({ type: 'photographer', slug: b.photographer.slug })}
+      />
+      {report.element}
     </Screen>
   );
 }

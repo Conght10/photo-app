@@ -67,12 +67,17 @@ describe('todoFor (docs/25 §4.2, ADR-006)', () => {
     expect(t.text).toBe('Thợ đang xem yêu cầu của bạn.');
   });
 
-  it('completed shows review button only when allowed and not yet reviewed', () => {
+  it('completed: review / edit by state; no entry otherwise', () => {
     expect(todoFor({ ...base, status: 'completed', canReview: true }).action).toBe('review');
     expect(
       todoFor({ ...base, status: 'completed', canReview: true, reviewed: true }).action,
-    ).toBeNull();
+    ).toBe('editReview');
     expect(todoFor({ ...base, status: 'completed' }).action).toBeNull();
+  });
+
+  it('confirmed past its end offers "Đã chụp xong"', () => {
+    const t = todoFor({ ...base, status: 'confirmed', serverNow: '2026-12-22T00:00:00.000Z' });
+    expect(t.action).toBe('markShoot');
   });
 
   it.each(['confirmed', 'expired', 'cancelled', 'no_show'] as const)(
