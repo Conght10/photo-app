@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { spacing, surface } from './tokens';
+import { layout, spacing, surface } from './tokens';
 import { useReduceTransparency } from './useReduceTransparency';
 
 type Props = {
@@ -19,5 +19,5 @@ export function Card({ children, variant = 'default', style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  pad: { gap: spacing[3], padding: 18 },
+  pad: { gap: spacing[3], padding: layout.cardPadding },
 });
