@@ -83,6 +83,8 @@ export const profileRpcSchema = z.object({
       .array(z.object({ id: z.number(), slug: z.string(), name: z.string() }))
       .optional(),
     sampleCount: z.number().int().nonnegative().optional(),
+    // Thêm ở 20261219000028: `avg` chỉ có khi count >= RATING_MIN_COUNT (BR-67); thiếu khoá = bản cũ.
+    rating: z.object({ count: z.number().int().nonnegative(), avg: z.number().optional() }).optional(),
   }),
   packages: z.array(
     z.object({

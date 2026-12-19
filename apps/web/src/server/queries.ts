@@ -2,6 +2,7 @@ import 'server-only';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { publicDeps } from './deps';
+import { getPublicReviews } from './public-reviews';
 import {
   getBooking,
   getProfile,
@@ -50,4 +51,10 @@ export async function loadBooking(token: string) {
     throw new Error(r.code);
   }
   return r.data;
+}
+
+/** Đánh giá trang đầu cho W1. Lỗi không làm hỏng cả trang thợ → trả null (nhóm đánh giá ẩn). */
+export async function loadReviews(slug: string) {
+  const r = await getPublicReviews(publicDeps(), slug, 0).catch(() => null);
+  return r?.ok ? r.data : null;
 }

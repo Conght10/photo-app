@@ -25,5 +25,12 @@ export const profileStrings = {
   portfolioHeading: 'Ảnh mẫu',
   allPhotos: (count: number) => `Xem tất cả ${count} ảnh`,
   morePhotos: 'Xem thêm ảnh',
+  reviewsHeading: 'Đánh giá',
+  noReviews: 'Chưa có đánh giá',
+  ratingCount: (count: number) => `${count} đánh giá`,
+  ratingLabel: (avg: string, count: number) => `${avg} trên 5 sao, ${count} đánh giá`,
+  shootMonth: (month: string) => `Chụp tháng ${month}`,
+  ownerReply: 'Thợ trả lời',
+  reviewsNote: 'Chỉ khách đã chụp xong qua Shotbook mới viết được đánh giá.',
   backToProfile: 'Quay lại hồ sơ',
 } as const;

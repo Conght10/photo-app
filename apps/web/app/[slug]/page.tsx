@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatIncludesLines, formatVnd, parseIncludes } from '@shotbook/shared';
-import { loadProfile } from '../../src/server/queries';
+import { loadProfile, loadReviews } from '../../src/server/queries';
 import { profileStrings as s } from '../../src/strings/profile';
 import { ProfilePhoto } from '../../src/components/ProfilePhoto';
+import { formatShootMonth, ratingView } from '../../src/lib/rating';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -33,6 +34,9 @@ const includesLines = (raw: unknown) => formatIncludesLines(parseIncludes(raw));
 export default async function PhotographerPage({ params }: Params) {
   const profile = await loadProfile((await params).slug);
   const { slug, packages } = profile;
+  const reviews = await loadReviews(slug);
+  // BR-67: không bao giờ hiện điểm trung bình dưới ngưỡng, dù server gửi gì (ratingView chặn).
+  const rating = ratingView(profile.rating);
   const minPrice = packages.length > 0 ? Math.min(...packages.map((p) => p.priceVnd)) : null;
 
   return (
@@ -69,6 +73,18 @@ export default async function PhotographerPage({ params }: Params) {
               ) : null}
             </div>
           </div>
+          <p className="mt-1 text-sm font-medium text-neutral-600" data-testid="rating-summary">
+            {rating === null ? (
+              s.noReviews
+            ) : rating.avg !== null ? (
+              <span aria-label={s.ratingLabel(rating.avg, rating.count)}>
+                <span aria-hidden="true">★ </span>
+                <span className="font-bold text-neutral-900">{rating.avg}</span> · {s.ratingCount(rating.count)}
+              </span>
+            ) : (
+              s.ratingCount(rating.count)
+            )}
+          </p>
           {profile.bio ? (
             <p className="mt-2 text-base leading-[22px] text-neutral-600">{profile.bio}</p>
           ) : null}
@@ -209,6 +225,42 @@ export default async function PhotographerPage({ params }: Params) {
             </Link>
           ))}
         </section>
+
+        {reviews && reviews.items.length > 0 ? (
+          <section aria-labelledby="reviews-heading" className="mt-6 space-y-3 px-3">
+            <h2 id="reviews-heading" className="text-section-label">
+              {s.reviewsHeading}
+            </h2>
+            <ul className="space-y-3">
+              {reviews.items.map((review, index) => (
+                <li key={`${review.authorDisplay}-${index}`} className="card-soft p-4">
+                  <p className="text-sm font-medium text-neutral-600">
+                    <span className="font-bold text-neutral-900">{review.authorDisplay}</span>
+                    {formatShootMonth(review.shootMonth) ? (
+                      <> · {s.shootMonth(formatShootMonth(review.shootMonth) ?? '')}</>
+                    ) : null}
+                  </p>
+                  <p className="mt-1 font-bold tabular-nums" aria-label={`${review.rating} trên 5 sao`}>
+                    {'★'.repeat(review.rating)}
+                    <span aria-hidden="true" className="text-neutral-600">
+                      {'★'.repeat(5 - review.rating)}
+                    </span>
+                  </p>
+                  {review.body ? (
+                    <p className="mt-2 whitespace-pre-line text-base leading-[22px]">{review.body}</p>
+                  ) : null}
+                  {review.ownerReply ? (
+                    <div className="mt-3 rounded-xl bg-secondary p-3">
+                      <p className="text-xs font-bold text-neutral-600">{s.ownerReply}</p>
+                      <p className="mt-1 whitespace-pre-line text-sm font-medium">{review.ownerReply}</p>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm font-medium text-neutral-600">{s.reviewsNote}</p>
+          </section>
+        ) : null}
 
         <details className="card-soft mx-3 mt-6 p-4">
           <summary className="min-h-touch cursor-pointer font-bold">{s.cancellation}</summary>
