@@ -16,6 +16,7 @@ import {
   mockRules,
 } from './customer-mock-data';
 import { toDetail, toItem, trustFor, type Stored } from './customer-mock-helpers';
+import { createSocialMock } from './customer-mock-social';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -64,8 +65,15 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
     profile ? null : { error: 'ACCOUNT_REQUIRED' };
   const pageOf = (slug: string): PhotographerPage | null =>
     slug === MOCK_SLUG || slug === MOCK_SELF_SLUG ? mockPhotographerPage(slug) : null;
+  const social = createSocialMock({
+    now,
+    profile: () => profile,
+    bookings: () => bookings,
+    pageOf,
+  });
 
   const repo: CustomerRepository = {
+    ...social.repo,
     async ensureProfile(input) {
       if (!profile) {
         if (input.phone !== null && !/^\+\d{8,15}$/.test(input.phone)) return fail('VALIDATION');
@@ -99,7 +107,9 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
 
     async getPhotographerPage(slug) {
       const page = pageOf(slug);
-      return page ? ok(page) : fail('NOT_FOUND');
+      return page
+        ? ok({ ...page, rating: social.ratingOf(slug), saved: social.isSaved(slug) })
+        : fail('NOT_FOUND');
     },
     async getSlots({ slug, packageId, from, to }) {
       const page = pageOf(slug);
@@ -303,11 +313,15 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
       const b = bookings.find((x) => x.bookingId === id);
       if (b) {
         b.status = status;
+        b.canReview = status === 'completed' || b.canReview;
         if (status === 'confirmed') b.events.push({ at: now().toISOString(), kind: 'confirmed' });
       }
     },
     deviceCount: () => devices.size,
+    /** Test: chèn đánh giá của khách khác cho một thợ. */
+    seedReviews: social.seed,
     reset() {
+      social.reset();
       profile = null;
       bookings = [];
       devices = new Set();

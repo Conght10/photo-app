@@ -27,6 +27,7 @@ import {
 } from './customer-mappers';
 import type { PublicReads } from './customer-public';
 import { createPublicSource } from './customer-public-source';
+import { socialNotImplemented } from './customer-social-stub';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -131,6 +132,7 @@ export function createSupabaseCustomerRepository(
     call(fn, args, (d) => parseRpcResult(d, customerOkResultSchema, () => undefined));
 
   return {
+    ...socialNotImplemented,
     async ensureProfile(input) {
       const v = customerEnsureProfileSchema.safeParse(input);
       if (!v.success) return validationOf(v.error);

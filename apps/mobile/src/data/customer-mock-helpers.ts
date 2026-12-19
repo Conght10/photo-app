@@ -33,8 +33,8 @@ export const toItem = (b: Stored): CustomerBookingListItem => ({
   clientClaimedPaid: b.clientClaimedPaid,
   claimedPaidAt: b.claimedPaidAt,
   holdExpiresAt: b.holdExpiresAt,
-  canReview: false,
-  reviewed: false,
+  canReview: b.canReview,
+  reviewed: b.reviewed,
 });
 
 /** `customer_get_booking`: bỏ trường nội bộ; SĐT/Zalo thợ chỉ khi lịch còn hiệu lực (D10). */

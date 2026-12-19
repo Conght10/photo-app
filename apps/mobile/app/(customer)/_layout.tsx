@@ -9,6 +9,8 @@ export default function CustomerLayout() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: backdrop.app.base[0] } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="p/[slug]" />
+      <Stack.Screen name="reviews/[slug]" />
+      <Stack.Screen name="review/[bookingId]" />
       <Stack.Screen name="book/[slug]" />
       <Stack.Screen name="pay/[bookingId]" />
       <Stack.Screen name="appointments/[id]" />

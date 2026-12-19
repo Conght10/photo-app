@@ -1,12 +1,14 @@
 import { formatVnd } from '@shotbook/shared';
 import type { CustomerBooking, CustomerBookingEvent } from '@/data/customer-types';
 import { formatMoment } from '@/lib/datetime';
+import { reviewEntry } from '@/lib/review-rules';
 import { formatHoldDeadline } from './hold-time';
+import { socialStrings as social } from './social-strings';
 import { customerScreenStrings } from './strings';
 
 const d = customerScreenStrings.detail;
 
-export type DetailAction = 'pay' | 'review' | null;
+export type DetailAction = 'pay' | 'review' | 'editReview' | 'markShoot' | null;
 
 export type DetailTodo = {
   text: string;
@@ -16,11 +18,27 @@ export type DetailTodo = {
   action: DetailAction;
 };
 
+const REVIEW_ACTION = { write: 'review', edit: 'editReview', mark_shoot: 'markShoot' } as const;
+
 /**
  * "Việc cần làm" theo trạng thái (docs/25 §4.2). Không bao giờ nói đã nhận tiền: chỉ thợ xác nhận (ADR-006).
  * Lịch bậc Mới (`pending_confirmation` có cọc) hiện câu "thợ sẽ gọi hoặc nhắn" thay vì "thợ đang xem".
+ * Nút đánh giá / "Đã chụp xong" tính theo giờ server (`serverNow`), không theo đồng hồ máy khách.
  */
 export function todoFor(b: CustomerBooking): DetailTodo {
+  const base = baseTodo(b);
+  if (base.action) return base;
+  const entry = reviewEntry(b, new Date(b.serverNow));
+  if (!entry) return base;
+  const texts = {
+    mark_shoot: social.shoot.todo,
+    write: social.shoot.reviewTodo,
+    edit: social.shoot.editTodo,
+  } as const;
+  return { ...base, text: texts[entry], action: REVIEW_ACTION[entry] };
+}
+
+function baseTodo(b: CustomerBooking): DetailTodo {
   switch (b.status) {
     case 'awaiting_deposit':
       if (b.clientClaimedPaid && b.claimedPaidAt)
@@ -42,11 +60,7 @@ export function todoFor(b: CustomerBooking): DetailTodo {
     case 'confirmed':
       return { text: d.todoConfirmed, warm: false, action: null };
     case 'completed':
-      return {
-        text: d.todoCompleted,
-        warm: false,
-        action: b.canReview && !b.reviewed ? 'review' : null,
-      };
+      return { text: d.todoCompleted, warm: false, action: null };
     case 'expired':
       return { text: d.todoExpired, warm: false, action: null };
     case 'cancelled':

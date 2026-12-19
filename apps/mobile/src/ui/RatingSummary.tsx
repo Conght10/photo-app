@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { MIN_REVIEWS_FOR_SCORE } from '@/lib/review-rules';
 import { customerStrings } from './customer-strings';
 import { StarIcon } from './icons';
 import { color, spacing, text } from './tokens';
 
-/** Dưới ngưỡng này chỉ hiện số đánh giá, không điểm trung bình (docs/20 §3.9, đề xuất chờ docs/27). */
-export const MIN_REVIEWS_FOR_SCORE = 3;
+/** Dưới ngưỡng này chỉ hiện số đánh giá, không điểm trung bình (docs/20 §3.9, docs/27). Nguồn ở lib/review-rules. */
+export { MIN_REVIEWS_FOR_SCORE };
 
 /** 4.87 → "4,9" (một chữ số thập phân, dấu phẩy). Điểm đánh giá, không phải tiền. */
 export function formatRatingScore(score: number): string {
