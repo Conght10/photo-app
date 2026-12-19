@@ -42,13 +42,38 @@ export const statusIcon: Record<BookingStatus, StatusIconName> = {
   no_show: 'user-off',
 };
 
+/** Nhãn ngôi khách (docs/20 §3.3, K5/K7/K8): cùng cặp màu và icon, chỉ đổi lời. */
+export const customerStatusLabel: Record<BookingStatus, string> = {
+  awaiting_deposit: 'Chờ bạn chuyển cọc',
+  pending_confirmation: 'Chờ thợ duyệt',
+  confirmed: 'Đã xác nhận',
+  completed: 'Đã chụp xong',
+  cancelled: 'Đã huỷ',
+  expired: 'Hết hạn giữ chỗ',
+  no_show: 'Không đến buổi chụp',
+};
+/** Khách đã báo chuyển: không bao giờ "Đã thanh toán" (ADR-006). */
+export const customerClaimedLabel = 'Chờ thợ xác nhận cọc';
+
+export type StatusAudience = 'owner' | 'customer';
+
 /** Nhãn + tông + icon cho một lịch (gộp trường hợp khách báo đã chuyển). */
-export function statusPresentation(status: BookingStatus, claimed = false) {
+export function statusPresentation(
+  status: BookingStatus,
+  claimed = false,
+  audience: StatusAudience = 'owner',
+) {
+  const customer = audience === 'customer';
   if (claimed && status === 'awaiting_deposit') {
-    return { label: claimedLabel, tone: 'claimed' as StatusTone, icon: 'bell' as StatusIconName, claimed: true };
+    return {
+      label: customer ? customerClaimedLabel : claimedLabel,
+      tone: 'claimed' as StatusTone,
+      icon: 'bell' as StatusIconName,
+      claimed: true,
+    };
   }
   return {
-    label: statusLabel[status],
+    label: (customer ? customerStatusLabel : statusLabel)[status],
     tone: statusTone[status],
     icon: statusIcon[status],
     claimed: false,

@@ -38,3 +38,9 @@ export function publicEnv(): PublicEnv {
 export function appUrl(): string {
   return process.env.EXPO_PUBLIC_APP_URL ?? 'https://shotbook.app';
 }
+
+/**
+ * Chế độ Khách (ADR-021/025): tắt = app chạy y như bản chỉ-thợ. Chỉ bật khi đủ điều kiện phát hành
+ * (CLAUDE.md §1); đọc tường minh để Expo nhúng biến lúc build.
+ */
+export const customerModeEnabled = process.env.EXPO_PUBLIC_CUSTOMER_MODE === 'on';

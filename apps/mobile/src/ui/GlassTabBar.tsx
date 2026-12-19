@@ -3,7 +3,16 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import type { ComponentType } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassSurface } from './GlassSurface';
-import { CalendarIcon, ClientsIcon, HomeIcon, PlusIcon, UserIcon } from './icons';
+import {
+  CalendarCheckIcon,
+  CalendarIcon,
+  ClientsIcon,
+  CompassIcon,
+  HeartIcon,
+  HomeIcon,
+  PlusIcon,
+  UserIcon,
+} from './icons';
 import { commonStrings } from './strings';
 import { color, fonts, layout, radius, shadows, spacing, text } from './tokens';
 
@@ -15,6 +24,14 @@ export const OWNER_TAB_ICONS: Record<string, TabIcon> = {
   calendar: CalendarIcon,
   clients: ClientsIcon,
   settings: UserIcon,
+};
+
+/** Icon theo tên route của chế độ Khách (không nút +, `fab={false}`). */
+export const CUSTOMER_TAB_ICONS: Record<string, TabIcon> = {
+  discover: CompassIcon,
+  saved: HeartIcon,
+  appointments: CalendarCheckIcon,
+  account: UserIcon,
 };
 
 const BAR_HEIGHT = 64;

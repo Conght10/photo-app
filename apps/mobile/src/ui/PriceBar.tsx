@@ -16,6 +16,8 @@ type Props = {
   actionLabel: string;
   onAction: () => void;
   loading?: boolean;
+  /** Còn thiếu lựa chọn (K3): nút vô hiệu + tóm tắt mờ. */
+  disabled?: boolean;
 };
 
 /**
@@ -29,9 +31,10 @@ export function PriceBar({
   actionLabel,
   onAction,
   loading,
+  disabled,
 }: Props) {
   return (
-    <BottomBar {...(summary ? { summary } : {})}>
+    <BottomBar {...(summary ? { summary } : {})} {...(disabled ? { muted: true } : {})}>
       <View style={styles.row}>
         {amountVnd !== null ? (
           <View
@@ -51,6 +54,7 @@ export function PriceBar({
           label={actionLabel}
           onPress={onAction}
           {...(loading ? { loading } : {})}
+          {...(disabled ? { disabled } : {})}
         />
       </View>
     </BottomBar>
