@@ -7,11 +7,14 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { getAppMode, loadAppMode } from '@/data/app-mode-store';
 import { auth, useAuth } from '@/data/auth';
+import { customerMe } from '@/data/customer-me-store';
 import { useLiveRefresh } from '@/data/live-refresh';
 import { usePushNotifications } from '@/data/push';
 import { ownerStore, useStoreStatus } from '@/data/store';
-import { dataSource } from '@/lib/env';
+import { signedOutHref } from '@/lib/app-mode';
+import { customerModeEnabled, dataSource } from '@/lib/env';
 import { initSentry } from '@/lib/sentry';
 import { ToastProvider } from '@/ui/Toast';
 import { backdrop, fontFiles } from '@/ui/tokens';
@@ -25,9 +28,13 @@ function useSessionWatcher() {
   const previous = useRef(session.status);
   useEffect(() => auth.init(), []);
   useEffect(() => {
+    if (customerModeEnabled) void loadAppMode();
+  }, []);
+  useEffect(() => {
     if (previous.current === 'signedIn' && session.status === 'signedOut') {
       ownerStore.clear();
-      router.replace('/login');
+      if (customerModeEnabled) customerMe.clear();
+      router.replace(signedOutHref(customerModeEnabled, getAppMode()));
     }
     previous.current = session.status;
   }, [session.status]);
@@ -63,6 +70,9 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="login" />
+          <Stack.Screen name="welcome" />
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="(customer)" />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="setup" />
           <Stack.Screen name="booking/[id]" />

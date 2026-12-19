@@ -1,6 +1,11 @@
 import type { BookingStatus } from '@shotbook/shared';
 import { StyleSheet, Text, View } from 'react-native';
-import { bookingStrings, statusPresentation, type StatusIconName } from '@/features/booking/strings';
+import {
+  bookingStrings,
+  statusPresentation,
+  type StatusAudience,
+  type StatusIconName,
+} from '@/features/booking/strings';
 import { BellIcon, CheckIcon, ClockIcon, CloseIcon, HourglassIcon, UserOffIcon } from './icons';
 import { color, fonts, radius, spacing, text } from './tokens';
 
@@ -21,13 +26,16 @@ export function StatusChip({
   status,
   claimed = false,
   icon = true,
+  audience = 'owner',
 }: {
   status: BookingStatus;
   /** Khách đã bấm "đã chuyển" (claimedPaidAt != null) — chỉ có nghĩa khi `awaiting_deposit`. */
   claimed?: boolean;
   icon?: boolean;
+  /** 'customer' = nhãn ngôi khách (docs/20 §3.3). */
+  audience?: StatusAudience;
 }) {
-  const p = statusPresentation(status, claimed);
+  const p = statusPresentation(status, claimed, audience);
   const tone = color.status[p.tone];
   const Icon = ICONS[p.icon];
   return (

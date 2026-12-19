@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { pushDevice } from '@/data/push';
 import { ownerStore, useProfile } from '@/data/store';
-import { appUrl } from '@/lib/env';
+import { ModeRow } from '@/features/customer/ModeRow';
+import { appUrl, customerModeEnabled } from '@/lib/env';
 import { formatHoldTime, DEFAULT_HOLD_HOURS } from '@/lib/datetime';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { ListGroup, ListRow } from '@/ui/ListRow';
@@ -78,6 +79,7 @@ export function SettingsScreen() {
           }
         />
       </ListGroup>
+      {customerModeEnabled ? <ModeRow /> : null}
       <ListGroup title={a.groupSecurity}>
         <ListRow label={a.signOutAll} value={a.signOutAllValue} onPress={() => setConfirmAll(true)} />
       </ListGroup>
