@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { sentryConnectOrigin } from './src/lib/sentry-options';
+import { rawWebPublicEnv, sentryDsn } from './src/lib/web-env';
 import { gateRequest, isOpsHost, normalizeOpsHost } from './src/ops/host';
 import { refreshOpsSession } from './src/ops/session-refresh';
 
@@ -69,11 +70,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (decision === 'redirect-ops-home') return NextResponse.redirect(new URL('/ops', request.url));
   const ops = decision === 'pass-ops';
 
-  const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl = process.env.SUPABASE_URL ?? rawWebPublicEnv()['NEXT_PUBLIC_SUPABASE_URL'];
   const refreshed = ops
     ? await refreshOpsSession(request, {
         url: supabaseUrl,
-        anonKey: process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        anonKey: process.env.SUPABASE_ANON_KEY ?? rawWebPublicEnv()['NEXT_PUBLIC_SUPABASE_ANON_KEY'],
         isProduction: process.env.NODE_ENV === 'production',
       })
     : [];
@@ -82,7 +83,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const csp = buildCsp(
     nonce,
     process.env.NODE_ENV === 'development',
-    process.env.NEXT_PUBLIC_SENTRY_DSN,
+    sentryDsn(),
     supabaseUrl,
     ops,
   );

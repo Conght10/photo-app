@@ -1,5 +1,8 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
+import { resolveSentryRelease } from './src/lib/sentry-release';
+
+const sentryRelease = resolveSentryRelease(process.env);
 
 // CSP được đặt theo từng request trong proxy.ts (cần nonce). Các header tĩnh còn lại ở đây.
 const securityHeaders = [
@@ -12,6 +15,8 @@ const securityHeaders = [
 const config: NextConfig = {
   transpilePackages: ['@shotbook/shared'],
   poweredByHeader: false,
+  // Release Sentry (NFR-OBS-02) tính lúc build, nhúng vào cả bundle client lẫn server.
+  ...(sentryRelease ? { env: { NEXT_PUBLIC_SENTRY_RELEASE: sentryRelease } } : {}),
   // Ẩn nút chỉ báo dev (đè lên thanh giá nổi ở đáy trang khách khi demo).
   devIndicators: false,
   async headers() {
@@ -39,6 +44,7 @@ export default sentryAuthToken
   ? withSentryConfig(config, {
       ...(process.env.SENTRY_ORG ? { org: process.env.SENTRY_ORG } : {}),
       ...(process.env.SENTRY_PROJECT ? { project: process.env.SENTRY_PROJECT } : {}),
+      ...(sentryRelease ? { release: { name: sentryRelease } } : {}),
       authToken: sentryAuthToken,
       silent: true,
       telemetry: false,

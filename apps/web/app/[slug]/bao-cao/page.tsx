@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { ReportForm } from '../../../src/components/ReportForm';
+import { turnstileProps } from '../../../src/lib/web-env';
 import { loadProfile } from '../../../src/server/queries';
 import { reportStrings as s } from '../../../src/strings/report';
 
@@ -26,7 +27,7 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
         <p className="mb-6 mt-2 font-medium text-neutral-600">{s.intro(profile.displayName)}</p>
         <ReportForm
           slug={profile.slug}
-          turnstile={{ siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '', nonce }}
+          turnstile={turnstileProps(nonce)}
         />
       </div>
     </main>

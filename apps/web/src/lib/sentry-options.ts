@@ -1,4 +1,5 @@
 import { parseWebSentryEnv, scrubEvent } from '@shotbook/shared';
+import { rawWebPublicEnv } from './web-env';
 
 /**
  * Cấu hình Sentry dùng chung cho client, server và edge (docs/02: lỗi web → Sentry gói free).
@@ -9,6 +10,7 @@ import { parseWebSentryEnv, scrubEvent } from '@shotbook/shared';
 export interface WebSentryOptions {
   dsn: string;
   environment: string;
+  release?: string;
   tracesSampleRate: number;
   sendDefaultPii: false;
   beforeSend: <T>(event: T) => T;
@@ -16,15 +18,15 @@ export interface WebSentryOptions {
 }
 
 export function webSentryOptions(): WebSentryOptions | null {
-  const env = parseWebSentryEnv({
-    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
-    NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE: process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,
-  });
+  const raw = rawWebPublicEnv();
+  const env = parseWebSentryEnv(raw);
   if (!env.dsn) return null;
+  // Release được next.config.ts nhúng lúc build vào NEXT_PUBLIC_SENTRY_RELEASE.
+  const release = raw['NEXT_PUBLIC_SENTRY_RELEASE']?.trim() || undefined;
   return {
     dsn: env.dsn,
     environment: env.environment,
+    ...(release ? { release } : {}),
     tracesSampleRate: env.tracesSampleRate,
     sendDefaultPii: false,
     beforeSend: scrubEvent,

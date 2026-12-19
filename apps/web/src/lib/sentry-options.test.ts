@@ -16,6 +16,13 @@ describe('webSentryOptions', () => {
     expect(o?.tracesSampleRate).toBe(0);
     expect(o?.beforeSend({ message: 'call 0912345678' })).toEqual({ message: 'call [phone]' });
   });
+  it('includes the build-time release only when set', () => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://k@o1.ingest.sentry.io/2');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_RELEASE', '');
+    expect(webSentryOptions()).not.toHaveProperty('release');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_RELEASE', 'abc123');
+    expect(webSentryOptions()?.release).toBe('abc123');
+  });
 });
 
 describe('sentryConnectOrigin', () => {

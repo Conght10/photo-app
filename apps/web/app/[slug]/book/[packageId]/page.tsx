@@ -2,6 +2,7 @@ import { addDays, epochToLocalDate } from '@shotbook/shared';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { BookingFlow } from '../../../../src/components/BookingFlow';
+import { turnstileProps } from '../../../../src/lib/web-env';
 import { loadProfile, loadSlots } from '../../../../src/server/queries';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,7 @@ export default async function BookingPage({
         depositVnd: item.depositVnd,
       }}
       days={slots.days}
-      turnstile={{ siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '', nonce }}
+      turnstile={turnstileProps(nonce)}
     />
   );
 }
