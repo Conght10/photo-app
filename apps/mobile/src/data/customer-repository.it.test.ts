@@ -50,15 +50,17 @@ run('Customer repository (integration)', () => {
     const repo = createSupabaseCustomerRepository(customerDb);
     expect(await repo.getMe()).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
 
+    // SĐT khách là duy nhất (customer_profiles_phone_active): mỗi lần chạy một số mới để chạy lại được.
+    const phoneTail = String(Date.now() % 1_000_000).padStart(6, '0');
     const ensured = await repo.ensureProfile({
       displayName: 'Khách IT',
-      phone: '0903555111',
+      phone: `0903${phoneTail}`,
       termsVersion: 'terms-2026-12',
     });
     if (!ensured.ok) throw new Error(ensured.error);
     expect(ensured.value).toMatchObject({
       displayName: 'Khách IT',
-      phone: '+84903555111',
+      phone: `+84903${phoneTail}`,
       isOwner: false,
       pendingDeletion: false,
       notifyShootReminders: true,
