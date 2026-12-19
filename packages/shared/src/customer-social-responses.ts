@@ -14,6 +14,8 @@ export const savedPhotographerSchema = z.object({
   cover: media.passthrough().optional(),
   regions: z.array(z.string()).optional(),
   categories: z.array(z.string()).optional(),
+  /** Tên tiếng Việt, song song với `categories` (slug). */
+  categoryNames: z.array(z.string()).optional(),
   minPriceVnd: z.number().int().optional(),
   verified: z.boolean().optional(),
   isListed: z.boolean().optional(),
@@ -32,8 +34,8 @@ export const customerListSavedResultSchema = z.object({
 export const customerSaveResultSchema = z.object({ ok: z.literal(true), saved: z.boolean().optional() });
 
 /**
- * Thân JSON của `GET /api/public/profile/:slug/reviews` (không có `ok`): web bỏ phần bọc của RPC.
- * `public_get_reviews` chưa trả `id` cho từng đánh giá nên khách chưa báo cáo được đánh giá cụ thể.
+ * Thân JSON của `GET /api/public/profile/:slug/reviews` (không có `ok`) và kết quả RPC `customer_get_reviews`
+ * (có thêm `ok`, zod bỏ qua). Mỗi đánh giá có `id` (uuid mờ) để báo cáo; khoá `id` vắng chỉ khi API web cũ.
  */
 export const webPublicReviewsSchema = z.object({
   items: z.array(

@@ -144,6 +144,8 @@ export const customerBookingDetailSchema = z.object({
   remainingVnd: z.number().int(),
   depositCode: z.string().optional(),
   canMarkShoot: z.boolean().optional(),
+  /** `review_eligible` (migration 20261219000031); vắng = false. */
+  canReview: z.boolean().optional(),
   packageName: z.string(),
   startsAt: iso,
   endsAt: iso,
@@ -168,6 +170,8 @@ export const customerBookingDetailSchema = z.object({
       status: z.enum(['published', 'held', 'hidden']),
       editableUntil: iso,
       ownerReply: z.string().optional(),
+      /** Server quyết: còn hạn sửa, thợ chưa trả lời, chưa bị ẩn (migration 20261219000031). */
+      canEdit: z.boolean(),
     })
     .optional(),
   history: z.array(

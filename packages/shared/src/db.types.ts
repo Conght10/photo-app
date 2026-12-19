@@ -881,6 +881,9 @@ isOneToOne: false
 "customer_get_review_context":
 { Args: { "p_booking_id": string }; Returns: Json
                            },
+"customer_get_reviews":
+{ Args: { "p_cursor"?: number,"p_limit"?: number,"p_slug": string }; Returns: Json
+                           },
 "customer_get_saved_ids":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
