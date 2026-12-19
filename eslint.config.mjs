@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/.next/**',
       '**/.expo/**',
       '**/coverage/**',
+      '.claude/worktrees/**',
       'supabase/**',
       'packages/shared/src/db.types.ts',
     ],

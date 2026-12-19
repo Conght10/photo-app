@@ -31,3 +31,6 @@ GoogleService-Info.plist
 
 # Tài liệu dự án chỉ giữ trên máy, không đưa lên git (quyết định 2026-12-18)
 docs/
+
+# Agent worktrees
+.claude/worktrees/
