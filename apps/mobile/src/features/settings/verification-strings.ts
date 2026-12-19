@@ -1,0 +1,18 @@
+export const verificationStrings = {
+  eyebrow: 'HỒ SƠ', title: 'Xác minh danh tính',
+  intro: 'Shotbook kiểm tra giấy tờ và ảnh khuôn mặt để xác nhận danh tính. Việc này không bảo đảm chất lượng ảnh, giấy phép kinh doanh hay việc đúng hẹn.',
+  start: 'Bắt đầu', continue: 'Tiếp tục', send: 'Gửi xác minh', next: 'Tiếp tục', backStep: 'Quay lại',
+  step: (n: number) => 'Bước ' + (n + 1) + '/3', docTitle: 'Ảnh mặt trước giấy tờ', docHint: 'Chỉ chụp mặt trước. Không nhập số giấy tờ; không tải mặt sau.',
+  selfieTitle: 'Ảnh chân dung', selfieHint: 'Đặt giấy tờ trong ảnh cùng mã xác minh còn hạn.', pick: 'Chọn ảnh', chooseAgain: 'Chọn lại ảnh',
+  name: 'Tên chủ tài khoản nhận cọc', transfer: 'Tôi đã chuyển', cancel: 'Huỷ hồ sơ đang làm',
+  pending: 'Shotbook đang kiểm tra. Bạn không cần làm gì thêm.', approved: 'Danh tính đã được xác minh.',
+  rejected: (reason: string) => 'Chưa xác minh được: ' + reason + '. Bạn gửi lại nhé.', needsRecheck: 'Tên chủ tài khoản đã đổi. Gửi lại trong 14 ngày để giữ huy hiệu.',
+  expiredCode: 'Mã xác minh đã hết hạn. Huỷ hồ sơ này và bắt đầu lại để nhận mã mới.', expired: 'Hồ sơ đã hết hạn. Bạn có thể bắt đầu lại.',
+  revoked: 'Xác minh đã hết hiệu lực. Gửi hồ sơ mới để xác minh lại.', noBank: 'Thêm tài khoản nhận cọc trước nhé.',
+  saved: 'Ảnh đã tải lên (bản mô phỏng).', failed: 'Chưa hoàn tất được. Thử lại nhé.', alertTitle: 'Thông báo',
+  notImplemented: 'Tính năng sẽ sẵn sàng khi dịch vụ được kết nối.', exitTitle: 'Thoát xác minh?', exitBody: 'Ảnh và mã của hồ sơ đang làm sẽ hết hiệu lực.', stay: 'Ở lại', exit: 'Thoát', unknownReason: 'Thông tin chưa khớp',
+  code: (code: string) => 'Mã xác minh: ' + code, codeExpiry: 'Mã có hiệu lực 24 giờ. Dùng trong ảnh selfie và nội dung chuyển khoản thử.',
+  transferHint: 'Chỉ chuyển từ chính tài khoản nhận cọc. Đây là bước xác minh, không phải thanh toán booking.',
+  status: { unstarted: 'Chưa xác minh', draft: 'Đang làm', pending: 'Đang chờ duyệt', verified: 'Đã xác minh', resubmit: 'Cần nộp lại', expired: 'Hồ sơ hết hạn' },
+  reasons: { bank_name_changed: 'Tên chủ tài khoản đã thay đổi', document_mismatch: 'Ảnh giấy tờ và ảnh chân dung chưa khớp', image_unclear: 'Ảnh chưa rõ' } as Record<string, string>,
+} as const;

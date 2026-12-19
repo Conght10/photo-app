@@ -32,6 +32,7 @@ import { spacing } from '@/ui/tokens';
 import { NeedsActionCard } from './NeedsActionCard';
 import { NextUpCard } from './NextUpCard';
 import { todayStrings as s } from './strings';
+import { ownerReviewStrings as rv } from '@/features/settings/owner-reviews-strings';
 
 const BANK_CHANGED_BANNER_MS = 24 * 3_600_000;
 
@@ -61,6 +62,9 @@ export function TodayScreen({ nowMs = Date.now() }: { nowMs?: number }) {
       {profile.bank === null ? (
         <Banner text={s.missingBank} onPress={() => router.push('/bank-account')} />
       ) : null}
+
+      <Button label={rv.title} variant='ghost' compact onPress={() => router.push('/owner-reviews')} />
+
 
       <QueryView
         state={query}
