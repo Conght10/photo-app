@@ -115,7 +115,10 @@ export const customerScreenStrings = {
     toProfile: 'Về trang thợ',
     offline: 'Cần kết nối để đặt lịch',
     slotTaken: 'Giờ này vừa có người đặt. Chọn giờ khác nhé.',
-    tooSoon: (hours: number) => `Thợ cần đặt trước ít nhất ${hours} giờ.`,
+    tooSoon: (hours: number | null) =>
+      hours === null
+        ? 'Giờ này quá gần, hãy chọn giờ khác.'
+        : `Thợ cần đặt trước ít nhất ${hours} giờ.`,
     tooFar: 'Ngày này chưa mở đặt. Chọn ngày gần hơn nhé.',
     holdLimitOwner: 'Bạn đang có một lịch chờ cọc với thợ này.',
     holdLimitAccount: 'Bạn đang giữ 3 lịch chờ cọc. Chuyển cọc hoặc chờ hết hạn rồi giữ thêm nhé.',
@@ -205,7 +208,7 @@ export const customerScreenStrings = {
   },
   // K8
   detail: {
-    eyebrow: (code: string) => `LỊCH HẸN · ${code}`,
+    eyebrow: 'LỊCH HẸN',
     todoTitle: 'Việc cần làm',
     todoPay: (amount: string, until: string) => `Chuyển cọc ${amount} trước ${until}`,
     todoClaimed: (time: string) => `Bạn đã báo chuyển lúc ${time}. Chờ thợ kiểm tra.`,
@@ -221,9 +224,7 @@ export const customerScreenStrings = {
     note: 'Ghi chú',
     contactTitle: 'Liên hệ thợ',
     call: 'Gọi',
-    zalo: 'Zalo',
     callA11y: (name: string) => `Gọi ${name}`,
-    zaloA11y: (name: string) => `Nhắn Zalo cho ${name}`,
     moneyTitle: 'Tiền',
     price: 'Giá gói',
     deposit: 'Cọc',

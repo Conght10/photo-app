@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Text } from 'react-native';
 import { customerRepo } from '@/data/customer-repository';
 import type { CustomerBooking } from '@/data/customer-types';
-import { callPhone, openZalo } from '@/features/booking/contact';
+import { callPhone } from '@/features/booking/contact';
 import { formatMoment, formatWhen } from '@/lib/datetime';
 import type { QueryState } from '@/lib/query-state';
 import { BottomBar } from '@/ui/BottomBar';
@@ -12,7 +12,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ContactButton, contactRowStyle } from '@/ui/ContactButton';
 import { EmptyState } from '@/ui/EmptyState';
-import { ChatIcon, PhoneIcon } from '@/ui/icons';
+import { PhoneIcon } from '@/ui/icons';
 import { InclusionGrid } from '@/ui/InclusionGrid';
 import { MoneyRow } from '@/ui/MoneyRow';
 import { QueryView } from '@/ui/QueryView';
@@ -59,7 +59,7 @@ function Detail({ b }: { b: CustomerBooking }) {
   return (
     <Screen
       back={back}
-      eyebrow={s.eyebrow(b.code)}
+      eyebrow={s.eyebrow}
       title={name}
       headerExtra={
         <StatusChip status={b.status} claimed={b.clientClaimedPaid} audience="customer" />
@@ -100,14 +100,6 @@ function Detail({ b }: { b: CustomerBooking }) {
                 label={s.call}
                 accessibilityLabel={s.callA11y(name)}
                 onPress={() => callPhone(b.photographer.phone ?? '')}
-              />
-            ) : null}
-            {b.photographer.zalo ? (
-              <ContactButton
-                icon={ChatIcon}
-                label={s.zalo}
-                accessibilityLabel={s.zaloA11y(name)}
-                onPress={() => openZalo(b.photographer.zalo ?? '')}
               />
             ) : null}
           </View>

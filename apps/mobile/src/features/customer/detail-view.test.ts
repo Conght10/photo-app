@@ -3,7 +3,6 @@ import { hasContact, todoFor } from './detail-view';
 
 const base: CustomerBooking = {
   bookingId: 'b1',
-  code: 'SBK00001',
   status: 'awaiting_deposit',
   serverNow: '2026-12-19T03:00:00.000Z',
   clientClaimedPaid: false,

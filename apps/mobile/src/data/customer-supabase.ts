@@ -25,7 +25,8 @@ import {
   NETWORK,
   parseRpcResult,
 } from './customer-mappers';
-import { fetchPhotographerPage, fetchSlots, type PublicReads } from './customer-public';
+import type { PublicReads } from './customer-public';
+import { createPublicSource } from './customer-public-source';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -54,7 +55,12 @@ function validationOf(error: { issues: { message: string }[] }): Fail {
 /** `permission denied` (42501) = chưa đăng nhập (vai `anon` không có quyền gọi `customer_*`). */
 const AUTH_DENIED = '42501';
 
-export type CustomerSupabaseOptions = { now?: () => Date };
+export type CustomerSupabaseOptions = {
+  now?: () => Date;
+  /** Gốc API web cho khách chưa đăng nhập; mặc định `EXPO_PUBLIC_APP_URL` (thiếu → lỗi rõ khi guest đọc). */
+  webBaseUrl?: string | null;
+  fetch?: (url: string) => Promise<{ status: number; json: () => Promise<unknown> }>;
+};
 
 export function createSupabaseCustomerRepository(
   db: Db,
@@ -92,6 +98,25 @@ export function createSupabaseCustomerRepository(
     mediaUrl: (path) => db.storage.from('portfolio-public').getPublicUrl(path).data.publicUrl,
     now,
   };
+
+  const publicSource = createPublicSource({
+    hasSession: async () => (await sessionUser()).id !== null,
+    rpc: reads,
+    web: {
+      baseUrl:
+        opts.webBaseUrl === undefined ? (process.env.EXPO_PUBLIC_APP_URL ?? null) : opts.webBaseUrl,
+      fetch: opts.fetch ?? ((url) => fetch(url)),
+    },
+    isSelf: async (s) => {
+      // Thợ xem trang của chính mình: RLS cho thợ đọc `profiles` của mình (khách thường: 0 dòng).
+      try {
+        const own = await db.from('profiles').select('slug').eq('slug', s).maybeSingle();
+        return own.data?.slug === s;
+      } catch {
+        return false;
+      }
+    },
+  });
 
   const getMe = async (): Promise<CustomerResult<CustomerMe>> => {
     const r = await call('customer_get_me', {}, (d) =>
@@ -163,18 +188,9 @@ export function createSupabaseCustomerRepository(
       return getMe();
     },
 
-    getPhotographerPage: async (slug) =>
-      fetchPhotographerPage(reads, slug, async (s) => {
-        // Thợ xem trang của chính mình: RLS cho thợ đọc `profiles` của mình (khách thường: 0 dòng).
-        try {
-          const own = await db.from('profiles').select('slug').eq('slug', s).maybeSingle();
-          return own.data?.slug === s;
-        } catch {
-          return false;
-        }
-      }),
+    getPhotographerPage: publicSource.getPhotographerPage,
 
-    getSlots: (query) => fetchSlots(reads, query),
+    getSlots: publicSource.getSlots,
 
     async createBooking(input) {
       const v = customerCreateBookingSchema.safeParse({

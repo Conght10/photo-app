@@ -1,11 +1,4 @@
-import {
-  bookingCode,
-  failureOf,
-  mapBooking,
-  mapListPage,
-  mapMe,
-  parseRpcResult,
-} from './customer-mappers';
+import { failureOf, mapBooking, mapListPage, mapMe, parseRpcResult } from './customer-mappers';
 import {
   customerGetBookingResultSchema,
   customerGetMeResultSchema,
@@ -186,7 +179,6 @@ describe('mapBooking', () => {
   it('maps missing keys to null, history to UI event kinds (reschedule from/to), claimedPaidAt from RPC', () => {
     const b = mapBooking(customerGetBookingResultSchema.parse(detail), NOW);
     expect(b).toMatchObject({
-      code: 'SBK7M2Q9',
       depositCode: 'SBK7M2Q9',
       location: null,
       note: null,
@@ -221,8 +213,6 @@ describe('mapBooking', () => {
       NOW,
     );
     expect(b.refundSummary).toEqual({ kind: 'partial', amountVnd: 100_000 });
-    expect(b.code).toBe(bookingCode(ID));
-    expect(b.code).toMatch(/^SB[0-9A-F]{6}$/);
   });
 
   it('summaryOnly (> 30 days) maps to a minimal booking without contact', () => {

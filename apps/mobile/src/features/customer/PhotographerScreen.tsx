@@ -1,9 +1,10 @@
 // UI: K2 — trang thợ (T9). Chỉ đọc; vào đặt lịch (K3) qua PriceBar.
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { customerRepo } from '@/data/customer-repository';
 import type { PhotographerPage } from '@/data/customer-types';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { appUrl } from '@/lib/env';
 import type { QueryState } from '@/lib/query-state';
 import { formatHoldTime } from '@/lib/datetime';
@@ -20,6 +21,7 @@ import { BOTTOM_BAR_SUMMARY_CLEARANCE } from '@/ui/BottomBar';
 import { Tag } from '@/ui/Tag';
 import { VerifiedBadge } from '@/ui/VerifiedBadge';
 import { backdrop, color, spacing, text } from '@/ui/tokens';
+import { Collapse } from './Collapse';
 import { PackagesSection } from './PackagesSection';
 import { customerScreenStrings } from './strings';
 import { useCustomerQuery } from './use-customer-query';
@@ -69,6 +71,8 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
   const [bioOpen, setBioOpen] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const packagesY = useRef(0);
+  // Context (không phải hook) để không vỡ khi chưa có SafeAreaProvider (test).
+  const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const selected = page.packages.find((p) => p.id === selectedId);
   const area = areaLabel(page.regions);
   const cheapest = page.packages.reduce<number | null>(
@@ -92,6 +96,7 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
         <CoverHero
           {...(page.coverUrl ? { source: { uri: page.coverUrl } } : {})}
           accessibilityLabel={s.coverA11y(page.displayName)}
+          topInset={topInset}
         >
           <PhotoButton action="back" accessibilityLabel={s.back} onPress={onBack} />
           <PhotoButton action="share" accessibilityLabel={s.shareA11y} onPress={share} />
@@ -133,8 +138,10 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
             </View>
           ) : null}
           <View style={styles.how}>
-            <Tag label={s.notice(page.minNoticeHours)} />
-            <Tag label={s.hold(formatHoldTime(page.holdHours))} />
+            {page.minNoticeHours !== null ? <Tag label={s.notice(page.minNoticeHours)} /> : null}
+            {page.holdHours !== null ? (
+              <Tag label={s.hold(formatHoldTime(page.holdHours))} />
+            ) : null}
             {page.packages.some((p) => p.depositVnd > 0) ? <Tag label={s.vietqr} /> : null}
           </View>
           <View
@@ -157,12 +164,11 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
             <Text style={text.cardTitle}>{s.reviewsTitle}</Text>
             <Text style={[text.secondary, styles.muted]}>{s.noReviews}</Text>
           </View>
-          <View style={styles.section}>
-            <Text style={text.cardTitle}>{s.cancelTitle}</Text>
+          <Collapse title={s.cancelTitle}>
             <Text style={[text.body, styles.muted]}>
               {page.cancelPolicy ?? s.cancelFallback(page.displayName)}
             </Text>
-          </View>
+          </Collapse>
         </OverlaySheet>
       </ScrollView>
       {showBar ? (

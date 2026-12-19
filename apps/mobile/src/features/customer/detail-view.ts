@@ -57,9 +57,8 @@ export function todoFor(b: CustomerBooking): DetailTodo {
 
 const formatMomentTime = (iso: string): string => formatMoment(iso).split(' · ')[1] ?? '';
 
-/** Liên hệ thợ hiện khi có SĐT/Zalo (server đã áp D10); cả nhóm ẩn nếu không có. */
-export const hasContact = (b: CustomerBooking): boolean =>
-  Boolean(b.photographer.phone ?? b.photographer.zalo);
+/** Liên hệ thợ hiện khi có SĐT (server đã áp D10); cả nhóm ẩn nếu không có. */
+export const hasContact = (b: CustomerBooking): boolean => Boolean(b.photographer.phone);
 
 export function eventText(e: CustomerBookingEvent): string {
   const ev = d.events;

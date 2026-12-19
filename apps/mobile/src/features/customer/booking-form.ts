@@ -96,7 +96,7 @@ export type HoldFailureView = {
 /** Mã lỗi RPC (docs/28 §5.1) → câu báo tại chỗ (docs/25 K3 "Lỗi khi giữ lịch"). */
 export function holdFailureView(
   f: CustomerFailure,
-  ctx: { minNoticeHours: number; trust: TrustLevel | null },
+  ctx: { minNoticeHours: number | null; trust: TrustLevel | null },
 ): HoldFailureView {
   switch (f.error) {
     case 'SLOT_TAKEN':

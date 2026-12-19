@@ -19,7 +19,7 @@ export function BookingMoney({
   photographerName,
 }: {
   pkg: PublicPackage;
-  holdHours: number;
+  holdHours: number | null;
   needsApproval: boolean;
   photographerName: string;
 }) {
@@ -38,10 +38,10 @@ export function BookingMoney({
           <Text style={[text.secondary, { color: color.neutral[600] }]}>{s.noDeposit}</Text>
         )}
       </Card>
-      {m.deposit > 0 ? (
+      {m.deposit > 0 && (needsApproval || holdHours !== null) ? (
         <Banner
           tone="info"
-          text={needsApproval ? s.newTierNotice : s.holdNotice(formatHoldTime(holdHours))}
+          text={needsApproval ? s.newTierNotice : s.holdNotice(formatHoldTime(holdHours ?? 0))}
         />
       ) : null}
       <Text style={[text.caption, { color: color.neutral[600] }]}>

@@ -100,8 +100,9 @@ export type PhotographerPage = {
   verified: boolean;
   timezone: string;
   cancelPolicy: string | null;
-  minNoticeHours: number;
-  holdHours: number;
+  /** `null` = chưa biết (khách chưa đăng nhập đọc qua API web): UI không hiện nhãn, không đoán mặc định. */
+  minNoticeHours: number | null;
+  holdHours: number | null;
   regions: { id: number; name: string; isPrimary: boolean }[];
   styles: { slug: string; name: string }[];
   categories: { id: number; name: string }[];
@@ -128,7 +129,8 @@ export type SlotsResult = {
   /** Giờ bắt đầu (ISO UTC) theo ngày; ngày không có giờ = [] hoặc vắng. */
   slots: SlotsByDate;
   /** Ngày thợ nghỉ (không có giờ rảnh / time_off) — để dải ngày ghi "Nghỉ" thay vì "Kín". */
-  daysOff: LocalDate[];
+  /** `null` = không rõ (đường API web không phân biệt nghỉ/kín): dải ngày ghi "Kín". */
+  daysOff: LocalDate[] | null;
 };
 
 // ---------------------------------------------------------------- đặt lịch
@@ -199,8 +201,6 @@ export type CustomerBookingEvent = {
 
 export type CustomerBooking = {
   bookingId: string;
-  /** Mã ngắn hiển thị ở eyebrow (vd. SBK7M2Q9). */
-  code: string;
   status: BookingStatus;
   serverNow: string;
   clientClaimedPaid: boolean;
@@ -218,8 +218,8 @@ export type CustomerBooking = {
   note: string | null;
   cancelPolicy: string | null;
   holdExpiresAt: string | null;
-  /** `phone`/`zalo` vắng khi lịch hết hiệu lực / quá 30 ngày (D10). */
-  photographer: { slug: string; displayName: string; phone?: string; zalo?: string };
+  /** `phone` vắng khi lịch hết hiệu lực / quá 30 ngày (D10). */
+  photographer: { slug: string; displayName: string; phone?: string };
   refundSummary?: { kind: 'full' | 'partial' | 'none'; amountVnd: number };
   events: CustomerBookingEvent[];
   canReview: boolean;

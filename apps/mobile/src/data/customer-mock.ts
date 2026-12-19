@@ -120,7 +120,7 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         busy,
         durationMin: pkg.durationMin,
         bufferMin: 0,
-        minNoticeHours: page.minNoticeHours,
+        minNoticeHours: page.minNoticeHours ?? 0,
         now: now(),
         fromDate: from,
         toDate: to,
@@ -156,7 +156,7 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
 
       const start = Date.parse(input.startsAt);
       const end = start + pkg.durationMin * 60_000;
-      if (start < now().getTime() + page.minNoticeHours * HOUR) return fail('TOO_SOON');
+      if (start < now().getTime() + (page.minNoticeHours ?? 0) * HOUR) return fail('TOO_SOON');
       if (start > now().getTime() + 180 * 24 * HOUR) return fail('TOO_FAR');
       const date = epochToLocalDate(start, page.timezone);
       const free = await repo.getSlots({
@@ -187,7 +187,7 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
       const direct = pkg.depositVnd > 0 && !restricted;
       const status: BookingStatus = direct ? 'awaiting_deposit' : 'pending_confirmation';
       const holdExpiresAt = direct
-        ? new Date(now().getTime() + page.holdHours * HOUR).toISOString()
+        ? new Date(now().getTime() + (page.holdHours ?? 0) * HOUR).toISOString()
         : null;
       seq += 1;
       const id = `mock-booking-${seq}`;
@@ -196,7 +196,6 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         slug: input.slug,
         clientRequestId: input.clientRequestId,
         trustLevelAtBooking: level,
-        code: `SBK${String(seq).padStart(5, '0')}`,
         status,
         serverNow: now().toISOString(),
         clientClaimedPaid: false,
@@ -217,7 +216,6 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
           slug: input.slug,
           displayName: page.displayName,
           phone: '+84901234567',
-          zalo: '+84901234567',
         },
         events: [{ at: now().toISOString(), kind: 'held' }],
         canReview: false,

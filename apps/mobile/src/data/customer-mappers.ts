@@ -142,10 +142,6 @@ export function mapListPage(
 }
 
 // ---------------------------------------------------------------- chi tiết lịch
-/** Mã ngắn ở eyebrow: RPC không trả mã riêng → mã cọc khi còn, không thì suy từ id (chỉ để hiển thị). */
-export const bookingCode = (bookingId: string, depositCode?: string): string =>
-  depositCode ?? `SB${bookingId.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
-
 const EVENT_KIND: Readonly<Record<string, CustomerBookingEvent['kind']>> = {
   created: 'held',
   claimed_paid: 'claimed_paid',
@@ -165,7 +161,6 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
     // Quá 30 ngày (BR-14): chỉ còn tóm tắt — tiền/ngày kết thúc không có, để 0 / bằng giờ bắt đầu.
     return {
       bookingId: b.bookingId,
-      code: bookingCode(b.bookingId),
       status: b.status,
       serverNow: nowIso,
       clientClaimedPaid: false,
@@ -203,7 +198,6 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
   }
   return {
     bookingId: b.bookingId,
-    code: bookingCode(b.bookingId, b.depositCode),
     status: b.status,
     serverNow: b.serverNow,
     clientClaimedPaid: b.clientClaimedPaid,

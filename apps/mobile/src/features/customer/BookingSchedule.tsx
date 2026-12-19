@@ -51,7 +51,7 @@ export function BookingSchedule({
         days={days}
         selected={selected}
         onSelect={onDate}
-        isDayOff={(d) => slots.daysOff.includes(d)}
+        isDayOff={(d) => (slots.daysOff ?? []).includes(d)}
         isFull={(d) => (slots.slots[d]?.length ?? 0) === 0}
         a11yLabel={s.dayA11y}
       />
