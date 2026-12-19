@@ -3,9 +3,11 @@ import { runMediaGc } from './gc.ts';
 
 type Item = { name: string; id: string | null };
 
-function harness(list: unknown, tree: Record<string, Item[]>) {
+function harness(list: unknown, tree: Record<string, Item[]>, ver: { id: string; prefix: string }[] = []) {
   const deleted: string[] = [];
   let completed: unknown = null;
+  let verDone: unknown = null;
+  const buckets: string[] = [];
   const fake = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
     const body = init?.body ? JSON.parse(String(init.body)) : null;
@@ -14,7 +16,15 @@ function harness(list: unknown, tree: Record<string, Item[]>) {
       completed = body.p_done;
       return Response.json({});
     }
+    if (url.endsWith('/rpc/system_purge_verification_files')) {
+      if (body.p_done) {
+        verDone = body.p_done;
+        return Response.json({});
+      }
+      return Response.json({ expired: 0, folders: ver });
+    }
     if (url.includes('/object/list/')) {
+      buckets.push(url.split('/object/list/')[1]);
       const dir = (body.prefix as string) ?? '';
       const items = (tree[dir] ?? []).filter((it) => !deleted.includes(`${dir}/${it.name}`));
       return Response.json(items);
@@ -26,7 +36,7 @@ function harness(list: unknown, tree: Record<string, Item[]>) {
     }
     return new Response(null, { status: 400 });
   }) as typeof fetch;
-  return { deps: { fetch: fake, supabaseUrl: 'http://db', serviceKey: 'svc' }, deleted, done: () => completed };
+  return { deps: { fetch: fake, supabaseUrl: 'http://db', serviceKey: 'svc' }, deleted, done: () => completed, verDone: () => verDone, buckets };
 }
 
 describe('runMediaGc (docs/28 §3.7)', () => {
@@ -44,7 +54,7 @@ describe('runMediaGc (docs/28 §3.7)', () => {
       },
     );
     const r = await runMediaGc(h.deps);
-    expect(r).toEqual({ originals: 1, folders: 2, evidence: 1 });
+    expect(r).toEqual({ originals: 1, folders: 2, evidence: 1, verifications: 0 });
     expect(h.deleted).toEqual(
       expect.arrayContaining(['o/m1/original.jpg', 'o/m3/derived/w480.webp', 'o/m3/derived/w1080.webp', 'o/m4/derived/w480.webp', 'o/m4/original.jpg', 'o/m5/evidence.png']),
     );
@@ -52,7 +62,19 @@ describe('runMediaGc (docs/28 §3.7)', () => {
   });
   it('không có gì để dọn → vẫn báo lại danh sách rỗng', async () => {
     const h = harness({ originals: [], folders: [], evidence: [] }, {});
-    expect(await runMediaGc(h.deps)).toEqual({ originals: 0, folders: 0, evidence: 0 });
+    expect(await runMediaGc(h.deps)).toEqual({ originals: 0, folders: 0, evidence: 0, verifications: 0 });
     expect(h.done()).toEqual({ originals: [], folders: [], evidence: [] });
+  });
+  it('xoá thư mục hồ sơ xác minh ở bucket verification-private và chỉ báo lại thư mục xoá được', async () => {
+    const h = harness(
+      { originals: [], folders: [], evidence: [] },
+      { 'u1/v1': [{ name: 'front.jpg', id: 'a' }, { name: 'selfie.jpg', id: 'b' }], 'u2/FAIL': [{ name: 'front.jpg', id: 'c' }] },
+      [{ id: 'v1', prefix: 'u1/v1/' }, { id: 'v2', prefix: 'u2/FAIL/' }],
+    );
+    const r = await runMediaGc(h.deps);
+    expect(r.verifications).toBe(1);
+    expect(h.deleted).toEqual(['u1/v1/front.jpg', 'u1/v1/selfie.jpg']);
+    expect(h.verDone()).toEqual(['v1']);
+    expect(new Set(h.buckets)).toEqual(new Set(['verification-private']));
   });
 });
