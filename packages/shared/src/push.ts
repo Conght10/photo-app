@@ -18,6 +18,15 @@ export type PushKind =
   | 'profile_suspended'
   | 'media_decision'
   | 'appeal_decided'
+  | 'verification_decided'
+  | 'review_received'
+  | 'review_hidden'
+  | 'moderation_notice'
+  | 'report_resolved'
+  // Khách (docs/28 §7.1, bước F/I)
+  | 'review_replied'
+  | 'review_prompt'
+  | 'account_suspended'
   // Khách (docs/28 §7.1)
   | 'booking_held'
   | 'hold_expired'
@@ -65,6 +74,18 @@ const pushStrings = {
   appealUpheld: 'Khiếu nại được chấp nhận',
   appealRejected: 'Kết quả khiếu nại',
   appealBody: 'Mở app để xem kết quả.',
+  verifApproved: 'Hồ sơ đã được xác minh',
+  verifRejected: 'Xác minh chưa được duyệt',
+  verifRevoked: 'Huy hiệu xác minh đã bị gỡ',
+  verifRecheck: 'Cần xác minh lại tài khoản nhận cọc',
+  verifBody: 'Mở app để xem chi tiết.',
+  reviewReceived: 'Có đánh giá mới',
+  reviewReceivedBody: 'Mở app để xem đánh giá.',
+  reviewHidden: 'Một đánh giá đã bị ẩn',
+  moderationNotice: 'Thông báo từ Shotbook',
+  moderationBody: 'Mở app để xem chi tiết và khiếu nại nếu cần.',
+  reportResolved: 'Báo cáo của bạn đã được xử lý',
+  reportResolvedBody: 'Cảm ơn bạn đã giúp giữ cộng đồng an toàn.',
   fromApp: 'Khách tìm thấy bạn trên app',
 } as const;
 
@@ -87,6 +108,20 @@ const customerStrings = {
   approvedBody: (time: string) => `Chuyển cọc trước ${time} để giữ chỗ.`,
   rescheduled: 'Lịch đã được dời',
   rescheduledBody: (at: string) => `Lịch mới: ${at}.`,
+  reviewReplied: 'Thợ đã trả lời đánh giá của bạn',
+  reviewRepliedBody: 'Mở app để xem phản hồi.',
+  reviewPrompt: 'Buổi chụp thế nào?',
+  reviewPromptBody: 'Chia sẻ đánh giá để giúp người khác chọn thợ.',
+  reviewHidden: 'Đánh giá của bạn đã bị ẩn',
+  moderationNotice: 'Thông báo từ Shotbook',
+  moderationBody: 'Mở app để xem chi tiết và khiếu nại nếu cần.',
+  reportResolved: 'Báo cáo của bạn đã được xử lý',
+  reportResolvedBody: 'Cảm ơn bạn đã giúp giữ cộng đồng an toàn.',
+  accountSuspended: 'Tài khoản tạm bị khoá',
+  accountSuspendedBody: 'Mở app để xem lý do và khiếu nại.',
+  appealUpheld: 'Khiếu nại được chấp nhận',
+  appealRejected: 'Kết quả khiếu nại',
+  appealBody: 'Mở app để xem kết quả.',
 } as const;
 
 type Payload = Record<string, unknown>;
@@ -237,6 +272,25 @@ export function buildPushContent(
         data: { kind },
       };
     }
+    case 'verification_decided': {
+      const result = str(p, 'result');
+      const titles: Record<string, string> = {
+        approved: s.verifApproved,
+        rejected: s.verifRejected,
+        revoked: s.verifRevoked,
+        needs_recheck: s.verifRecheck,
+      };
+      const title = result ? titles[result] : undefined;
+      return title ? { title, body: s.verifBody, data: { kind } } : null;
+    }
+    case 'review_received':
+      return { title: s.reviewReceived, body: s.reviewReceivedBody, data: { kind } };
+    case 'review_hidden':
+      return { title: s.reviewHidden, body: s.moderationBody, data: { kind } };
+    case 'moderation_notice':
+      return { title: s.moderationNotice, body: s.moderationBody, data: { kind } };
+    case 'report_resolved':
+      return { title: s.reportResolved, body: s.reportResolvedBody, data: { kind } };
     default:
       return null;
   }
@@ -250,6 +304,27 @@ function buildCustomerPushContent(kind: string, p: Payload, timeZone: string): P
     const iso = str(p, 'holdExpiresAt');
     return iso ? (parts(iso, timeZone)?.time ?? null) : null;
   })();
+  const plain = { audience: 'customer' as const };
+  switch (kind) {
+    case 'review_replied':
+      return { title: c.reviewReplied, body: c.reviewRepliedBody, data: { kind, ...plain } };
+    case 'review_hidden':
+      return { title: c.reviewHidden, body: c.moderationBody, data: { kind, ...plain } };
+    case 'moderation_notice':
+      return { title: c.moderationNotice, body: c.moderationBody, data: { kind, ...plain } };
+    case 'report_resolved':
+      return { title: c.reportResolved, body: c.reportResolvedBody, data: { kind, ...plain } };
+    case 'account_suspended':
+      return { title: c.accountSuspended, body: c.accountSuspendedBody, data: { kind, ...plain } };
+    case 'appeal_decided': {
+      const result = str(p, 'result');
+      if (result !== 'upheld' && result !== 'rejected') return null;
+      const title = result === 'upheld' ? c.appealUpheld : c.appealRejected;
+      return { title, body: c.appealBody, data: { kind, ...plain } };
+    }
+    default:
+      break;
+  }
   if (!id) return null;
   const data = { audience: 'customer' as const, bookingId: id };
 
@@ -279,6 +354,8 @@ function buildCustomerPushContent(kind: string, p: Payload, timeZone: string): P
       return holdTime
         ? { title: c.approved, body: c.approvedBody(holdTime), data: { kind, ...data } }
         : null;
+    case 'review_prompt':
+      return { title: c.reviewPrompt, body: c.reviewPromptBody, data: { kind, ...data } };
     case 'booking_rescheduled':
       return at
         ? { title: c.rescheduled, body: c.rescheduledBody(at), data: { kind, ...data } }

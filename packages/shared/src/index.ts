@@ -25,3 +25,5 @@ export * from './media-resize';
 export * from './constants';
 export * from './trust';
 export * from './customer-responses';
+export * from './verification-responses';
+export * from './review-responses';

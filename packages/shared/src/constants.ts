@@ -33,3 +33,15 @@ export const APPROVAL_REMINDER_HOURS = 24;
 export const CUSTOMER_MIN_ACCOUNT_AGE_MINUTES = 10;
 /** Giới hạn tốc độ `customer_create_booking` theo tài khoản (thay captcha, Q6). */
 export const CUSTOMER_BOOKING_RATE_LIMIT = { limit: 10, windowSeconds: 3600 } as const;
+
+/** Đánh giá (docs/28 §2.12, BR-66/67): điểm trung bình chỉ hiện khi đủ chừng này đánh giá. */
+export const RATING_MIN_COUNT = 3;
+/** Khiếu nại hành động kiểm duyệt trong chừng này ngày (BR-72). */
+export const APPEAL_WINDOW_DAYS = 14;
+/** Tự ẩn khi báo cáo S2 từ chừng này nguồn độc lập trong 24 giờ (X23). */
+export const AUTO_HIDE_S2_SOURCES = 3;
+/** Giới hạn báo cáo/ngày/tài khoản khách, đánh giá/ngày. */
+export const CUSTOMER_REPORT_DAILY_LIMIT = 10;
+export const CUSTOMER_REVIEW_DAILY_LIMIT = 10;
+/** Xác minh tài khoản nhận cọc: thời hạn xác minh lại sau khi đổi tên chủ tài khoản (ngày). */
+export const VERIFICATION_RECHECK_DAYS = 14;

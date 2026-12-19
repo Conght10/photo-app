@@ -215,4 +215,32 @@ describe('buildPushContent — khách (docs/28 §7.1)', () => {
       '20/12 09:00 · Chờ cọc 450.000 ₫',
     );
   });
+  it('new owner kinds carry no PII and no ids', () => {
+    for (const [kind, payload] of [
+      ['verification_decided', { result: 'approved' }],
+      ['review_received', {}],
+      ['review_hidden', {}],
+      ['moderation_notice', {}],
+      ['report_resolved', {}],
+    ] as const) {
+      const c = buildPushContent(kind, payload, TZ);
+      expect(c?.data).toEqual({ kind });
+      expect(c?.title).toBeTruthy();
+    }
+    expect(buildPushContent('verification_decided', { result: 'x' }, TZ)).toBeNull();
+  });
+
+  it('customer kinds: booking-less kinds work, review_prompt needs bookingId', () => {
+    for (const kind of ['review_replied', 'review_hidden', 'moderation_notice', 'report_resolved', 'account_suspended']) {
+      expect(buildPushContent(kind, {}, TZ, 'customer')?.data).toEqual({ kind, audience: 'customer' });
+    }
+    expect(buildPushContent('appeal_decided', { result: 'upheld' }, TZ, 'customer')?.title).toBe('Khiếu nại được chấp nhận');
+    expect(buildPushContent('appeal_decided', {}, TZ, 'customer')).toBeNull();
+    expect(buildPushContent('review_prompt', {}, TZ, 'customer')).toBeNull();
+    expect(buildPushContent('review_prompt', { bookingId: ID }, TZ, 'customer')?.data).toEqual({
+      kind: 'review_prompt',
+      audience: 'customer',
+      bookingId: ID,
+    });
+  });
 });

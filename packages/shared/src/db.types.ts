@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "abuse_reports": {
                   Row: {
-                    "closed_at": string | null,"created_at": string,"detail": string | null,"id": string,"reason": string,"reporter_contact": string | null,"status": string,"target_owner_id": string | null,"target_slug": string
+                    "claim_basis": string | null,"closed_at": string | null,"created_at": string,"detail": string | null,"handled_at": string | null,"handled_by": string | null,"id": string,"ip_hash": string | null,"reason": string,"reporter_contact": string | null,"reporter_id": string | null,"reporter_role": string | null,"resolution": string | null,"severity": string | null,"snapshot": NonNullable<Json>,"status": string,"target_id": string | null,"target_owner_id": string | null,"target_slug": string | null,"target_type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"id"?: string,"reason": string,"reporter_contact"?: string | null,"status"?: string,"target_owner_id"?: string | null,"target_slug": string
+                    "claim_basis"?: string | null,"closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"ip_hash"?: string | null,"reason": string,"reporter_contact"?: string | null,"reporter_id"?: string | null,"reporter_role"?: string | null,"resolution"?: string | null,"severity"?: string | null,"snapshot"?: NonNullable<Json>,"status"?: string,"target_id"?: string | null,"target_owner_id"?: string | null,"target_slug"?: string | null,"target_type"?: string
                   }
                   Update: {
-                    "closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"id"?: string,"reason"?: string,"reporter_contact"?: string | null,"status"?: string,"target_owner_id"?: string | null,"target_slug"?: string
+                    "claim_basis"?: string | null,"closed_at"?: string | null,"created_at"?: string,"detail"?: string | null,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"ip_hash"?: string | null,"reason"?: string,"reporter_contact"?: string | null,"reporter_id"?: string | null,"reporter_role"?: string | null,"resolution"?: string | null,"severity"?: string | null,"snapshot"?: NonNullable<Json>,"status"?: string,"target_id"?: string | null,"target_owner_id"?: string | null,"target_slug"?: string | null,"target_type"?: string
                   }
                   Relationships: [
                     {
@@ -463,6 +463,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"photographer_verifications": {
+                  Row: {
+                    "bank_check": Json | null,"bank_fingerprint": string | null,"code_expires_at": string | null,"created_at": string,"declared_name": string | null,"doc_front_path": string | null,"files_purge_after": string | null,"files_purged_at": string | null,"id": string,"method": string,"name_matches_bank": boolean | null,"owner_id": string,"recheck_deadline": string | null,"reject_code": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"selfie_path": string | null,"status": string,"submitted_at": string | null,"transfer_claimed_at": string | null,"verification_code": string | null,"verified_name_norm": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bank_check"?: Json | null,"bank_fingerprint"?: string | null,"code_expires_at"?: string | null,"created_at"?: string,"declared_name"?: string | null,"doc_front_path"?: string | null,"files_purge_after"?: string | null,"files_purged_at"?: string | null,"id"?: string,"method"?: string,"name_matches_bank"?: boolean | null,"owner_id": string,"recheck_deadline"?: string | null,"reject_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_path"?: string | null,"status"?: string,"submitted_at"?: string | null,"transfer_claimed_at"?: string | null,"verification_code"?: string | null,"verified_name_norm"?: string | null
+                  }
+                  Update: {
+                    "bank_check"?: Json | null,"bank_fingerprint"?: string | null,"code_expires_at"?: string | null,"created_at"?: string,"declared_name"?: string | null,"doc_front_path"?: string | null,"files_purge_after"?: string | null,"files_purged_at"?: string | null,"id"?: string,"method"?: string,"name_matches_bank"?: boolean | null,"owner_id"?: string,"recheck_deadline"?: string | null,"reject_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_path"?: string | null,"status"?: string,"submitted_at"?: string | null,"transfer_claimed_at"?: string | null,"verification_code"?: string | null,"verified_name_norm"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photographer_verifications_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"portfolio_media": {
                   Row: {
                     "alt_text": string | null,"blurhash": string | null,"bytes": number | null,"caption": string | null,"category_id": number | null,"content_sha256": string | null,"created_at": string,"files_purged_at": string | null,"has_people": boolean,"height": number | null,"hidden_by_operator": boolean,"hidden_by_owner": boolean,"id": string,"kind": string,"mime": string | null,"next_attempt_at": string,"original_path": string | null,"owner_id": string,"phash": number | null,"process_attempts": number,"reject_code": string | null,"removed_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sort_order": number,"status": string,"subjects_consent": boolean,"subjects_consent_at": string | null,"subjects_consent_version": string | null,"width": number | null,"internal_public_media_json": Json | null
@@ -544,6 +564,78 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"review_edits": {
+                  Row: {
+                    "body": string | null,"edited_at": string,"id": number,"rating": number | null,"review_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"edited_at"?: string,"id"?: never,"rating"?: number | null,"review_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"edited_at"?: string,"id"?: never,"rating"?: number | null,"review_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_edits_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviews": {
+                  Row: {
+                    "author_display": string,"body": string | null,"booking_id": string,"counts_in_score": boolean,"created_at": string,"customer_id": string | null,"edit_deadline": string,"edited_at": string | null,"hidden_reason_code": string | null,"hold_reason_codes": (string)[],"id": string,"owner_id": string,"owner_replied_at": string | null,"owner_reply": string | null,"rating": number,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_display": string,"body"?: string | null,"booking_id": string,"counts_in_score"?: boolean,"created_at"?: string,"customer_id"?: string | null,"edit_deadline": string,"edited_at"?: string | null,"hidden_reason_code"?: string | null,"hold_reason_codes"?: (string)[],"id"?: string,"owner_id": string,"owner_replied_at"?: string | null,"owner_reply"?: string | null,"rating": number,"status"?: string
+                  }
+                  Update: {
+                    "author_display"?: string,"body"?: string | null,"booking_id"?: string,"counts_in_score"?: boolean,"created_at"?: string,"customer_id"?: string | null,"edit_deadline"?: string,"edited_at"?: string | null,"hidden_reason_code"?: string | null,"hold_reason_codes"?: (string)[],"id"?: string,"owner_id"?: string,"owner_replied_at"?: string | null,"owner_reply"?: string | null,"rating"?: number,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"saved_photographers": {
+                  Row: {
+                    "created_at": string,"customer_id": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id": string,"owner_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_photographers_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customer_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_photographers_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"shoot_categories": {
                   Row: {
@@ -642,11 +734,14 @@ isOneToOne: false
             "admin_add_operator":
 { Args: { "p_actor": string,"p_reason": string,"p_role": string,"p_user_id": string }; Returns: Json
                            },
+"admin_apply_moderation_action":
+{ Args: { "p_actor": string,"p_expires_at": string,"p_kind": string,"p_level": number,"p_reason": string,"p_reason_code": string,"p_report_id": string,"p_subject_id": string,"p_subject_type": string }; Returns: Json
+                           },
 "admin_claim_moderation_item":
 { Args: { "p_actor": string,"p_item_id": number }; Returns: Json
                            },
 "admin_close_report":
-{ Args: { "p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
                            },
 "admin_decide_appeal":
 { Args: { "p_actor": string,"p_appeal_id": number,"p_decision": string,"p_force_same_actor"?: boolean,"p_reason": string,"p_reason_code": string }; Returns: Json
@@ -657,8 +752,14 @@ isOneToOne: false
 "admin_decide_media_batch":
 { Args: { "p_actor": string,"p_decision": string,"p_items": Json,"p_reason"?: string }; Returns: Json
                            },
+"admin_decide_verification":
+{ Args: { "p_actor": string,"p_bank_check": Json,"p_decision": string,"p_name_matches_bank": boolean,"p_reason": string,"p_reject_code": string,"p_verification_id": string,"p_verified_name": string }; Returns: Json
+                           },
+"admin_export_booking_evidence":
+{ Args: { "p_actor": string,"p_booking_id": string,"p_reason": string,"p_requester_kind": string }; Returns: Json
+                           },
 "admin_export_owner_data":
-{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_get_appeal_subject":
 { Args: { "p_actor": string,"p_appeal_id": number }; Returns: Json
@@ -669,8 +770,14 @@ isOneToOne: false
 "admin_get_operator_role":
 { Args: { "p_user_id": string }; Returns: string
                            },
+"admin_hide_review":
+{ Args: { "p_actor": string,"p_reason": string,"p_reason_code": string,"p_review_id": string }; Returns: Json
+                           },
 "admin_issue_media_preview":
 { Args: { "p_actor": string,"p_media_id": string }; Returns: Json
+                           },
+"admin_issue_verification_url":
+{ Args: { "p_actor": string,"p_verification_id": string }; Returns: Json
                            },
 "admin_list_appeals":
 { Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_status"?: string }; Returns: Json
@@ -684,23 +791,53 @@ isOneToOne: false
 "admin_list_moderation_queue":
 { Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_only_unflagged"?: boolean,"p_status"?: string,"p_type"?: string }; Returns: Json
                            },
+"admin_list_reports":
+{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_severity"?: string,"p_status"?: string,"p_target_type"?: string }; Returns: Json
+                           },
+"admin_list_verifications":
+{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_method"?: string,"p_status"?: string }; Returns: Json
+                           },
+"admin_region_stats":
+{ Args: { "p_actor"?: string }; Returns: Json
+                           },
 "admin_require_reason":
 { Args: { "p_reason": string }; Returns: undefined
                            },
+"admin_resolve_report":
+{ Args: { "p_action": string,"p_actor": string,"p_reason": string,"p_report_id": string,"p_resolution": string }; Returns: Json
+                           },
+"admin_restore_review":
+{ Args: { "p_actor": string,"p_reason": string,"p_reason_code": string,"p_review_id": string }; Returns: Json
+                           },
+"admin_revoke_moderation_action":
+{ Args: { "p_action_id": number,"p_actor": string,"p_reason": string }; Returns: Json
+                           },
 "admin_revoke_operator":
 { Args: { "p_actor": string,"p_reason": string,"p_user_id": string }; Returns: Json
+                           },
+"admin_revoke_verification":
+{ Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_set_feature_flag":
 { Args: { "p_actor"?: string,"p_enabled": boolean,"p_key": string,"p_reason": string }; Returns: Json
                            },
 "admin_set_plan":
-{ Args: { "p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
+                           },
+"admin_set_review_counts":
+{ Args: { "p_actor": string,"p_counts": boolean,"p_reason": string,"p_review_id": string }; Returns: Json
+                           },
+"admin_suspend_customer":
+{ Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
                            },
 "admin_suspend_profile":
-{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
+                           },
+"admin_unsuspend_customer":
+{ Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
                            },
 "admin_unsuspend_profile":
-{ Args: { "p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_upsert_category":
 { Args: { "p_active": boolean,"p_actor": string,"p_icon_key": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
@@ -713,6 +850,9 @@ isOneToOne: false
                            },
 "compute_deposit_vnd":
 { Args: { "p_pct": number,"p_total": number }; Returns: number
+                           },
+"customer_appeal_action":
+{ Args: { "p_action_id": number,"p_body": string }; Returns: Json
                            },
 "customer_claim_paid":
 { Args: { "p_booking_id": string }; Returns: Json
@@ -735,20 +875,50 @@ isOneToOne: false
 "customer_get_photographer_page":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"customer_get_review_context":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_get_saved_ids":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "customer_get_slots_data":
 { Args: { "p_from": string,"p_slug": string,"p_to": string }; Returns: Json
                            },
 "customer_list_bookings":
 { Args: { "p_cursor"?: Json,"p_limit"?: number,"p_scope": string }; Returns: Json
                            },
+"customer_list_moderation_notices":
+{ Args: { "p_cursor"?: string,"p_limit"?: number }; Returns: Json
+                           },
+"customer_list_saved":
+{ Args: { "p_cursor"?: Json,"p_limit"?: number }; Returns: Json
+                           },
+"customer_mark_shoot_happened":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
 "customer_register_device":
 { Args: { "p_platform": string,"p_token": string }; Returns: Json
+                           },
+"customer_report":
+{ Args: { "p_detail"?: string,"p_reason"?: string,"p_slug"?: string,"p_target_id"?: string,"p_target_type": string }; Returns: Json
+                           },
+"customer_save_photographer":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"customer_submit_review":
+{ Args: { "p_author_display"?: string,"p_body"?: string,"p_booking_id": string,"p_rating": number }; Returns: Json
                            },
 "customer_trust_level":
 { Args: { "p_customer_id": string,"p_owner_id"?: string }; Returns: Json
                            },
 "customer_unregister_device":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"customer_unsave_photographer":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"customer_update_review":
+{ Args: { "p_author_display"?: string,"p_body"?: string,"p_rating": number,"p_review_id": string }; Returns: Json
                            },
 "discovery_blockers":
 { Args: { "p_owner": string }; Returns: (string)[]
@@ -759,8 +929,23 @@ isOneToOne: false
 "gen_public_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"internal_appeal_action":
+{ Args: { "p_action_id": number,"p_body": string,"p_role": string,"p_uid": string }; Returns: Json
+                           },
+"internal_apply_moderation_action":
+{ Args: { "p_auto": boolean,"p_created_by": string,"p_expires_at": string,"p_kind": string,"p_level": number,"p_reason": string,"p_reason_code": string,"p_report_id": string,"p_subject_id": string,"p_subject_type": string }; Returns: Json
+                           },
+"internal_apply_report_severity":
+{ Args: { "p_report_id": string }; Returns: undefined
+                           },
 "internal_approve_media":
 { Args: { "p_actor": string,"p_from": string,"p_media_id": string,"p_reason": string,"p_reason_code": string }; Returns: Json
+                           },
+"internal_author_display":
+{ Args: { "p_name": string }; Returns: string
+                           },
+"internal_bank_fingerprint":
+{ Args: { "p_account_no": string,"p_bin": string }; Returns: string
                            },
 "internal_claim_paid":
 { Args: { "p_booking_id": string,"p_via"?: string }; Returns: Json
@@ -786,6 +971,9 @@ isOneToOne: false
 "internal_item_locked_by_other":
 { Args: { "p_actor": string,"p_subject_id": string,"p_subject_num": number,"p_subject_type": string }; Returns: boolean
                            },
+"internal_norm_name":
+{ Args: { "p_name": string }; Returns: string
+                           },
 "internal_notification_opted_out":
 { Args: { "p_kind": string,"p_user": string }; Returns: boolean
                            },
@@ -798,14 +986,35 @@ isOneToOne: false
 "internal_public_media_json":
 { Args: { "m": Omit<Database["public"]['Tables']["portfolio_media"]['Row'], Database["public"]['Tables']["portfolio_media"]['ComputedFields']> }; Returns: Json
                            },
+"internal_recompute_rating":
+{ Args: { "p_owner": string }; Returns: undefined
+                           },
 "internal_register_device":
 { Args: { "p_platform": string,"p_token": string,"p_user": string }; Returns: Json
+                           },
+"internal_report_severity":
+{ Args: { "p_reason": string,"p_target_type": string }; Returns: string
                            },
 "internal_require_customer":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"internal_require_customer_any":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "internal_require_operator":
 { Args: { "p_actor": string }; Returns: undefined
+                           },
+"internal_review_contact_info":
+{ Args: { "p_text": string }; Returns: boolean
+                           },
+"internal_review_error":
+{ Args: { "p_reason": string }; Returns: Json
+                           },
+"internal_review_risk":
+{ Args: { "p_body": string,"p_customer": string,"p_owner": string }; Returns: (string)[]
+                           },
+"internal_revoke_moderation_action":
+{ Args: { "p_action_id": number,"p_actor": string,"p_reason": string }; Returns: Json
                            },
 "internal_text_rejected":
 { Args: { "p_text": string }; Returns: boolean
@@ -813,11 +1022,20 @@ isOneToOne: false
 "internal_trust_param":
 { Args: { "p_name": string }; Returns: number
                            },
+"internal_verification_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"internal_verification_submits_7d":
+{ Args: { "p_owner": string }; Returns: number
+                           },
 "is_occupying":
 { Args: { "p_status": string }; Returns: boolean
                            },
 "is_public_source":
 { Args: { "p_source": string }; Returns: boolean
+                           },
+"owner_appeal_action":
+{ Args: { "p_action_id": number,"p_body": string }; Returns: Json
                            },
 "owner_appeal_media":
 { Args: { "p_body": string,"p_evidence_path"?: string,"p_media_id": string }; Returns: Json
@@ -827,6 +1045,9 @@ isOneToOne: false
                            },
 "owner_cancel_pending_bulk":
 { Args: { "p_since": string }; Returns: Json
+                           },
+"owner_cancel_verification":
+{ Args: { "p_verification_id": string }; Returns: Json
                            },
 "owner_change_slug":
 { Args: { "p_slug": string }; Returns: Json
@@ -852,8 +1073,14 @@ isOneToOne: false
 "owner_get_booking_trust":
 { Args: { "p_booking_ids": (string)[] }; Returns: Json
                            },
+"owner_get_verification":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "owner_list_moderation_notices":
 { Args: { "p_cursor"?: string,"p_limit"?: number }; Returns: Json
+                           },
+"owner_mark_verification_transfer":
+{ Args: { "p_verification_id": string }; Returns: Json
                            },
 "owner_record_balance":
 { Args: { "p_amount_vnd": number,"p_booking_id": string }; Returns: Json
@@ -863,6 +1090,12 @@ isOneToOne: false
                            },
 "owner_reorder_media":
 { Args: { "p_ordered_ids": (string)[] }; Returns: Json
+                           },
+"owner_reply_review":
+{ Args: { "p_reply": string,"p_review_id": string }; Returns: Json
+                           },
+"owner_report":
+{ Args: { "p_detail"?: string,"p_reason": string,"p_target_id": string,"p_target_type": string }; Returns: Json
                            },
 "owner_request_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -894,6 +1127,12 @@ isOneToOne: false
 "owner_set_regions":
 { Args: { "p_primary_id": number,"p_region_ids": (number)[] }; Returns: Json
                            },
+"owner_start_verification":
+{ Args: { "p_method"?: string }; Returns: Json
+                           },
+"owner_submit_verification":
+{ Args: { "p_declared_name"?: string,"p_verification_id": string }; Returns: Json
+                           },
 "owner_unblock_customer":
 { Args: { "p_block_id": string }; Returns: Json
                            },
@@ -924,8 +1163,14 @@ isOneToOne: false
 "public_get_profile":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"public_get_reviews":
+{ Args: { "p_cursor"?: number,"p_limit"?: number,"p_slug": string }; Returns: Json
+                           },
 "public_list_catalog":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"public_report_media":
+{ Args: { "p_claim_basis": string,"p_contact": string,"p_detail": string,"p_ip_hash": string,"p_media_id": string,"p_reason": string }; Returns: Json
                            },
 "public_report_profile":
 { Args: { "p_contact": string,"p_detail": string,"p_reason": string,"p_slug": string }; Returns: Json
@@ -936,6 +1181,9 @@ isOneToOne: false
 "refresh_discovery_listing":
 { Args: { "p_owner": string }; Returns: (string)[]
                            },
+"review_eligible":
+{ Args: { "p_booking_id": string,"p_customer_id": string }; Returns: Json
+                           },
 "rpc_error":
 { Args: { "p_code": string }; Returns: Json
                            },
@@ -943,6 +1191,9 @@ isOneToOne: false
 { Args: { "p_code": string,"p_codes"?: (string)[],"p_detail"?: string }; Returns: Json
                            },
 "storage_can_upload_incoming":
+{ Args: { "p_name": string }; Returns: boolean
+                           },
+"storage_can_upload_verification":
 { Args: { "p_name": string }; Returns: boolean
                            },
 "system_anonymize":
@@ -984,11 +1235,20 @@ isOneToOne: false
 "system_enqueue_pending_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"system_enqueue_review_prompts":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "system_enqueue_tomorrow_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_expire_holds":
 { Args: { "p_owner"?: string }; Returns: number
+                           },
+"system_expire_moderation_actions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_expire_verification_rechecks":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_hard_delete":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -999,8 +1259,17 @@ isOneToOne: false
 "system_purge":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"system_purge_verification_files":
+{ Args: { "p_done"?: (string)[] }; Returns: Json
+                           },
 "system_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"system_recompute_ratings":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_scan_review_risk":
+{ Args: Record<PropertyKey, never>; Returns: number
                            }
           }
           Enums: {
