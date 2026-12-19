@@ -26,7 +26,7 @@ export type SavedPage = { items: SavedPhotographer[]; nextCursor: string | null 
 
 // ---------------------------------------------------------------- đánh giá (K2, K2b, K9)
 export type PublicReview = {
-  /** `public_get_reviews` chưa trả id: vắng thì không báo cáo được đánh giá này. */
+  /** Id đánh giá (uuid mờ) để báo cáo; null chỉ khi API web cũ chưa trả. */
   id: string | null;
   /** Tên hiển thị do server chốt lúc viết (`author_display`, vd. "Lan P."). App không tự rút gọn. */
   authorDisplay: string;
@@ -116,7 +116,7 @@ export interface CustomerSocialRepository {
   /** `customer_list_saved(p_cursor, p_limit ≤ 20)`. */
   listSaved(input?: { cursor?: string | null; limit?: number }): Promise<CustomerResult<SavedPage>>;
 
-  /** `public_get_reviews` (qua API web `GET /api/public/profile/:slug/reviews`). NOT_FOUND khi hồ sơ không còn. */
+  /** `customer_get_reviews` (có phiên) hoặc API web `GET /api/public/profile/:slug/reviews` (guest). NOT_FOUND khi hồ sơ không còn. */
   getReviews(input: {
     slug: string;
     cursor?: string | null;

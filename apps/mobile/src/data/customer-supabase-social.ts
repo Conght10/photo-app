@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 import { mapRating, NETWORK, parseRpcResult } from './customer-mappers';
 import { get, type PublicApi } from './customer-public-web';
-import { asIneligibleReason, type CustomerSocialRepository } from './customer-social-types';
+import { asIneligibleReason, type CustomerSocialRepository, type PublicReviewsPage } from './customer-social-types';
 import type { CustomerResult } from './customer-types';
 
 type RpcName = keyof Database['public']['Functions'];
@@ -26,6 +26,8 @@ type Call = <T>(
 export type SocialDeps = {
   call: Call;
   web: PublicApi;
+  /** Có phiên (kể cả ẩn danh) → RPC `customer_get_reviews`; guest → API web. */
+  hasSession: () => Promise<boolean>;
   /** Đường dẫn tương đối trong bucket `portfolio-public` → URL công khai. */
   mediaUrl: (path: string) => string;
 };
@@ -35,10 +37,25 @@ const uuid = z.string().uuid();
 const done = <T>(value: T): CustomerResult<T> => ({ ok: true, value });
 
 /**
- * Lưu thợ · đánh giá · báo cáo qua RPC `customer_*` (migration 20261219000021/25). Đọc đánh giá công khai đi qua API web
- * (`public_get_reviews` chỉ cấp cho service_role — chưa có RPC cho `authenticated`). Quyền viết/sửa do server quyết:
+ * Lưu thợ · đánh giá · báo cáo qua RPC `customer_*` (migration 20261219000021/25). Đọc đánh giá công khai: API web
+ * (guest) hoặc RPC `customer_get_reviews` (có phiên). Quyền viết/sửa do server quyết:
  * app chỉ chuyển tiếp `eligible`/`reason`/`editable`, không tự tính cửa sổ thời gian.
  */
+function mapReviewsPage(v: z.infer<typeof webPublicReviewsSchema>): PublicReviewsPage {
+  return {
+    items: v.items.map((i) => ({
+      id: i.id ?? null,
+      authorDisplay: i.authorDisplay,
+      shootMonth: i.shootMonth ?? null,
+      rating: i.rating,
+      body: i.body ?? '',
+      reply: i.ownerReply ?? null,
+    })),
+    nextCursor: v.nextCursor == null ? null : String(v.nextCursor),
+    rating: mapRating(v.summary ?? undefined),
+  };
+}
+
 export function createSupabaseSocial(d: SocialDeps): CustomerSocialRepository & {
   getSavedIds(): Promise<CustomerResult<string[]>>;
 } {
@@ -76,8 +93,7 @@ export function createSupabaseSocial(d: SocialDeps): CustomerSocialRepository & 
               avatarUrl: i.avatar ? d.mediaUrl(`${i.avatar.mediaId}/w480.webp`) : null,
               coverUrl: i.cover ? d.mediaUrl(`${i.cover.mediaId}/w1080.webp`) : null,
               verified: i.verified ?? false,
-              // Server trả slug thể loại (không có tên): chưa có danh mục ở app → dùng nhãn mặc định.
-              categoryName: null,
+              categoryName: i.categoryNames?.[0] ?? null,
               areaName: i.regions?.[0] ?? null,
               fromPriceVnd: i.minPriceVnd ?? null,
               rating: mapRating(i.rating),
@@ -91,22 +107,16 @@ export function createSupabaseSocial(d: SocialDeps): CustomerSocialRepository & 
       void limit; // server cố định 10/trang
       const n = cursor ? Number(cursor) : 0;
       if (!Number.isInteger(n) || n < 0) return invalid;
+      if (await d.hasSession()) {
+        return call('customer_get_reviews', { p_slug: slug, p_cursor: n, p_limit: 10 }, (r) =>
+          parseRpcResult(r, webPublicReviewsSchema, mapReviewsPage),
+        );
+      }
       const raw = await get(d.web, `/api/public/profile/${encodeURIComponent(slug)}/reviews?cursor=${n}`);
       if (!raw.ok) return raw;
       const p = webPublicReviewsSchema.safeParse(raw.value);
       if (!p.success) return NETWORK;
-      return done({
-        items: p.data.items.map((i) => ({
-          id: i.id ?? null,
-          authorDisplay: i.authorDisplay,
-          shootMonth: i.shootMonth ?? null,
-          rating: i.rating,
-          body: i.body ?? '',
-          reply: i.ownerReply ?? null,
-        })),
-        nextCursor: p.data.nextCursor == null ? null : String(p.data.nextCursor),
-        rating: mapRating(p.data.summary ?? undefined),
-      });
+      return done(mapReviewsPage(p.data));
     },
 
     async getReviewContext(bookingId) {

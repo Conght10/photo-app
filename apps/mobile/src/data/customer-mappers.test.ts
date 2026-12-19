@@ -199,6 +199,28 @@ describe('mapBooking', () => {
     expect(b.refundSummary).toBeUndefined();
   });
 
+  it('takes canReview and review.canEdit from the server instead of deriving them', () => {
+    const withReview = {
+      ...detail,
+      booking: {
+        ...detail.booking,
+        canReview: true,
+        review: { rating: 5, status: 'published', editableUntil: '2000-01-01T00:00:00Z', canEdit: true },
+      },
+    };
+    const b = mapBooking(customerGetBookingResultSchema.parse(withReview), NOW);
+    expect(b.canReview).toBe(true);
+    expect(b.review).toMatchObject({ canEdit: true, ownerReplied: false });
+    const locked = mapBooking(
+      customerGetBookingResultSchema.parse({
+        ...withReview,
+        booking: { ...withReview.booking, review: { ...withReview.booking.review, canEdit: false } },
+      }),
+      NOW,
+    );
+    expect(locked.review?.canEdit).toBe(false);
+  });
+
   it('keeps refundSummary for cancelled bookings', () => {
     const b = mapBooking(
       customerGetBookingResultSchema.parse({

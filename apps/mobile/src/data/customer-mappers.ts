@@ -85,18 +85,15 @@ export function parseRpcResult<S extends z.ZodType, T>(
 // ---------------------------------------------------------------- hồ sơ
 type DetailReview = NonNullable<z.infer<typeof customerBookingDetailSchema>['review']>;
 
-/** `canEdit` theo dữ liệu server: còn hạn sửa (`editableUntil` so với `serverNow`), thợ chưa trả lời, chưa bị ẩn. */
-function mapReview(r: DetailReview, serverNow: string): BookingReview {
+/** `canEdit` do server quyết (còn hạn sửa, thợ chưa trả lời, chưa bị ẩn). */
+function mapReview(r: DetailReview): BookingReview {
   return {
     rating: r.rating,
     body: r.body ?? null,
     status: r.status,
     editableUntil: r.editableUntil,
     ownerReplied: r.ownerReply !== undefined,
-    canEdit:
-      r.ownerReply === undefined &&
-      r.status !== 'hidden' &&
-      Date.parse(serverNow) <= Date.parse(r.editableUntil),
+    canEdit: r.canEdit,
   };
 }
 
@@ -252,10 +249,9 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
     },
     ...(b.refundSummary ? { refundSummary: b.refundSummary } : {}),
     events,
-    // `canReview` không có trong chi tiết: repository bổ sung từ `customer_get_review_context` khi cần.
-    canReview: false,
+    canReview: b.canReview ?? false,
     reviewed: b.review !== undefined,
     canMarkShoot: b.canMarkShoot ?? false,
-    review: b.review ? mapReview(b.review, b.serverNow) : null,
+    review: b.review ? mapReview(b.review) : null,
   };
 }

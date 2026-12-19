@@ -133,6 +133,10 @@ run('Saved · reviews · reports · verification (integration)', () => {
     const input = { target: { type: 'photographer', slug } as const, reason: 'inappropriate' as const, detail: 'IT' };
     expect(await repo.report(input)).toEqual({ ok: true, value: undefined });
     expect(await repo.report(input)).toMatchObject({ ok: false, error: 'ALREADY_EXISTS' });
+    // id của đánh giá lấy từ danh sách công khai (customer_get_reviews) rồi báo cáo đúng đánh giá đó.
+    const pub = await repo.getReviews({ slug });
+    const listed = pub.ok ? pub.value.items.find((i) => i.id === sub.value.reviewId) : undefined;
+    expect(listed?.id).toBe(sub.value.reviewId);
     expect(await repo.report({ target: { type: 'review', reviewId: sub.value.reviewId }, reason: 'scam' as never, detail: '' })).toMatchObject({ ok: false, error: 'VALIDATION' });
     expect(await repo.report({ target: { type: 'review', reviewId: sub.value.reviewId }, reason: 'spam', detail: '' })).toEqual({ ok: true, value: undefined });
     expect(await ownerReviews.report(sub.value.reviewId, 'harassment')).toEqual({ ok: true, value: undefined });

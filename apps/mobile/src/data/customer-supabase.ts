@@ -124,6 +124,7 @@ export function createSupabaseCustomerRepository(
   const social = createSupabaseSocial({
     call,
     web,
+    hasSession: async () => (await sessionUser()).id !== null,
     mediaUrl: reads.mediaUrl,
   });
 
@@ -286,13 +287,9 @@ export function createSupabaseCustomerRepository(
     async getBooking(bookingId) {
       const v = bookingIdSchema.safeParse({ bookingId });
       if (!v.success) return { ok: false, error: 'NOT_FOUND' };
-      const r = await call('customer_get_booking', { p_booking_id: bookingId }, (d) =>
+      return call('customer_get_booking', { p_booking_id: bookingId }, (d) =>
         parseRpcResult(d, customerGetBookingResultSchema, (x) => mapBooking(x, now().toISOString())),
       );
-      // Chi tiết không có `canReview`: hỏi server (`review_eligible`) khi chưa đánh giá và buổi chụp đã qua.
-      if (!r.ok || r.value.review || Date.parse(r.value.endsAt) > Date.parse(r.value.serverNow)) return r;
-      const ctx = await social.getReviewContext(bookingId);
-      return ctx.ok && ctx.value.eligible ? { ok: true, value: { ...r.value, canReview: true } } : r;
     },
 
     async registerDevice(token, platform) {
