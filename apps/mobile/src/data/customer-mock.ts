@@ -1,6 +1,10 @@
 import {
+  CUSTOMER_MIN_ACCOUNT_AGE_MINUTES,
+  HOLD_LIMIT_PER_ACCOUNT,
+  TRUST_HOLD_LIMIT_NEW,
   computeSlots,
   epochToLocalDate,
+  forcesApproval,
   type BookingStatus,
   type LocalDate,
 } from '@shotbook/shared';
@@ -21,8 +25,7 @@ import type {
 } from './customer-types';
 
 const HOUR = 3_600_000;
-const MAX_HOLDS_PER_ACCOUNT = 3;
-const MIN_ACCOUNT_AGE_MS = 10 * 60_000;
+const MIN_ACCOUNT_AGE_MS = CUSTOMER_MIN_ACCOUNT_AGE_MINUTES * 60_000;
 
 const fail = (error: CustomerFailure['error'], extra: Omit<CustomerFailure, 'error'> = {}) =>
   ({ ok: false, error, ...extra }) as const;
@@ -167,13 +170,13 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         return fail('SLOT_TAKEN');
 
       const level = profile.trust.level;
-      const restricted = level === 'new' || level === 'restricted';
+      const restricted = forcesApproval(level);
       const holds = bookings.filter((b) => b.status === 'awaiting_deposit');
       const pending = bookings.filter((b) => b.status === 'pending_confirmation');
       const sameOwner = holds.find((b) => b.slug === input.slug);
       if (sameOwner)
         return fail('HOLD_LIMIT', { scope: 'per_owner', existingBookingId: sameOwner.bookingId });
-      const limit = restricted ? 1 : MAX_HOLDS_PER_ACCOUNT;
+      const limit = restricted ? TRUST_HOLD_LIMIT_NEW : HOLD_LIMIT_PER_ACCOUNT;
       const counted = restricted ? [...holds, ...pending] : holds;
       if (counted.length >= limit)
         return fail('HOLD_LIMIT', {

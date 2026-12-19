@@ -1,4 +1,14 @@
-import type { BookingStatus, LocalDate, PackageIncludes, SlotsByDate } from '@shotbook/shared';
+import type {
+  BookingStatus,
+  HoldLimitScope,
+  LocalDate,
+  PackageIncludes,
+  SlotsByDate,
+  TrustLevel,
+} from '@shotbook/shared';
+
+// Một nguồn duy nhất ở packages/shared (constants.ts, errors.ts); re-export cho UI hiện có.
+export type { HoldLimitScope, TrustLevel };
 
 /**
  * Hợp đồng dữ liệu phía khách (docs/28 §5.2, §5.3, §12.2). Hình dạng bám sát kết quả RPC `customer_*` /
@@ -20,8 +30,6 @@ export type CustomerError =
   | 'ALREADY_EXISTS'
   | 'NETWORK';
 
-export type HoldLimitScope = 'per_owner' | 'per_account' | 'restricted';
-
 export type CustomerFailure = {
   error: CustomerError;
   /** `PHONE_REQUIRED` (VALIDATION), `PHONE_IN_USE` (ALREADY_EXISTS), `FEATURE_DISABLED` (FORBIDDEN)… */
@@ -37,9 +45,7 @@ export type CustomerFailure = {
 export type CustomerResult<T> = { ok: true; value: T } | ({ ok: false } & CustomerFailure);
 
 // ---------------------------------------------------------------- hồ sơ khách
-/** Bậc tin cậy (D21, BR-75..78). Server quyết định cuối cùng; app chỉ hiển thị. */
-export type TrustLevel = 'new' | 'returning' | 'trusted' | 'restricted';
-
+/** Bậc tin cậy (D21, BR-75..78): server quyết định cuối cùng; app chỉ hiển thị. */
 export type CustomerTrust = {
   level: TrustLevel;
   completedCount: number;

@@ -1,3 +1,4 @@
+import { TRUST_MIN_COMPLETED, TRUST_MIN_DISTINCT_OWNERS } from '@shotbook/shared';
 import type { CustomerBooking, CustomerBookingListItem, CustomerMe } from './customer-types';
 
 /** Lịch trong bộ nhớ mock: phần khách thấy + trường nội bộ server (không bao giờ trả ra). */
@@ -10,8 +11,8 @@ export type Stored = CustomerBooking & {
 /** Bậc `new` chưa có buổi nào; các bậc khác coi như đã đủ điều kiện (mock). */
 export const trustFor = (level: CustomerMe['trust']['level']): CustomerMe['trust'] => ({
   level,
-  completedCount: level === 'new' ? 0 : 5,
-  distinctOwners: level === 'new' ? 0 : 3,
+  completedCount: level === 'new' ? 0 : TRUST_MIN_COMPLETED,
+  distinctOwners: level === 'new' ? 0 : TRUST_MIN_DISTINCT_OWNERS,
   ...(level === 'new'
     ? {
         nextLevel: 'trusted' as const,

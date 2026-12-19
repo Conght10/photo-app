@@ -24,3 +24,4 @@ export * from './media-pixels';
 export * from './media-resize';
 export * from './constants';
 export * from './trust';
+export * from './customer-responses';

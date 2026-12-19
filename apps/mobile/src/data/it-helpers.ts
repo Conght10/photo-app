@@ -2,6 +2,7 @@
  * Tiện ích chỉ dùng cho integration test (*.it.test.ts) với Supabase local — không import từ app.
  */
 import type { Database } from '@shotbook/shared';
+import { execFileSync } from 'node:child_process';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export const itEnv = {
@@ -44,4 +45,22 @@ export async function signInNewOwner(prefix: string): Promise<SupabaseClient<Dat
   const verified = await db.auth.verifyOtp({ email, token: code, type: 'email' });
   if (verified.error) throw new Error(verified.error.message);
   return db;
+}
+
+/**
+ * Lùi `created_at` của tài khoản để qua rào "tài khoản mới < 10 phút chưa được giữ lịch" (D7) mà không phải chờ.
+ * Chỉ chạy được khi có Docker + container DB local (mặc định `supabase_db_shotbook`, đổi bằng IT_DB_CONTAINER).
+ */
+export function backdateAccount(userId: string, minutes = 30): void {
+  if (!/^[0-9a-f-]{36}$/.test(userId)) throw new Error('bad user id');
+  const container = process.env.IT_DB_CONTAINER ?? 'supabase_db_shotbook';
+  execFileSync('docker', [
+    'exec',
+    container,
+    'psql',
+    '-U',
+    'postgres',
+    '-c',
+    `update auth.users set created_at = now() - interval '${Math.floor(minutes)} minutes' where id = '${userId}'`,
+  ]);
 }

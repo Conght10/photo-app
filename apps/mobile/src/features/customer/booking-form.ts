@@ -1,5 +1,6 @@
 import {
   computeDepositVnd,
+  forcesApproval,
   normalizePhone,
   type BookingStatus,
   type LocalDate,
@@ -80,7 +81,7 @@ export function missingStep(draft: BookingDraft, hasPhone: boolean): 'time' | 'p
 
 /** Bậc Mới/Hạn chế: máy chủ luôn cho thợ duyệt trước (BR-75) → câu lưu ý khác (K3 #8). */
 export const needsApproval = (level: TrustLevel | null): boolean =>
-  level === 'new' || level === 'restricted';
+  level !== null && forcesApproval(level);
 
 export type HoldFailureView = {
   message: string;

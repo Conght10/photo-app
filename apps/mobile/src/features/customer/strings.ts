@@ -1,3 +1,5 @@
+import { TRUST_MIN_COMPLETED, TRUST_MIN_DISTINCT_OWNERS } from '@shotbook/shared';
+
 /** Chuỗi chế độ Khách (docs/25 §3A). Lời văn theo ADR-006: không "đã thanh toán thành công" trước khi thợ xác nhận. */
 export const customerScreenStrings = {
   tabs: { discover: 'Khám phá', saved: 'Đã lưu', appointments: 'Lịch hẹn', account: 'Tài khoản' },
@@ -264,9 +266,9 @@ export const customerScreenStrings = {
     tier: 'Bậc của bạn',
     tierDone: (n: number) => `Đã chụp ${n} buổi qua Shotbook`,
     tierNames: { new: 'Mới', returning: 'Đã chụp', trusted: 'Tin cậy', restricted: 'Hạn chế' },
-    tierExplain:
-      'Sau 5 buổi chụp qua Shotbook với 3 thợ khác nhau, bạn đặt lịch không cần chờ thợ duyệt.',
-    tierProgress: (done: number, owners: number) => `${done}/5 buổi · ${owners}/3 thợ`,
+    tierExplain: `Sau ${TRUST_MIN_COMPLETED} buổi chụp qua Shotbook với ${TRUST_MIN_DISTINCT_OWNERS} thợ khác nhau, bạn đặt lịch không cần chờ thợ duyệt.`,
+    tierProgress: (done: number, owners: number) =>
+      `${done}/${TRUST_MIN_COMPLETED} buổi · ${owners}/${TRUST_MIN_DISTINCT_OWNERS} thợ`,
     tierRestricted: 'Tài khoản đang bị hạn chế một số thao tác. Bạn có thể khiếu nại với Shotbook.',
     groupNotify: 'Thông báo',
     notifications: 'Thông báo',
