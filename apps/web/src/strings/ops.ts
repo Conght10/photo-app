@@ -156,18 +156,6 @@ export const opsStrings = {
     typeAction: 'Khiếu nại về biện pháp xử lý (chưa có màn xem)',
     sameReviewer: 'Cùng người quyết định gốc trong 24 giờ: cần người khác xử lý.',
   },
-  later: {
-    verifications: {
-      eyebrow: 'O2 · XÁC MINH',
-      title: 'Duyệt xác minh',
-      body: 'Chưa mở. Màn này cần dữ liệu xác minh thợ ở bước migration G.',
-    },
-    reports: {
-      eyebrow: 'O3 · BÁO CÁO',
-      title: 'Xử lý báo cáo',
-      body: 'Chưa mở. Màn này cần dữ liệu báo cáo ở bước migration I.',
-    },
-  },
   catalogs: {
     eyebrow: 'O4 · DANH MỤC',
     title: 'Danh mục',

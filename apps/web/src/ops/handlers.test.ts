@@ -55,6 +55,47 @@ const CASES: Case[] = [
   { handler: H.catalogListHandler, method: 'GET', path: '/api/ops/catalog?kind=regions' },
   { handler: H.catalogUpsertHandler, method: 'POST', path: '/api/ops/catalog' },
   { handler: H.auditListHandler, method: 'GET', path: '/api/ops/audit' },
+  { handler: H.verificationsListHandler, method: 'GET', path: '/api/ops/verifications' },
+  {
+    handler: H.verificationFileHandler,
+    method: 'GET',
+    path: `/api/ops/verifications/${MEDIA}/file`,
+    params: { id: MEDIA },
+  },
+  {
+    handler: H.verificationDecisionHandler,
+    method: 'POST',
+    path: `/api/ops/verifications/${MEDIA}/decision`,
+    params: { id: MEDIA },
+  },
+  { handler: H.verificationRevokeHandler, method: 'POST', path: '/api/ops/verifications/revoke' },
+  { handler: H.reportsListHandler, method: 'GET', path: '/api/ops/reports' },
+  {
+    handler: H.reportResolveHandler,
+    method: 'POST',
+    path: `/api/ops/reports/${MEDIA}/resolve`,
+    params: { id: MEDIA },
+  },
+  { handler: H.actionApplyHandler, method: 'POST', path: '/api/ops/moderation-actions' },
+  {
+    handler: H.actionRevokeHandler,
+    method: 'POST',
+    path: '/api/ops/moderation-actions/1/revoke',
+    params: { id: '1' },
+  },
+  {
+    handler: H.reviewActionHandler,
+    method: 'POST',
+    path: `/api/ops/reviews/${MEDIA}/action`,
+    params: { id: MEDIA },
+  },
+  { handler: H.suspensionHandler, method: 'POST', path: '/api/ops/suspensions' },
+  {
+    handler: H.evidenceHandler,
+    method: 'POST',
+    path: `/api/ops/bookings/${MEDIA}/evidence`,
+    params: { id: MEDIA },
+  },
 ];
 
 async function call(c: Case, opts: FakeOpts, init: Parameters<typeof req>[2] = {}) {
@@ -268,7 +309,7 @@ describe('route files cannot bypass the guard', () => {
   walk(root);
 
   it('finds the route files', () => {
-    expect(files.length).toBe(14);
+    expect(files.length).toBe(25);
   });
 
   it('every exported method is wrapped by route() / anonymousRoute()', () => {
