@@ -732,6 +732,12 @@ isOneToOne: false
 "customer_get_me":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"customer_get_photographer_page":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"customer_get_slots_data":
+{ Args: { "p_from": string,"p_slug": string,"p_to": string }; Returns: Json
+                           },
 "customer_list_bookings":
 { Args: { "p_cursor"?: Json,"p_limit"?: number,"p_scope": string }; Returns: Json
                            },

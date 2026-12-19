@@ -95,6 +95,9 @@ export const customerListItemSchema = z.object({
   totalVnd: z.number().int(),
   depositVnd: z.number().int(),
   clientClaimedPaid: z.boolean(),
+  claimedPaidAt: iso.nullish(),
+  /** Chỉ khi hiệu lực `awaiting_deposit` (còn hạn giữ chỗ). */
+  holdExpiresAt: iso.nullish(),
   canReview: z.boolean(),
   reviewed: z.boolean(),
 });
@@ -133,6 +136,7 @@ export const customerBookingDetailSchema = z.object({
   status,
   serverNow: iso,
   clientClaimedPaid: z.boolean(),
+  claimedPaidAt: iso.optional(),
   totalVnd: z.number().int(),
   depositVnd: z.number().int(),
   remainingVnd: z.number().int(),
@@ -161,6 +165,9 @@ export const customerBookingDetailSchema = z.object({
       fromStatus: z.string().nullish(),
       toStatus: z.string().nullish(),
       at: iso,
+      /** Chỉ sự kiện `rescheduled`. */
+      fromStartsAt: iso.optional(),
+      toStartsAt: iso.optional(),
     }),
   ),
 });
@@ -172,3 +179,74 @@ export const customerGetBookingResultSchema = z.union([
 
 /** `customer_register_device` / `customer_unregister_device`. */
 export const customerOkResultSchema = z.object({ ...okBase });
+
+// ---------------------------------------------------------------- đọc công khai cho app (migration 20261219000014)
+const media = z.object({
+  id: z.string().uuid(),
+  width: z.number().int().optional(),
+  height: z.number().int().optional(),
+  blurhash: z.string().optional(),
+  categoryId: z.number().int().optional(),
+  caption: z.string().optional(),
+  altText: z.string().optional(),
+  /** Đường dẫn tương đối trong bucket `portfolio-public` (docs/28 §3.2). */
+  paths: z.object({ w480: z.string(), w1080: z.string(), w1920: z.string() }),
+});
+export type PublicMedia = z.infer<typeof media>;
+
+/** `customer_get_photographer_page` = `public_get_profile` + `holdHours`/`minNoticeHours`; slug cũ → `redirectTo`. */
+export const customerPhotographerPageResultSchema = z.union([
+  z.object({ ...okBase, redirectTo: z.string() }),
+  z.object({
+    ...okBase,
+    profile: z.object({
+      slug: z.string(),
+      displayName: z.string(),
+      bio: z.string().nullish(),
+      timezone: z.string(),
+      cancelPolicy: z.string().nullish(),
+      holdHours: z.number().int(),
+      minNoticeHours: z.number().int(),
+      tagline: z.string().optional(),
+      yearsExperience: z.number().int().optional(),
+      verified: z.boolean().optional(),
+      cover: media.optional(),
+      avatar: media.optional(),
+      styles: z.array(z.object({ slug: z.string(), name: z.string() })).optional(),
+      regions: z
+        .array(z.object({ id: z.number().int(), name: z.string(), isPrimary: z.boolean() }))
+        .optional(),
+      categories: z.array(z.object({ id: z.number().int(), name: z.string() })).optional(),
+      sampleCount: z.number().int().optional(),
+    }),
+    packages: z.array(
+      z.object({
+        id: z.string().uuid(),
+        name: z.string(),
+        description: z.string().nullish(),
+        priceVnd: z.number().int(),
+        durationMin: z.number().int(),
+        depositPercent: z.number().int(),
+        depositVnd: z.number().int(),
+        includes: z.unknown().optional(),
+      }),
+    ),
+  }),
+]);
+
+const range = z.object({ startsAt: iso, endsAt: iso });
+
+/** `customer_get_slots_data`: dữ liệu thô cho `computeSlots` + `daysOff` (ngày nghỉ, khác "kín") + độ dài gói. */
+export const customerSlotsDataResultSchema = z.object({
+  ...okBase,
+  timeZone: z.string(),
+  bufferMin: z.number().int(),
+  minNoticeHours: z.number().int(),
+  holdHours: z.number().int(),
+  serverNow: iso,
+  rules: z.array(z.object({ weekday: z.number().int(), startTime: z.string(), endTime: z.string() })),
+  timeOff: z.array(range),
+  busy: z.array(range),
+  daysOff: z.array(z.string()),
+  packages: z.array(z.object({ id: z.string().uuid(), durationMin: z.number().int() })),
+});
