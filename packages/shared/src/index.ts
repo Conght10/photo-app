@@ -27,5 +27,6 @@ export * from './trust';
 export * from './customer-responses';
 export * from './verification-responses';
 export * from './review-responses';
+export * from './customer-social-responses';
 export * from './owner-review-responses';
 export * from './admin-responses';

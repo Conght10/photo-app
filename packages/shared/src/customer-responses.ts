@@ -20,6 +20,8 @@ export const customerFailureEnvelopeSchema = z.object({
   scope: z.enum(HOLD_LIMIT_SCOPES).optional(),
   existingBookingId: z.string().uuid().optional(),
   retryAfterSec: z.number().int().optional(),
+  /** `NOT_ELIGIBLE`: lý do (vd. `['NOT_COMPLETED']`) — `rpc_error_detail(..., p_codes)`. */
+  codes: z.array(z.string()).optional(),
 });
 
 const okBase = { ok: z.literal(true) };
@@ -158,6 +160,16 @@ export const customerBookingDetailSchema = z.object({
   refundSummary: z
     .object({ kind: z.enum(['full', 'partial', 'none']), amountVnd: z.number().int() })
     .optional(),
+  /** Đánh giá của chính khách cho lịch này (migration 20261219000022); vắng = chưa đánh giá. */
+  review: z
+    .object({
+      rating: z.number().int().min(1).max(5),
+      body: z.string().optional(),
+      status: z.enum(['published', 'held', 'hidden']),
+      editableUntil: iso,
+      ownerReply: z.string().optional(),
+    })
+    .optional(),
   history: z.array(
     z.object({
       // Mã lạ không làm hỏng cả màn: mapper bỏ qua.
@@ -218,6 +230,8 @@ export const customerPhotographerPageResultSchema = z.union([
         .optional(),
       categories: z.array(z.object({ id: z.number().int(), name: z.string() })).optional(),
       sampleCount: z.number().int().optional(),
+      /** Có từ migration 20261219000028; `avg` chỉ khi `count >= 3` (BR-67). */
+      rating: z.object({ count: z.number().int().nonnegative(), avg: z.number().optional() }).optional(),
     }),
     packages: z.array(
       z.object({
