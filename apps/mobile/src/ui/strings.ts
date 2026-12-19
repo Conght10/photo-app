@@ -39,6 +39,9 @@ export const commonStrings = {
     hidden: 'Đang ẩn',
     verified: 'Đã xác minh',
     resubmit: 'Cần nộp lại',
+    not_started: 'Chưa xác minh',
+    draft: 'Đang làm',
+    expired: 'Hồ sơ hết hạn',
     a11y: (label: string, reason?: string) => `Trạng thái nội dung: ${label}${reason ? `. ${reason}` : ''}`,
   },
   /** Hàng điều kiện (docs/20 §2.45). */

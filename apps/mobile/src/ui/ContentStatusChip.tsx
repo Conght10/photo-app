@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { AlertIcon, CheckIcon, CloseIcon, HourglassIcon, ShieldCheckIcon } from './icons';
+import { AlertIcon, CheckIcon, ClockIcon, CloseIcon, HourglassIcon, ShieldCheckIcon } from './icons';
 import { commonStrings } from './strings';
 import { color, fonts, radius, spacing, text } from './tokens';
 
 export type ContentStatus =
-  'pending' | 'approved' | 'rejected' | 'hidden' | 'verified' | 'resubmit';
+  'pending' | 'approved' | 'rejected' | 'hidden' | 'verified' | 'resubmit' | 'not_started' | 'draft' | 'expired';
 
 const PRESENTATION = {
   pending: { tone: 'pending', Icon: HourglassIcon },
@@ -13,6 +13,9 @@ const PRESENTATION = {
   hidden: { tone: 'neutral', Icon: null },
   verified: { tone: 'success', Icon: ShieldCheckIcon },
   resubmit: { tone: 'warning', Icon: AlertIcon },
+  not_started: { tone: 'neutral', Icon: null },
+  draft: { tone: 'pending', Icon: ClockIcon },
+  expired: { tone: 'neutral', Icon: null },
 } as const;
 
 /**

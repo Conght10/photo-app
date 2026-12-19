@@ -254,6 +254,9 @@ describe('Tag + ContentStatusChip', () => {
     ['hidden', 'Đang ẩn'],
     ['verified', 'Đã xác minh'],
     ['resubmit', 'Cần nộp lại'],
+    ['not_started', 'Chưa xác minh'],
+    ['draft', 'Đang làm'],
+    ['expired', 'Hồ sơ hết hạn'],
   ] as const)('ContentStatusChip %s → "%s"', async (status, label) => {
     await render(<ContentStatusChip status={status} />);
     expect(screen.getByText(label)).toBeTruthy();
