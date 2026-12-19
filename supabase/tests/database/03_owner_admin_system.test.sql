@@ -6,7 +6,9 @@ select plan(48);
 -- ---------------------------------------------------------------- fixtures
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local', 'authenticated', 'authenticated'),
-  ('00000000-0000-0000-0000-00000000000b', 'b@test.local', 'authenticated', 'authenticated');
+  ('00000000-0000-0000-0000-00000000000b', 'b@test.local', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000ad', 'op@test.local', 'authenticated', 'authenticated');
+insert into public.operators (user_id, role) values ('00000000-0000-0000-0000-0000000000ad', 'admin');
 insert into public.profiles (id, slug, display_name, terms_version, accepted_terms_at) values
   ('00000000-0000-0000-0000-00000000000a', 'photographer-a', 'A', 'v1', now()),
   ('00000000-0000-0000-0000-00000000000b', 'photographer-b', 'B', 'v1', now());
@@ -128,7 +130,7 @@ select is(pg_temp.err(public.owner_rotate_booking_token((select (res ->> 'bookin
   'NOT_FOUND', 'B cannot rotate A''s token');
 select is((public.owner_register_device('ExponentPushToken[abcdefghij123]', 'ios') ->> 'ok')::boolean, true,
   'device moving to another account');
-select throws_ok($$select public.admin_suspend_profile('00000000-0000-0000-0000-00000000000a', 'reason long')$$,
+select throws_ok($$select public.admin_suspend_profile('00000000-0000-0000-0000-00000000000a', 'reason long', '00000000-0000-0000-0000-0000000000ad')$$,
   '42501', null, 'owners cannot call admin RPCs');
 select throws_ok($$select public.system_purge()$$, '42501', null, 'owners cannot call system RPCs');
 reset role;
@@ -137,19 +139,19 @@ select is((select user_id::text from public.device_tokens where expo_token = 'Ex
   '00000000-0000-0000-0000-00000000000b', 'push token re-assigned to the current account');
 
 -- ================================================================ vận hành
-select throws_ok($$select public.admin_suspend_profile('00000000-0000-0000-0000-00000000000b', '')$$,
+select throws_ok($$select public.admin_suspend_profile('00000000-0000-0000-0000-00000000000b', '', '00000000-0000-0000-0000-0000000000ad')$$,
   '22023', 'REASON_REQUIRED', 'admin actions require a reason');
-select is((public.admin_suspend_profile('00000000-0000-0000-0000-00000000000b', 'Báo cáo lừa đảo #1') ->> 'ok')::boolean,
+select is((public.admin_suspend_profile('00000000-0000-0000-0000-00000000000b', 'Báo cáo lừa đảo #1', '00000000-0000-0000-0000-0000000000ad') ->> 'ok')::boolean,
   true, 'operator suspends a profile');
 select is(pg_temp.err(public.public_get_profile('photographer-b')), 'NOT_FOUND', 'suspended profile is hidden');
-select is((public.admin_unsuspend_profile('00000000-0000-0000-0000-00000000000b', 'Đã xác minh, gỡ khoá') ->> 'ok')::boolean,
+select is((public.admin_unsuspend_profile('00000000-0000-0000-0000-00000000000b', 'Đã xác minh, gỡ khoá', '00000000-0000-0000-0000-0000000000ad') ->> 'ok')::boolean,
   true, 'operator unsuspends');
-select is((public.admin_close_report((select id from public.abuse_reports limit 1), 'dismissed', 'Không đủ căn cứ') ->> 'ok')::boolean,
+select is((public.admin_close_report((select id from public.abuse_reports limit 1), 'dismissed', 'Không đủ căn cứ', '00000000-0000-0000-0000-0000000000ad') ->> 'ok')::boolean,
   true, 'operator closes report');
-select is((public.admin_set_plan('00000000-0000-0000-0000-00000000000a', current_date + 30, 99000, 'PRO A', 'Đã nhận chuyển khoản')
+select is((public.admin_set_plan('00000000-0000-0000-0000-00000000000a', current_date + 30, 99000, 'PRO A', 'Đã nhận chuyển khoản', '00000000-0000-0000-0000-0000000000ad')
   ->> 'ok')::boolean, true, 'operator records Pro payment');
 select is((select plan from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), 'pro', 'plan upgraded');
-select is((public.admin_export_owner_data('00000000-0000-0000-0000-00000000000a', 'Yêu cầu xuất dữ liệu') -> 'data' -> 'bookings' -> 0 ? 'public_token'),
+select is((public.admin_export_owner_data('00000000-0000-0000-0000-00000000000a', 'Yêu cầu xuất dữ liệu', '00000000-0000-0000-0000-0000000000ad') -> 'data' -> 'bookings' -> 0 ? 'public_token'),
   false, 'export excludes access tokens');
 select is((select count(*)::int from public.audit_log where actor = 'operator'), 5, 'every operator action audited');
 
