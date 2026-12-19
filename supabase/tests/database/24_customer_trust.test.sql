@@ -1,6 +1,6 @@
 -- Bước K `customer_trust` (docs/28 §2.19, §5.2, §5.4; D21, BR-75..BR-79; P28-62..P28-70).
--- Bước G (`photographer_verifications`) chưa có: bảng giả (owner_id, status) tạo TRONG transaction test để kiểm cách đếm
--- thợ đã xác minh; `internal_photographer_verified` đọc đúng hai cột này khi G tạo bảng thật (TODO(G)).
+-- Bước G đã có `photographer_verifications` thật (20261219000015): test chèn hàng approved/needs_recheck trực tiếp
+-- (không bảng giả nữa); `internal_photographer_verified` đọc owner_id + status.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(87);
@@ -68,9 +68,7 @@ insert into public.packages (id, owner_id, name, price_vnd, duration_min, deposi
   (pg_temp.u(243002), pg_temp.u(242002), 'Gói miễn cọc', 500000, 60, 0);
 insert into public.availability_rules (owner_id, weekday, start_time, end_time)
   select pg_temp.u(242000 + n), d, '06:00', '22:00' from generate_series(1, 5) n, generate_series(0, 6) d;
--- G chưa có: bảng giả
-create table public.photographer_verifications (owner_id uuid, status text);
-insert into public.photographer_verifications values
+insert into public.photographer_verifications (owner_id, status) values
   (pg_temp.u(242001), 'approved'), (pg_temp.u(242002), 'approved'), (pg_temp.u(242003), 'needs_recheck');
 
 -- ---------------------------------------------------------------- bậc: new / returning / trusted (P28-63, P28-67)
