@@ -553,14 +553,14 @@ isOneToOne: false
                   ]
                 },"reserved_slugs": {
                   Row: {
-                    "slug": string
+                    "active": boolean,"created_at": string,"kind": string,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "slug": string
+                    "active"?: boolean,"created_at"?: string,"kind"?: string,"slug": string
                   }
                   Update: {
-                    "slug"?: string
+                    "active"?: boolean,"created_at"?: string,"kind"?: string,"slug"?: string
                   }
                   Relationships: [
                     
@@ -741,7 +741,7 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_item_id": number }; Returns: Json
                            },
 "admin_close_report":
-{ Args: { "p_actor"?: string,"p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
+{ Args: { "p_actor": string,"p_reason": string,"p_report_id": string,"p_status": string }; Returns: Json
                            },
 "admin_decide_appeal":
 { Args: { "p_actor": string,"p_appeal_id": number,"p_decision": string,"p_force_same_actor"?: boolean,"p_reason": string,"p_reason_code": string }; Returns: Json
@@ -759,7 +759,7 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_booking_id": string,"p_reason": string,"p_requester_kind": string }; Returns: Json
                            },
 "admin_export_owner_data":
-{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_get_appeal_subject":
 { Args: { "p_actor": string,"p_appeal_id": number }; Returns: Json
@@ -819,10 +819,10 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_set_feature_flag":
-{ Args: { "p_actor"?: string,"p_enabled": boolean,"p_key": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor": string,"p_enabled": boolean,"p_key": string,"p_reason": string }; Returns: Json
                            },
 "admin_set_plan":
-{ Args: { "p_actor"?: string,"p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
+{ Args: { "p_actor": string,"p_amount_vnd": number,"p_owner": string,"p_reason": string,"p_reference": string,"p_until": string }; Returns: Json
                            },
 "admin_set_review_counts":
 { Args: { "p_actor": string,"p_counts": boolean,"p_reason": string,"p_review_id": string }; Returns: Json
@@ -831,19 +831,22 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
                            },
 "admin_suspend_profile":
-{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_unsuspend_customer":
 { Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
                            },
 "admin_unsuspend_profile":
-{ Args: { "p_actor"?: string,"p_owner": string,"p_reason": string }; Returns: Json
+{ Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
                            },
 "admin_upsert_category":
 { Args: { "p_active": boolean,"p_actor": string,"p_icon_key": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
                            },
 "admin_upsert_region":
 { Args: { "p_active": boolean,"p_actor": string,"p_admin_unit_version": string,"p_code": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
+                           },
+"admin_upsert_reserved_slug":
+{ Args: { "p_active": boolean,"p_actor": string,"p_kind": string,"p_reason": string,"p_slug": string }; Returns: Json
                            },
 "admin_upsert_style_tag":
 { Args: { "p_active": boolean,"p_actor": string,"p_id": number,"p_name": string,"p_reason": string,"p_slug": string,"p_sort_order": number }; Returns: Json
@@ -994,6 +997,9 @@ isOneToOne: false
                            },
 "internal_report_severity":
 { Args: { "p_reason": string,"p_target_type": string }; Returns: string
+                           },
+"internal_require_admin":
+{ Args: { "p_actor": string }; Returns: undefined
                            },
 "internal_require_customer":
 { Args: Record<PropertyKey, never>; Returns: string

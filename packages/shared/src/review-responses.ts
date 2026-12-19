@@ -49,14 +49,14 @@ export const publicReviewSchema = z.object({
 export const publicReviewsSchema = z.object({
   ...okBase,
   items: z.array(publicReviewSchema),
-  nextCursor: z.number().int().optional(),
+  nextCursor: z.number().int().nullish(), // RPC trả null (không strip) khi hết trang
   summary: z
     .object({
       count: z.number().int(),
       avg: z.number().optional(),
       distribution: z.record(z.string(), z.number().int()).optional(),
     })
-    .optional(),
+    .nullish(), // chỉ có ở trang đầu
 });
 
 export const savedIdsSchema = z.object({ ...okBase, slugs: z.array(z.string()) });
