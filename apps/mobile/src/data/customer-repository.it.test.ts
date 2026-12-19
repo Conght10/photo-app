@@ -2,7 +2,7 @@
  * Kiểm tra tích hợp phía khách với Supabase local (pnpm db:start). Mặc định bỏ qua; chạy bằng:
  *   EXPO_PUBLIC_SUPABASE_URL=... EXPO_PUBLIC_SUPABASE_ANON_KEY=... pnpm --filter @shotbook/mobile test:it
  * (Node 20: NODE_OPTIONS=--experimental-websocket.) Cần Docker: test lùi `created_at` của khách qua `docker exec`
- * (rào D7 "tài khoản < 10 phút"). Trang thợ/giờ trống đi qua API web → chỉ chạy khi có WEB_URL.
+ * (rào D7 "tài khoản < 10 phút").
  * BR-75 (bậc Mới → chờ thợ duyệt), BR-05 (1 lịch chờ cọc/thợ), BR-08 (báo đã chuyển không đổi trạng thái), BR-14.
  */
 import { addDays, epochToLocalDate, weekdayOf, zonedToEpoch } from '@shotbook/shared';
@@ -11,7 +11,6 @@ import { createSupabaseRepository } from './supabase-repository';
 import { backdateAccount, itEnv, signInNewOwner } from './it-helpers';
 
 const run = itEnv.url && itEnv.anonKey ? describe : describe.skip;
-const web = itEnv.webUrl ? it : it.skip;
 const TZ = 'Asia/Ho_Chi_Minh';
 
 /** 10:00 giờ VN của ngày làm việc (T2–T7) cách hôm nay ≥ 4 ngày, và `offset` ngày làm việc tiếp theo. */
@@ -48,9 +47,7 @@ run('Customer repository (integration)', () => {
 
     // Khách: chưa có hồ sơ → ACCOUNT_REQUIRED, rồi tạo hồ sơ.
     const customerDb = await signInNewOwner('cus');
-    const repo = createSupabaseCustomerRepository(customerDb, {
-      publicApi: { baseUrl: itEnv.webUrl, fetch: (u) => fetch(u) },
-    });
+    const repo = createSupabaseCustomerRepository(customerDb);
     expect(await repo.getMe()).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
 
     const ensured = await repo.ensureProfile({
@@ -178,9 +175,7 @@ run('Customer repository (integration)', () => {
     expect(detail.value.events.map((e) => e.kind)).toEqual(['held', 'claimed_paid']);
 
     // Khách khác không đọc được lịch này.
-    const other = createSupabaseCustomerRepository(await signInNewOwner('oth'), {
-      publicApi: { baseUrl: itEnv.webUrl, fetch: (u) => fetch(u) },
-    });
+    const other = createSupabaseCustomerRepository(await signInNewOwner('oth'));
     expect(await other.getBooking(id)).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
 
     // Push token khách.
@@ -189,13 +184,39 @@ run('Customer repository (integration)', () => {
     expect(await repo.unregisterDevice(token)).toEqual({ ok: true, value: undefined });
   });
 
-  web('trang thợ và giờ trống qua API web', async () => {
-    const repo = createSupabaseCustomerRepository(await signInNewOwner('pub'), {
-      publicApi: { baseUrl: itEnv.webUrl, fetch: (u) => fetch(u) },
-    });
+  it('trang thợ và giờ trống qua RPC (không cần web)', async () => {
+    const ownerDb = await signInNewOwner('pubo');
+    const owner = createSupabaseRepository(ownerDb);
+    const slug = `cp-${Date.now().toString(36)}`;
+    expect((await owner.completeOnboarding({ slug, displayName: 'Thợ Trang IT' })).ok).toBe(true);
+    expect(
+      (await owner.createFirstPackage({ name: 'Chân dung', priceVnd: 1_500_000, durationMin: 120 }))
+        .ok,
+    ).toBe(true);
+    const pkg = (await owner.load())?.packages[0];
+    if (!pkg) throw new Error('package missing');
+
+    const repo = createSupabaseCustomerRepository(await signInNewOwner('pub'));
     expect(await repo.getPhotographerPage('khong-ton-tai-xyz')).toEqual({
       ok: false,
       error: 'NOT_FOUND',
     });
+    const page = await repo.getPhotographerPage(slug);
+    if (!page.ok) throw new Error(page.error);
+    expect(page.value).toMatchObject({
+      slug,
+      displayName: 'Thợ Trang IT',
+      isSelf: false,
+      packages: [{ id: pkg.id, durationMin: 120 }],
+    });
+    // Giá trị thật từ hồ sơ thợ (không còn mặc định 6/24 của app).
+    expect(page.value.holdHours).toBeGreaterThan(0);
+    expect(page.value.minNoticeHours).toBeGreaterThan(0);
+
+    const from = addDays(epochToLocalDate(Date.now(), TZ), 4);
+    const slots = await repo.getSlots({ slug, packageId: pkg.id, from, to: addDays(from, 6) });
+    if (!slots.ok) throw new Error(slots.error);
+    expect(Object.keys(slots.value.slots)).toHaveLength(7);
+    expect(slots.value.timeZone).toBe(TZ);
   });
 });

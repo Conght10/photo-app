@@ -25,7 +25,7 @@ import {
   NETWORK,
   parseRpcResult,
 } from './customer-mappers';
-import { fetchPhotographerPage, fetchSlots, type PublicApi } from './customer-public';
+import { fetchPhotographerPage, fetchSlots, type PublicReads } from './customer-public';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -54,11 +54,11 @@ function validationOf(error: { issues: { message: string }[] }): Fail {
 /** `permission denied` (42501) = chưa đăng nhập (vai `anon` không có quyền gọi `customer_*`). */
 const AUTH_DENIED = '42501';
 
-export type CustomerSupabaseOptions = { publicApi: PublicApi; now?: () => Date };
+export type CustomerSupabaseOptions = { now?: () => Date };
 
 export function createSupabaseCustomerRepository(
   db: Db,
-  opts: CustomerSupabaseOptions,
+  opts: CustomerSupabaseOptions = {},
 ): CustomerRepository {
   const now = opts.now ?? (() => new Date());
 
@@ -86,6 +86,12 @@ export function createSupabaseCustomerRepository(
       return { id: null, email: null };
     }
   }
+
+  const reads: PublicReads = {
+    rpc: call,
+    mediaUrl: (path) => db.storage.from('portfolio-public').getPublicUrl(path).data.publicUrl,
+    now,
+  };
 
   const getMe = async (): Promise<CustomerResult<CustomerMe>> => {
     const r = await call('customer_get_me', {}, (d) =>
@@ -158,7 +164,7 @@ export function createSupabaseCustomerRepository(
     },
 
     getPhotographerPage: async (slug) =>
-      fetchPhotographerPage(opts.publicApi, slug, async (s) => {
+      fetchPhotographerPage(reads, slug, async (s) => {
         // Thợ xem trang của chính mình: RLS cho thợ đọc `profiles` của mình (khách thường: 0 dòng).
         try {
           const own = await db.from('profiles').select('slug').eq('slug', s).maybeSingle();
@@ -168,7 +174,7 @@ export function createSupabaseCustomerRepository(
         }
       }),
 
-    getSlots: (query) => fetchSlots(opts.publicApi, query),
+    getSlots: (query) => fetchSlots(reads, query),
 
     async createBooking(input) {
       const v = customerCreateBookingSchema.safeParse({

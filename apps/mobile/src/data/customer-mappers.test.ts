@@ -123,6 +123,8 @@ describe('mapListPage', () => {
           totalVnd: 1_500_000,
           depositVnd: 450_000,
           clientClaimedPaid: true,
+          claimedPaidAt: '2026-12-19T09:45:00Z',
+          holdExpiresAt: NOW,
           canReview: false,
           reviewed: false,
         },
@@ -135,7 +137,8 @@ describe('mapListPage', () => {
       displayName: 'Minh Anh',
       avatarUrl: null,
     });
-    expect(page.items[0]?.holdExpiresAt).toBeNull();
+    expect(page.items[0]?.holdExpiresAt).toBe(NOW);
+    expect(page.items[0]?.claimedPaidAt).toBe('2026-12-19T09:45:00Z');
     expect(JSON.parse(page.nextCursor ?? 'null')).toEqual({ startsAt: NOW, id: ID });
   });
   it('last page has no cursor', () => {
@@ -154,6 +157,7 @@ describe('mapBooking', () => {
       status: 'awaiting_deposit',
       serverNow: NOW,
       clientClaimedPaid: true,
+      claimedPaidAt: '2026-12-19T09:45:00Z',
       totalVnd: 1_500_000,
       depositVnd: 450_000,
       remainingVnd: 1_050_000,
@@ -169,11 +173,17 @@ describe('mapBooking', () => {
         { event: 'created', toStatus: 'awaiting_deposit', at: '2026-12-19T09:00:00Z' },
         { event: 'shoot_marked', at: '2026-12-19T09:30:00Z' },
         { event: 'claimed_paid', at: '2026-12-19T09:45:00Z' },
+        {
+          event: 'rescheduled',
+          at: '2026-12-19T10:00:00Z',
+          fromStartsAt: '2026-12-20T02:00:00Z',
+          toStartsAt: '2026-12-21T02:00:00Z',
+        },
       ],
     },
   };
 
-  it('maps missing keys to null, history to UI event kinds, claimedPaidAt from history', () => {
+  it('maps missing keys to null, history to UI event kinds (reschedule from/to), claimedPaidAt from RPC', () => {
     const b = mapBooking(customerGetBookingResultSchema.parse(detail), NOW);
     expect(b).toMatchObject({
       code: 'SBK7M2Q9',
@@ -186,7 +196,13 @@ describe('mapBooking', () => {
       canReview: false,
       photographer: { slug: 'minh-anh', displayName: 'Minh Anh', phone: '+84901234567' },
     });
-    expect(b.events.map((e) => e.kind)).toEqual(['held', 'claimed_paid']);
+    expect(b.events.map((e) => e.kind)).toEqual(['held', 'claimed_paid', 'rescheduled']);
+    expect(b.events[2]).toEqual({
+      at: '2026-12-19T10:00:00Z',
+      kind: 'rescheduled',
+      fromStartsAt: '2026-12-20T02:00:00Z',
+      toStartsAt: '2026-12-21T02:00:00Z',
+    });
     expect(b.includes).toMatchObject({ photoCount: 30, extras: ['Hậu kỳ'], locationCount: null });
     expect(b.refundSummary).toBeUndefined();
   });

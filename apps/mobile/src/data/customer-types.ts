@@ -179,6 +179,7 @@ export type CustomerBookingListItem = {
   totalVnd: number;
   depositVnd: number;
   clientClaimedPaid: boolean;
+  claimedPaidAt: string | null;
   holdExpiresAt: string | null;
   canReview: boolean;
   reviewed: boolean;

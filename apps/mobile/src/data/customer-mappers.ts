@@ -132,8 +132,8 @@ export function mapListPage(
       totalVnd: i.totalVnd,
       depositVnd: i.depositVnd,
       clientClaimedPaid: i.clientClaimedPaid,
-      // RPC không trả `holdExpiresAt` ở danh sách (chỉ chi tiết).
-      holdExpiresAt: null,
+      claimedPaidAt: i.claimedPaidAt ?? null,
+      holdExpiresAt: i.holdExpiresAt ?? null,
       canReview: i.canReview,
       reviewed: i.reviewed,
     })),
@@ -192,16 +192,22 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
   const events: CustomerBookingEvent[] = [];
   for (const h of b.history) {
     const kind = EVENT_KIND[h.event];
-    if (kind) events.push({ at: h.at, kind });
+    if (!kind) continue;
+    events.push({
+      at: h.at,
+      kind,
+      ...(kind === 'rescheduled' && h.fromStartsAt && h.toStartsAt
+        ? { fromStartsAt: h.fromStartsAt, toStartsAt: h.toStartsAt }
+        : {}),
+    });
   }
-  const claimed = [...events].reverse().find((e) => e.kind === 'claimed_paid');
   return {
     bookingId: b.bookingId,
     code: bookingCode(b.bookingId, b.depositCode),
     status: b.status,
     serverNow: b.serverNow,
     clientClaimedPaid: b.clientClaimedPaid,
-    claimedPaidAt: claimed?.at ?? null,
+    claimedPaidAt: b.claimedPaidAt ?? null,
     totalVnd: b.totalVnd,
     depositVnd: b.depositVnd,
     remainingVnd: b.remainingVnd,

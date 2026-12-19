@@ -31,6 +31,7 @@ export const toItem = (b: Stored): CustomerBookingListItem => ({
   totalVnd: b.totalVnd,
   depositVnd: b.depositVnd,
   clientClaimedPaid: b.clientClaimedPaid,
+  claimedPaidAt: b.claimedPaidAt,
   holdExpiresAt: b.holdExpiresAt,
   canReview: false,
   reviewed: false,

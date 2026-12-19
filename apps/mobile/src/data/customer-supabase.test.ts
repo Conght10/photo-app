@@ -37,10 +37,6 @@ function fakeDb(
     }),
   } as unknown as Db;
   const repo = createSupabaseCustomerRepository(db, {
-    publicApi: {
-      baseUrl: 'https://x.test',
-      fetch: async () => ({ status: 500, json: async () => ({}) }),
-    },
     now: () => new Date(NOW),
   });
   return { repo, calls, updates };
