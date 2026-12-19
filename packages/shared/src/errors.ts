@@ -38,3 +38,14 @@ export class AppError extends Error {
 export function isErrorCode(value: unknown): value is ErrorCode {
   return typeof value === 'string' && Object.hasOwn(ERROR_HTTP_STATUS, value);
 }
+
+/**
+ * Mã chi tiết `detail` đi kèm VALIDATION / NOT_ELIGIBLE / FORBIDDEN / ALREADY_EXISTS (docs/28 §5.1): chuỗi ổn định
+ * để app chọn câu thông báo, không thêm mã HTTP. Chỉ liệt kê mã đã có RPC trả (bước E/K).
+ */
+export const ERROR_DETAILS = ['PHONE_REQUIRED', 'PHONE_IN_USE', 'FEATURE_DISABLED'] as const;
+export type ErrorDetail = (typeof ERROR_DETAILS)[number];
+
+/** `scope` kèm HOLD_LIMIT của `customer_create_booking` (docs/28 §5.1, D7, D21). */
+export const HOLD_LIMIT_SCOPES = ['per_owner', 'per_account', 'restricted'] as const;
+export type HoldLimitScope = (typeof HOLD_LIMIT_SCOPES)[number];

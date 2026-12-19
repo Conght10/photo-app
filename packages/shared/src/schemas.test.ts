@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   createBookingRequestSchema,
+  customerCreateBookingSchema,
+  customerEnsureProfileSchema,
+  customerListBookingsSchema,
+  ownerGetBookingTrustSchema,
   publicTokenSchema,
   slotsQuerySchema,
   slugSchema,
@@ -77,5 +81,49 @@ describe('publicTokenSchema', () => {
     expect(publicTokenSchema.safeParse('A-_9'.repeat(8)).success).toBe(true);
     expect(publicTokenSchema.safeParse('a'.repeat(31)).success).toBe(false);
     expect(publicTokenSchema.safeParse('a+/='.repeat(8)).success).toBe(false);
+  });
+});
+
+describe('customer schemas (docs/28 §5.3)', () => {
+  const base = {
+    slug: 'minh-photo',
+    packageId: '6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f',
+    startsAt: '2026-12-25T02:00:00Z',
+  };
+  it('customerCreateBookingSchema normalises the phone and defaults contact', () => {
+    const ok = customerCreateBookingSchema.parse({
+      ...base,
+      contact: { phone: '0901234567' },
+      entry: 'saved',
+    });
+    expect(ok.contact.phone).toBe('+84901234567');
+    expect(customerCreateBookingSchema.parse(base).contact).toEqual({});
+  });
+  it('rejects a foreign number as booking contact (PHONE_REQUIRED) and unknown entry', () => {
+    expect(
+      customerCreateBookingSchema.safeParse({ ...base, contact: { phone: '+14155550123' } })
+        .success,
+    ).toBe(false);
+    expect(customerCreateBookingSchema.safeParse({ ...base, entry: 'ads' }).success).toBe(false);
+  });
+  it('customerEnsureProfileSchema allows a missing phone but not an invalid one', () => {
+    expect(
+      customerEnsureProfileSchema.safeParse({ displayName: 'An', termsVersion: 'v1' }).success,
+    ).toBe(true);
+    expect(
+      customerEnsureProfileSchema.safeParse({ displayName: 'An', termsVersion: 'v1', phone: '123' })
+        .success,
+    ).toBe(false);
+    expect(
+      customerEnsureProfileSchema.safeParse({ displayName: '  ', termsVersion: 'v1' }).success,
+    ).toBe(false);
+  });
+  it('list/trust inputs are bounded', () => {
+    expect(customerListBookingsSchema.parse({ scope: 'past' }).limit).toBe(20);
+    expect(customerListBookingsSchema.safeParse({ scope: 'past', limit: 21 }).success).toBe(false);
+    expect(ownerGetBookingTrustSchema.safeParse({ bookingIds: [] }).success).toBe(false);
+    expect(
+      ownerGetBookingTrustSchema.safeParse({ bookingIds: Array(101).fill(base.packageId) }).success,
+    ).toBe(false);
   });
 });

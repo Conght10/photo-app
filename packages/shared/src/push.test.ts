@@ -103,12 +103,22 @@ describe('buildPushContent (docs/04 §6)', () => {
   });
 
   it('media_decision / appeal_decided: chỉ kết quả, không lý do (docs/28 §7.2)', () => {
-    expect(buildPushContent('media_decision', { result: 'approved' }, TZ)?.title).toBe('Ảnh mẫu đã được duyệt');
-    expect(buildPushContent('media_decision', { result: 'rejected' }, TZ)?.title).toBe('Ảnh mẫu chưa được duyệt');
-    expect(buildPushContent('media_decision', { result: 'rejected', rejectCode: 'P01' }, TZ)?.body).not.toContain('P01');
+    expect(buildPushContent('media_decision', { result: 'approved' }, TZ)?.title).toBe(
+      'Ảnh mẫu đã được duyệt',
+    );
+    expect(buildPushContent('media_decision', { result: 'rejected' }, TZ)?.title).toBe(
+      'Ảnh mẫu chưa được duyệt',
+    );
+    expect(
+      buildPushContent('media_decision', { result: 'rejected', rejectCode: 'P01' }, TZ)?.body,
+    ).not.toContain('P01');
     expect(buildPushContent('media_decision', { result: 'x' }, TZ)).toBeNull();
-    expect(buildPushContent('appeal_decided', { result: 'upheld' }, TZ)?.title).toBe('Khiếu nại được chấp nhận');
-    expect(buildPushContent('appeal_decided', { result: 'rejected' }, TZ)?.title).toBe('Kết quả khiếu nại');
+    expect(buildPushContent('appeal_decided', { result: 'upheld' }, TZ)?.title).toBe(
+      'Khiếu nại được chấp nhận',
+    );
+    expect(buildPushContent('appeal_decided', { result: 'rejected' }, TZ)?.title).toBe(
+      'Kết quả khiếu nại',
+    );
     expect(buildPushContent('appeal_decided', {}, TZ)).toBeNull();
   });
 
@@ -125,5 +135,84 @@ describe('buildPushContent (docs/04 §6)', () => {
       TZ,
     );
     expect(JSON.stringify(c)).not.toMatch(/84901234567|note/);
+  });
+});
+
+describe('buildPushContent — khách (docs/28 §7.1)', () => {
+  const at = '2026-12-20T02:00:00Z'; // 09:00 VN
+  const hold = '2026-12-19T08:30:00Z'; // 15:30 VN
+  const cus = (kind: string, payload: unknown) => buildPushContent(kind, payload, TZ, 'customer');
+
+  it('booking_held: pay deadline when there is a hold, awaiting approval otherwise', () => {
+    expect(
+      cus('booking_held', {
+        bookingId: ID,
+        startsAt: at,
+        holdExpiresAt: hold,
+        photographerName: 'Minh',
+        status: 'awaiting_deposit',
+      }),
+    ).toEqual({
+      title: 'Đã giữ lịch',
+      body: '20/12 09:00 với Minh. Chuyển cọc trước 15:30 để giữ chỗ.',
+      data: { kind: 'booking_held', audience: 'customer', bookingId: ID },
+    });
+    expect(
+      cus('booking_held', {
+        bookingId: ID,
+        startsAt: at,
+        photographerName: 'Minh',
+        status: 'pending_confirmation',
+      })?.body,
+    ).toBe('20/12 09:00 với Minh. Chờ thợ duyệt.');
+  });
+  it('hold_expired distinguishes approval expiry', () => {
+    expect(cus('hold_expired', { bookingId: ID, startsAt: at })?.body).toBe(
+      'Lịch 20/12 09:00 đã được nhả. Bạn có thể đặt lại.',
+    );
+    expect(cus('hold_expired', { bookingId: ID, startsAt: at, reason: 'approval' })?.body).toBe(
+      'Thợ chưa xác nhận kịp, giờ này đã được mở lại.',
+    );
+  });
+  it('deposit_confirmed / booking_cancelled / booking_rescheduled / booking_approved_pay / hold_expiring', () => {
+    expect(cus('deposit_confirmed', { bookingId: ID, startsAt: at })?.title).toBe(
+      'Thợ đã xác nhận cọc',
+    );
+    expect(cus('booking_cancelled', { bookingId: ID, startsAt: at })?.title).toBe('Lịch đã bị huỷ');
+    expect(cus('booking_rescheduled', { bookingId: ID, startsAt: at })?.body).toBe(
+      'Lịch mới: 20/12 09:00.',
+    );
+    expect(
+      cus('booking_approved_pay', { bookingId: ID, startsAt: at, holdExpiresAt: hold })?.body,
+    ).toBe('Chuyển cọc trước 15:30 để giữ chỗ.');
+    expect(cus('hold_expiring', { bookingId: ID, startsAt: at, holdExpiresAt: hold })?.body).toBe(
+      'Lịch 20/12 09:00 hết hạn giữ chỗ lúc 15:30.',
+    );
+  });
+  it('rejects malformed customer payloads and unknown kinds; owner-only kinds are not customer kinds', () => {
+    expect(cus('deposit_confirmed', { startsAt: at })).toBeNull();
+    expect(cus('booking_held', { bookingId: ID, startsAt: at })).toBeNull();
+    expect(
+      cus('claimed_paid', { bookingId: ID, depositVnd: 1, depositCode: 'SB234567' }),
+    ).toBeNull();
+  });
+  it('never leaks extra payload fields (phone/location/note) into the customer push', () => {
+    const c = cus('deposit_confirmed', {
+      bookingId: ID,
+      startsAt: at,
+      phone: '+84901234567',
+      location: 'Hồ Gươm',
+      note: 'x',
+    });
+    expect(JSON.stringify(c)).not.toMatch(/84901234567|Hồ Gươm/);
+  });
+  it('owner booking_created from the app mentions the origin, web does not', () => {
+    const base = { bookingId: ID, startsAt: at, depositVnd: 450000, status: 'awaiting_deposit' };
+    expect(buildPushContent('booking_created', { ...base, source: 'app' }, TZ)?.body).toBe(
+      '20/12 09:00 · Chờ cọc 450.000 ₫ · Khách tìm thấy bạn trên app',
+    );
+    expect(buildPushContent('booking_created', base, TZ)?.body).toBe(
+      '20/12 09:00 · Chờ cọc 450.000 ₫',
+    );
   });
 });

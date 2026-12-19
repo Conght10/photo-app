@@ -43,6 +43,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_secrets": {
+                  Row: {
+                    "key": string,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"value": string
+                  }
+                  Update: {
+                    "key"?: string,"value"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"audit_log": {
                   Row: {
                     "action": string,"actor": string,"actor_id": string | null,"created_at": string,"data": NonNullable<Json>,"id": number,"reason": string | null,"subject_owner_id": string | null,"subject_user_id": string | null
@@ -77,6 +91,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"blocked_customers": {
+                  Row: {
+                    "created_at": string,"customer_id": string | null,"id": string,"owner_id": string,"phone_hash": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id"?: string | null,"id"?: string,"owner_id": string,"phone_hash"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string | null,"id"?: string,"owner_id"?: string,"phone_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocked_customers_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"booking_events": {
                   Row: {
                     "actor": string,"booking_id": string,"created_at": string,"data": NonNullable<Json>,"event": string,"from_status": string | null,"id": number,"owner_id": string,"to_status": string | null
@@ -105,14 +139,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "anonymized_at": string | null,"cancel_reason": string | null,"client_claimed_paid_at": string | null,"client_id": string,"client_name": string,"client_phone": string,"created_at": string,"deleted_at": string | null,"deposit_code": string,"deposit_vnd": number,"ends_at": string,"hold_expires_at": string | null,"hold_extended": boolean,"id": string,"location": string | null,"note": string | null,"owner_id": string,"package_id": string | null,"package_name": string,"privacy_ack_at": string | null,"privacy_version": string | null,"public_token": string,"source": string,"starts_at": string,"status": string,"total_vnd": number,"updated_at": string
+                    "anonymized_at": string | null,"approval_expires_at": string | null,"cancel_reason": string | null,"client_claimed_paid_at": string | null,"client_id": string,"client_name": string,"client_phone": string,"client_request_id": string | null,"completed_at": string | null,"confirmed_at": string | null,"created_at": string,"customer_id": string | null,"deleted_at": string | null,"deposit_code": string,"deposit_vnd": number,"ends_at": string,"hold_expires_at": string | null,"hold_extended": boolean,"id": string,"location": string | null,"note": string | null,"owner_id": string,"package_id": string | null,"package_name": string,"privacy_ack_at": string | null,"privacy_version": string | null,"public_token": string,"shoot_marked_by_customer_at": string | null,"source": string,"source_detail": string | null,"starts_at": string,"status": string,"total_vnd": number,"trust_level_at_booking": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id": string,"client_name": string,"client_phone": string,"created_at"?: string,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd": number,"ends_at": string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id": string,"package_id"?: string | null,"package_name": string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"source": string,"starts_at": string,"status": string,"total_vnd": number,"updated_at"?: string
+                    "anonymized_at"?: string | null,"approval_expires_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id": string,"client_name": string,"client_phone": string,"client_request_id"?: string | null,"completed_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_id"?: string | null,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd": number,"ends_at": string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id": string,"package_id"?: string | null,"package_name": string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"shoot_marked_by_customer_at"?: string | null,"source": string,"source_detail"?: string | null,"starts_at": string,"status": string,"total_vnd": number,"trust_level_at_booking"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id"?: string,"client_name"?: string,"client_phone"?: string,"created_at"?: string,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd"?: number,"ends_at"?: string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id"?: string,"package_id"?: string | null,"package_name"?: string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"source"?: string,"starts_at"?: string,"status"?: string,"total_vnd"?: number,"updated_at"?: string
+                    "anonymized_at"?: string | null,"approval_expires_at"?: string | null,"cancel_reason"?: string | null,"client_claimed_paid_at"?: string | null,"client_id"?: string,"client_name"?: string,"client_phone"?: string,"client_request_id"?: string | null,"completed_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_id"?: string | null,"deleted_at"?: string | null,"deposit_code"?: string,"deposit_vnd"?: number,"ends_at"?: string,"hold_expires_at"?: string | null,"hold_extended"?: boolean,"id"?: string,"location"?: string | null,"note"?: string | null,"owner_id"?: string,"package_id"?: string | null,"package_name"?: string,"privacy_ack_at"?: string | null,"privacy_version"?: string | null,"public_token"?: string,"shoot_marked_by_customer_at"?: string | null,"source"?: string,"source_detail"?: string | null,"starts_at"?: string,"status"?: string,"total_vnd"?: number,"trust_level_at_booking"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -154,6 +188,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"customer_profiles": {
+                  Row: {
+                    "accepted_terms_at": string,"created_at": string,"deleted_at": string | null,"device_hash": string | null,"display_name": string,"id": string,"notify_review_prompts": boolean,"notify_shoot_reminders": boolean,"phone": string | null,"status": string,"status_reason": string | null,"terms_version": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_terms_at": string,"created_at"?: string,"deleted_at"?: string | null,"device_hash"?: string | null,"display_name": string,"id": string,"notify_review_prompts"?: boolean,"notify_shoot_reminders"?: boolean,"phone"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_terms_at"?: string,"created_at"?: string,"deleted_at"?: string | null,"device_hash"?: string | null,"display_name"?: string,"id"?: string,"notify_review_prompts"?: boolean,"notify_shoot_reminders"?: boolean,"phone"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"device_tokens": {
                   Row: {
@@ -443,14 +491,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "accepted_terms_at": string,"avatar_url": string | null,"bank_account_name": string | null,"bank_account_no": string | null,"bank_bin": string | null,"bank_updated_at": string | null,"bio": string | null,"buffer_min": number,"cancel_policy": string | null,"created_at": string,"deleted_at": string | null,"display_name": string,"hold_hours": number,"id": string,"max_pending_holds": number,"min_notice_hours": number,"notify_new_reviews": boolean,"notify_tomorrow": boolean,"phone": string | null,"plan": string,"plan_until": string | null,"slug": string,"slug_changed_at": string | null,"status": string,"status_reason": string | null,"terms_version": string,"timezone": string,"updated_at": string
+                    "accepted_terms_at": string,"allow_trusted_direct": boolean,"avatar_url": string | null,"bank_account_name": string | null,"bank_account_no": string | null,"bank_bin": string | null,"bank_updated_at": string | null,"bio": string | null,"buffer_min": number,"cancel_policy": string | null,"created_at": string,"deleted_at": string | null,"display_name": string,"hold_hours": number,"id": string,"max_pending_holds": number,"min_notice_hours": number,"notify_new_reviews": boolean,"notify_tomorrow": boolean,"phone": string | null,"plan": string,"plan_until": string | null,"slug": string,"slug_changed_at": string | null,"status": string,"status_reason": string | null,"terms_version": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_terms_at": string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"hold_hours"?: number,"id": string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug": string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"timezone"?: string,"updated_at"?: string
+                    "accepted_terms_at": string,"allow_trusted_direct"?: boolean,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"hold_hours"?: number,"id": string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug": string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted_terms_at"?: string,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"hold_hours"?: number,"id"?: string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug"?: string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"timezone"?: string,"updated_at"?: string
+                    "accepted_terms_at"?: string,"allow_trusted_direct"?: boolean,"avatar_url"?: string | null,"bank_account_name"?: string | null,"bank_account_no"?: string | null,"bank_bin"?: string | null,"bank_updated_at"?: string | null,"bio"?: string | null,"buffer_min"?: number,"cancel_policy"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"hold_hours"?: number,"id"?: string,"max_pending_holds"?: number,"min_notice_hours"?: number,"notify_new_reviews"?: boolean,"notify_tomorrow"?: boolean,"phone"?: string | null,"plan"?: string,"plan_until"?: string | null,"slug"?: string,"slug_changed_at"?: string | null,"status"?: string,"status_reason"?: string | null,"terms_version"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -666,6 +714,36 @@ isOneToOne: false
 "compute_deposit_vnd":
 { Args: { "p_pct": number,"p_total": number }; Returns: number
                            },
+"customer_claim_paid":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_create_booking":
+{ Args: { "p_client_request_id"?: string,"p_contact": Json,"p_entry"?: string,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_starts_at": string }; Returns: Json
+                           },
+"customer_ensure_profile":
+{ Args: { "p_device_hash"?: string,"p_display_name": string,"p_phone": string,"p_terms_version": string }; Returns: Json
+                           },
+"customer_get_booking":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_get_booking_payment":
+{ Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_get_me":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"customer_list_bookings":
+{ Args: { "p_cursor"?: Json,"p_limit"?: number,"p_scope": string }; Returns: Json
+                           },
+"customer_register_device":
+{ Args: { "p_platform": string,"p_token": string }; Returns: Json
+                           },
+"customer_trust_level":
+{ Args: { "p_customer_id": string,"p_owner_id"?: string }; Returns: Json
+                           },
+"customer_unregister_device":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "discovery_blockers":
 { Args: { "p_owner": string }; Returns: (string)[]
                            },
@@ -678,11 +756,23 @@ isOneToOne: false
 "internal_approve_media":
 { Args: { "p_actor": string,"p_from": string,"p_media_id": string,"p_reason": string,"p_reason_code": string }; Returns: Json
                            },
+"internal_claim_paid":
+{ Args: { "p_booking_id": string,"p_via"?: string }; Returns: Json
+                           },
 "internal_compute_search_text":
 { Args: { "p_owner": string,"p_styles": (string)[],"p_tagline": string }; Returns: string
                            },
+"internal_create_booking":
+{ Args: { "p_client": Json,"p_client_request_id"?: string,"p_customer_id": string,"p_entry"?: string,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_source": string,"p_starts_at": string }; Returns: Json
+                           },
 "internal_edge_post":
 { Args: { "p_secret_name": string,"p_url_name": string }; Returns: boolean
+                           },
+"internal_effective_status":
+{ Args: { "p_hold": string,"p_source": string,"p_status": string }; Returns: string
+                           },
+"internal_enqueue_customer_notification":
+{ Args: { "p_dedupe": string,"p_kind": string,"p_payload": Json,"p_user": string }; Returns: undefined
                            },
 "internal_feature_enabled":
 { Args: { "p_key": string }; Returns: boolean
@@ -693,17 +783,29 @@ isOneToOne: false
 "internal_notification_opted_out":
 { Args: { "p_kind": string,"p_user": string }; Returns: boolean
                            },
+"internal_phone_hash":
+{ Args: { "p_phone": string }; Returns: string
+                           },
+"internal_photographer_verified":
+{ Args: { "p_owner": string }; Returns: boolean
+                           },
 "internal_public_media_json":
 { Args: { "m": Omit<Database["public"]['Tables']["portfolio_media"]['Row'], Database["public"]['Tables']["portfolio_media"]['ComputedFields']> }; Returns: Json
                            },
 "internal_register_device":
 { Args: { "p_platform": string,"p_token": string,"p_user": string }; Returns: Json
                            },
+"internal_require_customer":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "internal_require_operator":
 { Args: { "p_actor": string }; Returns: undefined
                            },
 "internal_text_rejected":
 { Args: { "p_text": string }; Returns: boolean
+                           },
+"internal_trust_param":
+{ Args: { "p_name": string }; Returns: number
                            },
 "is_occupying":
 { Args: { "p_status": string }; Returns: boolean
@@ -713,6 +815,9 @@ isOneToOne: false
                            },
 "owner_appeal_media":
 { Args: { "p_body": string,"p_evidence_path"?: string,"p_media_id": string }; Returns: Json
+                           },
+"owner_block_customer":
+{ Args: { "p_booking_id": string }; Returns: Json
                            },
 "owner_cancel_pending_bulk":
 { Args: { "p_since": string }; Returns: Json
@@ -737,6 +842,9 @@ isOneToOne: false
                            },
 "owner_finalize_media_upload":
 { Args: { "p_media_id": string }; Returns: Json
+                           },
+"owner_get_booking_trust":
+{ Args: { "p_booking_ids": (string)[] }; Returns: Json
                            },
 "owner_list_moderation_notices":
 { Args: { "p_cursor"?: string,"p_limit"?: number }; Returns: Json
@@ -779,6 +887,9 @@ isOneToOne: false
                            },
 "owner_set_regions":
 { Args: { "p_primary_id": number,"p_region_ids": (number)[] }; Returns: Json
+                           },
+"owner_unblock_customer":
+{ Args: { "p_block_id": string }; Returns: Json
                            },
 "owner_update_bank":
 { Args: { "p_account_name": string,"p_account_no": string,"p_bin": string }; Returns: Json
@@ -856,6 +967,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "system_downgrade_plans":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_enqueue_approval_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_enqueue_hold_expiring":

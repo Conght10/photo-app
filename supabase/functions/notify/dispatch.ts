@@ -13,6 +13,7 @@ export type DispatchDeps = {
 type Claimed = {
   id: number;
   kind: string;
+  audience?: 'owner' | 'customer';
   payload: unknown;
   timeZone: string;
   tokens: string[];
@@ -73,7 +74,7 @@ async function round(deps: DispatchDeps): Promise<number> {
   const results = new Map<number, Result>();
   const outgoing: { rowId: number; msg: Message }[] = [];
   for (const row of claimed) {
-    const content = buildPushContent(row.kind, row.payload, row.timeZone);
+    const content = buildPushContent(row.kind, row.payload, row.timeZone, row.audience ?? 'owner');
     if (!content) results.set(row.id, { id: row.id, ok: false, error: 'BAD_PAYLOAD' });
     else if (row.tokens.length === 0)
       results.set(row.id, { id: row.id, ok: false, error: 'NO_DEVICE' });

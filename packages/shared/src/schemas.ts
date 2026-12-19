@@ -79,3 +79,67 @@ export const reportRequestSchema = z.object({
 });
 
 export type ReportRequest = z.infer<typeof reportRequestSchema>;
+
+/* ---------------------------------------------------------------- phía khách (docs/28 §5.3, bước E/K) */
+
+export const TERMS_VERSION_MAX = 40;
+
+export const BOOKING_ENTRIES = ['discovery', 'saved', 'deep_link'] as const;
+export type BookingEntry = (typeof BOOKING_ENTRIES)[number];
+
+/** `customer_ensure_profile`. SĐT E.164 (D17: khách tự nhập, không xác minh SMS); null được khi đăng nhập (K4). */
+export const customerEnsureProfileSchema = z.object({
+  displayName: trimmed(80).min(1),
+  phone: phoneSchema.nullable().optional(),
+  termsVersion: trimmed(TERMS_VERSION_MAX).min(1),
+  deviceHash: z.string().trim().max(128).nullable().optional(),
+});
+export type CustomerEnsureProfileInput = z.infer<typeof customerEnsureProfileSchema>;
+
+/** SĐT di động Việt Nam E.164 — bắt buộc khi giữ lịch từ app (`PHONE_REQUIRED`). */
+export const VN_MOBILE_E164 = /^\+84[35789][0-9]{8}$/;
+
+/** `customer_create_booking`. `clientRequestId` do app sinh một lần cho mỗi lần nhấn "Giữ lịch". */
+export const customerCreateBookingSchema = z.object({
+  slug: slugSchema,
+  packageId: z.string().uuid(),
+  startsAt: z.string().datetime(),
+  contact: z
+    .object({
+      name: trimmed(80).optional(),
+      phone: phoneSchema.refine((v) => VN_MOBILE_E164.test(v), 'PHONE_REQUIRED').optional(),
+      zalo: trimmed(50).optional(),
+    })
+    .default({}),
+  location: trimmed(300).optional(),
+  note: trimmed(1000).optional(),
+  privacyVersion: trimmed(TERMS_VERSION_MAX).optional(),
+  clientRequestId: z.string().uuid().optional(),
+  entry: z.enum(BOOKING_ENTRIES).optional(),
+});
+export type CustomerCreateBookingInput = z.infer<typeof customerCreateBookingSchema>;
+
+export const customerListBookingsSchema = z.object({
+  scope: z.enum(['upcoming', 'past']),
+  cursor: z.object({ startsAt: z.string().datetime(), id: z.string().uuid() }).nullish(),
+  limit: z.number().int().min(1).max(20).default(20),
+});
+export type CustomerListBookingsInput = z.infer<typeof customerListBookingsSchema>;
+
+export const bookingIdSchema = z.object({ bookingId: z.string().uuid() });
+
+/** `owner_get_booking_trust` (≤ 100 lịch). */
+export const ownerGetBookingTrustSchema = z.object({
+  bookingIds: z.array(z.string().uuid()).min(1).max(100),
+});
+
+/** `owner_block_customer` / `owner_unblock_customer`. */
+export const ownerBlockCustomerSchema = bookingIdSchema;
+export const ownerUnblockCustomerSchema = z.object({ blockId: z.string().uuid() });
+
+/** `customer_register_device` / `customer_unregister_device` (token Expo như `owner_register_device`). */
+export const EXPO_PUSH_TOKEN_REGEX = /^ExponentPushToken\[[A-Za-z0-9_-]{10,100}\]$/;
+export const customerRegisterDeviceSchema = z.object({
+  token: z.string().regex(EXPO_PUSH_TOKEN_REGEX),
+  platform: z.enum(['ios', 'android']),
+});

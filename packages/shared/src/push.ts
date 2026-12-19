@@ -17,12 +17,22 @@ export type PushKind =
   | 'plan_changed'
   | 'profile_suspended'
   | 'media_decision'
-  | 'appeal_decided';
+  | 'appeal_decided'
+  // Khách (docs/28 §7.1)
+  | 'booking_held'
+  | 'hold_expired'
+  | 'deposit_confirmed'
+  | 'booking_cancelled'
+  | 'booking_approved_pay'
+  | 'booking_rescheduled';
+
+export type PushAudience = 'owner' | 'customer';
 
 export type PushContent = {
   title: string;
   body: string;
-  data: { kind: PushKind; bookingId?: string };
+  // `audience` chỉ có khi là tin cho khách; vắng = tin cho thợ (app mở đúng màn nhờ trường này).
+  data: { kind: PushKind; audience?: 'customer'; bookingId?: string };
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,6 +65,28 @@ const pushStrings = {
   appealUpheld: 'Khiếu nại được chấp nhận',
   appealRejected: 'Kết quả khiếu nại',
   appealBody: 'Mở app để xem kết quả.',
+  fromApp: 'Khách tìm thấy bạn trên app',
+} as const;
+
+// Tin cho khách (docs/28 §7.1). Tên thợ là thông tin công khai nên được phép; không SĐT/địa điểm/ghi chú.
+const customerStrings = {
+  held: 'Đã giữ lịch',
+  heldPay: (at: string, name: string, time: string) =>
+    `${at} với ${name}. Chuyển cọc trước ${time} để giữ chỗ.`,
+  heldApproval: (at: string, name: string) => `${at} với ${name}. Chờ thợ duyệt.`,
+  holdExpiring: 'Sắp hết hạn giữ lịch',
+  holdExpiringBody: (at: string, time: string) => `Lịch ${at} hết hạn giữ chỗ lúc ${time}.`,
+  holdExpired: 'Lịch giữ chỗ đã hết hạn',
+  holdExpiredBody: (at: string) => `Lịch ${at} đã được nhả. Bạn có thể đặt lại.`,
+  approvalExpiredBody: 'Thợ chưa xác nhận kịp, giờ này đã được mở lại.',
+  confirmed: 'Thợ đã xác nhận cọc',
+  confirmedBody: (at: string) => `Lịch ${at} đã được xác nhận.`,
+  cancelled: 'Lịch đã bị huỷ',
+  cancelledBody: (at: string) => `Lịch ${at} đã được thợ huỷ. Mở app để xem chính sách hoàn cọc.`,
+  approved: 'Thợ đã duyệt lịch',
+  approvedBody: (time: string) => `Chuyển cọc trước ${time} để giữ chỗ.`,
+  rescheduled: 'Lịch đã được dời',
+  rescheduledBody: (at: string) => `Lịch mới: ${at}.`,
 } as const;
 
 type Payload = Record<string, unknown>;
@@ -106,9 +138,11 @@ export function buildPushContent(
   kind: string,
   payload: unknown,
   timeZone: string,
+  audience: PushAudience = 'owner',
 ): PushContent | null {
   if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return null;
   const p = payload as Payload;
+  if (audience === 'customer') return buildCustomerPushContent(kind, p, timeZone);
   const s = pushStrings;
 
   switch (kind) {
@@ -121,7 +155,12 @@ export function buildPushContent(
         str(p, 'status') === 'awaiting_deposit' && deposit > 0
           ? s.awaitingDeposit(vnd(deposit))
           : s.awaitingApproval;
-      return { title: s.bookingCreated, body: `${at} · ${tail}`, data: { kind, bookingId: id } };
+      const origin = str(p, 'source') === 'app' ? ` · ${s.fromApp}` : '';
+      return {
+        title: s.bookingCreated,
+        body: `${at} · ${tail}${origin}`,
+        data: { kind, bookingId: id },
+      };
     }
     case 'claimed_paid': {
       const id = bookingIdOf(p);
@@ -183,13 +222,67 @@ export function buildPushContent(
       // Gộp 10 phút ở DB; payload chỉ có result (không lý do chi tiết — xem trong app).
       const result = str(p, 'result');
       if (result !== 'approved' && result !== 'rejected') return null;
-      return { title: result === 'approved' ? s.mediaApproved : s.mediaRejected, body: s.mediaBody, data: { kind } };
+      return {
+        title: result === 'approved' ? s.mediaApproved : s.mediaRejected,
+        body: s.mediaBody,
+        data: { kind },
+      };
     }
     case 'appeal_decided': {
       const result = str(p, 'result');
       if (result !== 'upheld' && result !== 'rejected') return null;
-      return { title: result === 'upheld' ? s.appealUpheld : s.appealRejected, body: s.appealBody, data: { kind } };
+      return {
+        title: result === 'upheld' ? s.appealUpheld : s.appealRejected,
+        body: s.appealBody,
+        data: { kind },
+      };
     }
+    default:
+      return null;
+  }
+}
+
+function buildCustomerPushContent(kind: string, p: Payload, timeZone: string): PushContent | null {
+  const c = customerStrings;
+  const id = bookingIdOf(p);
+  const at = when(str(p, 'startsAt'), timeZone);
+  const holdTime = (() => {
+    const iso = str(p, 'holdExpiresAt');
+    return iso ? (parts(iso, timeZone)?.time ?? null) : null;
+  })();
+  if (!id) return null;
+  const data = { audience: 'customer' as const, bookingId: id };
+
+  switch (kind) {
+    case 'booking_held': {
+      const name = str(p, 'photographerName');
+      if (!at || !name) return null;
+      const body = holdTime ? c.heldPay(at, name, holdTime) : c.heldApproval(at, name);
+      return { title: c.held, body, data: { kind, ...data } };
+    }
+    case 'hold_expiring':
+      return at && holdTime
+        ? { title: c.holdExpiring, body: c.holdExpiringBody(at, holdTime), data: { kind, ...data } }
+        : null;
+    case 'hold_expired':
+      if (!at) return null;
+      return {
+        title: c.holdExpired,
+        body: str(p, 'reason') === 'approval' ? c.approvalExpiredBody : c.holdExpiredBody(at),
+        data: { kind, ...data },
+      };
+    case 'deposit_confirmed':
+      return at ? { title: c.confirmed, body: c.confirmedBody(at), data: { kind, ...data } } : null;
+    case 'booking_cancelled':
+      return at ? { title: c.cancelled, body: c.cancelledBody(at), data: { kind, ...data } } : null;
+    case 'booking_approved_pay':
+      return holdTime
+        ? { title: c.approved, body: c.approvedBody(holdTime), data: { kind, ...data } }
+        : null;
+    case 'booking_rescheduled':
+      return at
+        ? { title: c.rescheduled, body: c.rescheduledBody(at), data: { kind, ...data } }
+        : null;
     default:
       return null;
   }
