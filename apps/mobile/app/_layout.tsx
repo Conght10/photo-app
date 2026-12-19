@@ -87,6 +87,8 @@ export default function RootLayout() {
           <Stack.Screen name="share" />
           <Stack.Screen name="public-profile" />
           <Stack.Screen name="portfolio" />
+          <Stack.Screen name="verification" />
+          <Stack.Screen name="owner-reviews" />
         </Stack>
       </ToastProvider>
     </SafeAreaProvider>

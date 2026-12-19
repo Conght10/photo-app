@@ -1,0 +1,4 @@
+import type { MediaResult } from './media-result';
+export type VerificationStatus = 'not_started' | 'draft' | 'pending' | 'approved' | 'rejected' | 'needs_recheck' | 'revoked' | 'expired';
+export type Verification = { id: string | null; status: VerificationStatus; rejectCode: string | null; declaredName: string; docFrontPath: string | null; selfiePath: string | null; verificationCode: string | null; codeExpiresAt: string | null; transferClaimedAt: string | null };
+export interface VerificationRepository { get(): Promise<MediaResult<Verification>>; start(): Promise<MediaResult<Verification>>; uploadDocument(kind: 'doc_front' | 'selfie', uri: string): Promise<MediaResult<{ path: string }>>; submit(id: string, declaredName: string): Promise<MediaResult>; cancel(id: string): Promise<MediaResult>; markTransfer(id: string): Promise<MediaResult> }

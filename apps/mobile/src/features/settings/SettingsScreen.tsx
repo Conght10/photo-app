@@ -16,6 +16,8 @@ import { accountStrings as a } from './account-strings';
 import { slugStrings } from './slug-strings';
 import { leaveSession } from './sign-out';
 import { settingsStrings as s } from './strings';
+import { verificationStrings as v } from './verification-strings';
+import { ownerReviewStrings as rv } from './owner-reviews-strings';
 
 export function SettingsScreen() {
   const profile = useProfile();
@@ -40,6 +42,8 @@ export function SettingsScreen() {
       <ListGroup title={pe.group}>
         <ListRow label={pe.profile} value={pe.profileValue} onPress={() => router.push('/public-profile')} />
         <ListRow label={pe.portfolio} onPress={() => router.push('/portfolio')} />
+        <ListRow label={v.title} onPress={() => router.push('/verification')} />
+        <ListRow label={rv.title} onPress={() => router.push('/owner-reviews')} />
       </ListGroup>
       <ListGroup title={s.groupBookingPage}>
         <ListRow label={s.share} onPress={() => router.push('/share')} />
