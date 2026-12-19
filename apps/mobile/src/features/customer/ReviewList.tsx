@@ -16,22 +16,24 @@ export function ReviewList({
   const s = socialStrings.reviews;
   return (
     <View style={{ gap: spacing[3] }}>
-      {items.map((r) => (
-        <View key={r.id} style={{ gap: spacing[1] }}>
+      {items.map((r, i) => (
+        <View key={r.id ?? `${r.authorDisplay}-${i}`} style={{ gap: spacing[1] }}>
           <ReviewCard
-            authorName={r.authorName}
-            shotAt={r.shotAt}
+            authorName={r.authorDisplay}
+            shootMonth={r.shootMonth}
             rating={r.rating}
             body={r.body}
             reply={r.reply ?? undefined}
           />
-          <Button
-            variant="ghost"
-            compact
-            label={s.report}
-            accessibilityLabel={s.reportA11y(r.authorName)}
-            onPress={() => onReport(r)}
-          />
+          {r.id ? (
+            <Button
+              variant="ghost"
+              compact
+              label={s.report}
+              accessibilityLabel={s.reportA11y(r.authorDisplay)}
+              onPress={() => onReport(r)}
+            />
+          ) : null}
         </View>
       ))}
     </View>

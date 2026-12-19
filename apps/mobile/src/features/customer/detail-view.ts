@@ -23,12 +23,12 @@ const REVIEW_ACTION = { write: 'review', edit: 'editReview', mark_shoot: 'markSh
 /**
  * "Việc cần làm" theo trạng thái (docs/25 §4.2). Không bao giờ nói đã nhận tiền: chỉ thợ xác nhận (ADR-006).
  * Lịch bậc Mới (`pending_confirmation` có cọc) hiện câu "thợ sẽ gọi hoặc nhắn" thay vì "thợ đang xem".
- * Nút đánh giá / "Đã chụp xong" tính theo giờ server (`serverNow`), không theo đồng hồ máy khách.
+ * Nút đánh giá / "Đã chụp xong" theo cờ server (`canReview`, `canMarkShoot`, `review.canEdit`), không tự tính hạn.
  */
 export function todoFor(b: CustomerBooking): DetailTodo {
   const base = baseTodo(b);
   if (base.action) return base;
-  const entry = reviewEntry(b, new Date(b.serverNow));
+  const entry = reviewEntry(b);
   if (!entry) return base;
   const texts = {
     mark_shoot: social.shoot.todo,

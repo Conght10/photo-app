@@ -42,17 +42,16 @@ describe('RatingSummary (docs/20 §2.33, §3.9)', () => {
 });
 
 describe('ReviewCard (docs/20 §2.33)', () => {
-  it('shows shot month in Asia/Ho_Chi_Minh, stars and the photographer reply', async () => {
+  it('shows the server-provided shoot month, stars and the photographer reply', async () => {
     await render(
       <ReviewCard
         authorName="Lan P."
-        shotAt="2026-10-31T18:00:00Z"
+        shootMonth="2026-11"
         rating={4}
         body="Chụp rất tự nhiên."
         reply="Cảm ơn bạn!"
       />,
     );
-    // 18:00Z on 31/10 is already 01/11 in Vietnam.
     expect(screen.getByText('Chụp tháng 11/2026')).toBeTruthy();
     expect(screen.getByLabelText('4 trên 5 sao')).toBeTruthy();
     expect(screen.getByText('Thợ trả lời')).toBeTruthy();

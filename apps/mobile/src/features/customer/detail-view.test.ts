@@ -10,6 +10,8 @@ const base: CustomerBooking = {
   totalVnd: 1_500_000,
   depositVnd: 450_000,
   remainingVnd: 1_050_000,
+  canMarkShoot: false,
+  review: null,
   depositCode: 'SBK7M2KQ',
   startsAt: '2026-12-21T01:00:00.000Z',
   endsAt: '2026-12-21T03:00:00.000Z',
@@ -69,14 +71,18 @@ describe('todoFor (docs/25 §4.2, ADR-006)', () => {
 
   it('completed: review / edit by state; no entry otherwise', () => {
     expect(todoFor({ ...base, status: 'completed', canReview: true }).action).toBe('review');
+    const review = { rating: 5, body: null, status: 'published', editableUntil: 'x', ownerReplied: false } as const;
     expect(
-      todoFor({ ...base, status: 'completed', canReview: true, reviewed: true }).action,
+      todoFor({ ...base, status: 'completed', reviewed: true, review: { ...review, canEdit: true } }).action,
     ).toBe('editReview');
+    expect(
+      todoFor({ ...base, status: 'completed', reviewed: true, review: { ...review, canEdit: false } }).action,
+    ).toBeNull();
     expect(todoFor({ ...base, status: 'completed' }).action).toBeNull();
   });
 
-  it('confirmed past its end offers "Đã chụp xong"', () => {
-    const t = todoFor({ ...base, status: 'confirmed', serverNow: '2026-12-22T00:00:00.000Z' });
+  it('confirmed offers "Đã chụp xong" only when the server says canMarkShoot', () => {
+    const t = todoFor({ ...base, status: 'confirmed', canMarkShoot: true });
     expect(t.action).toBe('markShoot');
   });
 

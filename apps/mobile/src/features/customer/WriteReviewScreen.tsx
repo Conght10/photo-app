@@ -17,7 +17,7 @@ import { Screen } from '@/ui/Screen';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { color, text } from '@/ui/tokens';
-import { reviewErrorText } from './social-errors';
+import { ineligibleText, reviewErrorText } from './social-errors';
 import { SignedOutState } from './SignedOutState';
 import { socialStrings } from './social-strings';
 import { useCustomerAccess } from './use-customer-access';
@@ -74,15 +74,19 @@ function ReviewForm({ ctx, onBack }: { ctx: ReviewContext; onBack: () => void })
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const blocked = editing
-    ? ctx.existing?.canEdit
+  const ex = ctx.existing;
+  // Server quyết: có đánh giá → `existing.canEdit`; chưa có → `eligible` (+ `reason`).
+  const blocked = ex
+    ? ex.canEdit
       ? null
-      : s.editClosed
+      : ex.status === 'hidden'
+        ? s.editHidden
+        : ex.ownerReplied
+          ? s.editLocked
+          : s.editClosed
     : ctx.eligible
       ? null
-      : ctx.ineligibleReason === 'window_closed'
-        ? s.windowClosed
-        : s.notEligible;
+      : ineligibleText(ctx.reason);
 
   const submit = async () => {
     if (busy) return;
@@ -93,8 +97,8 @@ function ReviewForm({ ctx, onBack }: { ctx: ReviewContext; onBack: () => void })
     setError(null);
     setBusy(true);
     const repo = customerRepo();
-    const r = ctx.existing
-      ? await repo.updateReview({ reviewId: ctx.existing.id, ...check.value })
+    const r = ex
+      ? await repo.updateReview({ reviewId: ex.id, ...check.value })
       : await repo.submitReview({ bookingId: ctx.bookingId, ...check.value });
     setBusy(false);
     if (!r.ok) return setError(reviewErrorText(r));
@@ -142,8 +146,9 @@ function ReviewForm({ ctx, onBack }: { ctx: ReviewContext; onBack: () => void })
           />
           <Text style={[text.caption, { color: color.neutral[600] }]}>{s.publicNote}</Text>
           <Text style={[text.caption, { color: color.neutral[600] }]}>
-            {s.until(formatMoment(ctx.windowEndsAt))}
+            {ex ? s.editUntil(formatMoment(ex.editableUntil)) : ctx.deadline ? s.until(formatMoment(ctx.deadline)) : ''}
           </Text>
+          {ex?.status === 'held' ? <Banner tone="info" text={s.held} /> : null}
           {error ? <Banner tone="danger" text={error} /> : null}
         </>
       )}

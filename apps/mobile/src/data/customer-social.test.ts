@@ -1,6 +1,5 @@
 import { createMockCustomerRepository } from './customer-mock';
 import { MOCK_SELF_SLUG, MOCK_SLUG } from './customer-mock-data';
-import { createSupabaseCustomerRepository } from './customer-supabase';
 import type { CustomerRepository } from './customer-types';
 
 const NOW = new Date('2026-12-19T03:00:00.000Z');
@@ -69,54 +68,74 @@ describe('rating visibility (score only from 3 reviews)', () => {
   });
 });
 
-describe('review flow (mark shoot → submit → update)', () => {
-  it('blocks marking before the shoot ends', async () => {
-    const { repo, mock } = setup();
+describe('review flow (mark shoot → submit → update), server-shaped data', () => {
+  it('cannot mark before 7 days after the shoot (TOO_SOON) and flags canMarkShoot only then', async () => {
+    const { repo, mock, setNow } = setup();
     await signedUp(repo);
     const id = await booked(repo);
     mock.setBookingStatus(id, 'confirmed');
-    expect(await repo.markShootHappened(id)).toMatchObject({
-      ok: false,
-      error: 'INVALID_TRANSITION',
-      detail: 'TOO_EARLY',
-    });
+    setNow('2026-12-21T05:00:00.000Z');
+    const early = await repo.markShootHappened(id);
+    expect(early).toMatchObject({ ok: false, error: 'TOO_SOON' });
+    expect(!early.ok && early.retryAfterSec).toBeGreaterThan(0);
+    const before = await repo.getBooking(id);
+    expect(before.ok && before.value.canMarkShoot).toBe(false);
+    setNow('2026-12-29T05:00:00.000Z');
+    const after = await repo.getBooking(id);
+    expect(after.ok && after.value.canMarkShoot).toBe(true);
   });
 
-  it('mark → submit → duplicate rejected → update', async () => {
+  it('mark → submit → duplicate rejected → update; author display comes from the server', async () => {
     const { repo, mock, setNow } = setup();
     await signedUp(repo);
     const id = await booked(repo);
     mock.setBookingStatus(id, 'confirmed');
     expect(await repo.submitReview({ bookingId: id, rating: 5, body: '' })).toMatchObject({
-      error: 'INVALID_TRANSITION',
+      error: 'NOT_ELIGIBLE',
+      codes: ['NOT_COMPLETED'],
     });
-    setNow('2026-12-21T05:00:00.000Z');
+    setNow('2026-12-29T05:00:00.000Z');
     expect(await repo.markShootHappened(id)).toMatchObject({ ok: true });
+    const detail = await repo.getBooking(id);
+    expect(detail.ok && detail.value.canReview).toBe(true);
     const sub = await repo.submitReview({ bookingId: id, rating: 5, body: 'Rất tốt' });
     expect(sub.ok).toBe(true);
     expect(await repo.submitReview({ bookingId: id, rating: 4, body: '' })).toMatchObject({
       error: 'ALREADY_EXISTS',
     });
     const ctx = await repo.getReviewContext(id);
-    expect(ctx.ok && ctx.value.existing?.rating).toBe(5);
+    expect(ctx.ok && ctx.value.existing).toMatchObject({ rating: 5, canEdit: true });
     if (sub.ok) expect(await repo.updateReview({ reviewId: sub.value.reviewId, rating: 4, body: 'Ổn' })).toMatchObject({ ok: true });
     const list = await repo.getReviews({ slug: MOCK_SLUG });
-    expect(list.ok && list.value.items[0]).toMatchObject({ rating: 4, authorName: 'Lan T.' });
+    expect(list.ok && list.value.items[0]).toMatchObject({ rating: 4, authorDisplay: 'Trần L.' });
   });
 
-  it('rejects invalid rating and closed window', async () => {
+  it('locks editing after the owner replies or after 7 days (server decides canEdit)', async () => {
+    const { repo, mock, setNow } = setup();
+    await signedUp(repo);
+    const id = await booked(repo);
+    mock.setBookingStatus(id, 'completed');
+    setNow('2026-12-22T05:00:00.000Z');
+    const sub = await repo.submitReview({ bookingId: id, rating: 5, body: '' });
+    if (!sub.ok) throw new Error('submit');
+    mock.replyToReview(sub.value.reviewId, 'Cảm ơn bạn');
+    const d = await repo.getBooking(id);
+    expect(d.ok && d.value.review).toMatchObject({ canEdit: false, ownerReplied: true });
+    expect(await repo.updateReview({ reviewId: sub.value.reviewId, rating: 3, body: '' })).toMatchObject({
+      error: 'WINDOW_CLOSED',
+    });
+  });
+
+  it('rejects invalid rating and reports WINDOW_CLOSED after the window', async () => {
     const { repo, mock, setNow } = setup();
     await signedUp(repo);
     const id = await booked(repo);
     mock.setBookingStatus(id, 'completed');
     expect(await repo.submitReview({ bookingId: id, rating: 0, body: '' })).toMatchObject({ error: 'VALIDATION' });
     setNow('2027-03-01T00:00:00.000Z');
-    expect(await repo.submitReview({ bookingId: id, rating: 5, body: '' })).toMatchObject({
-      error: 'FORBIDDEN',
-      detail: 'WINDOW_CLOSED',
-    });
+    expect(await repo.submitReview({ bookingId: id, rating: 5, body: '' })).toMatchObject({ error: 'WINDOW_CLOSED' });
     const ctx = await repo.getReviewContext(id);
-    expect(ctx.ok && ctx.value.ineligibleReason).toBe('window_closed');
+    expect(ctx.ok && ctx.value.reason).toBe('WINDOW_CLOSED');
   });
 });
 
@@ -132,16 +151,8 @@ describe('report (customer_report)', () => {
   it('unknown targets are NOT_FOUND', async () => {
     const { repo } = setup();
     await signedUp(repo);
-    expect(await repo.report({ target: { type: 'review', reviewId: 'x' }, reason: 'other', detail: '' })).toMatchObject({
+    expect(await repo.report({ target: { type: 'review', reviewId: 'x' }, reason: 'other' as const, detail: '' })).toMatchObject({
       error: 'NOT_FOUND',
     });
-  });
-});
-
-describe('supabase stubs', () => {
-  it('return NETWORK / NOT_IMPLEMENTED until the backend is wired', async () => {
-    const repo = createSupabaseCustomerRepository({} as never);
-    expect(await repo.savePhotographer('a')).toEqual({ ok: false, error: 'NETWORK', detail: 'NOT_IMPLEMENTED' });
-    expect(await repo.listSaved()).toMatchObject({ detail: 'NOT_IMPLEMENTED' });
   });
 });

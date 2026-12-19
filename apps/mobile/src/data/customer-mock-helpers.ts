@@ -6,6 +6,8 @@ export type Stored = CustomerBooking & {
   slug: string;
   clientRequestId: string;
   trustLevelAtBooking: string;
+  /** Nội bộ mock: thời điểm khách bấm "Đã chụp xong" (server giữ ở `shoot_marked_by_customer_at`). */
+  shootMarkedAt?: string | null;
 };
 
 /** Bậc `new` chưa có buổi nào; các bậc khác coi như đã đủ điều kiện (mock). */
@@ -39,8 +41,8 @@ export const toItem = (b: Stored): CustomerBookingListItem => ({
 
 /** `customer_get_booking`: bỏ trường nội bộ; SĐT/Zalo thợ chỉ khi lịch còn hiệu lực (D10). */
 export function toDetail(b: Stored, now: Date): CustomerBooking {
-  const { slug, clientRequestId, trustLevelAtBooking, ...rest } = b;
-  void [slug, clientRequestId, trustLevelAtBooking];
+  const { slug, clientRequestId, trustLevelAtBooking, shootMarkedAt, ...rest } = b;
+  void [slug, clientRequestId, trustLevelAtBooking, shootMarkedAt];
   const contactVisible =
     b.status === 'awaiting_deposit' ||
     b.status === 'pending_confirmation' ||

@@ -8,7 +8,7 @@ import {
   type SlotsByDate,
 } from '@shotbook/shared';
 import { z } from 'zod';
-import { errorOf, NETWORK } from './customer-mappers';
+import { errorOf, mapRating, NETWORK } from './customer-mappers';
 import type { CustomerResult, PhotographerPage, SlotsQuery, SlotsResult } from './customer-types';
 
 /**
@@ -46,6 +46,7 @@ const profileBody = z.union([
         .optional(),
       categories: z.array(z.object({ id: z.number(), name: z.string() })).optional(),
       sampleCount: z.number().int().optional(),
+      rating: z.object({ count: z.number().int(), avg: z.number().optional() }).optional(),
       coverImageUrl: z.string().nullable(),
       avatarImageUrl: z.string().nullable(),
       packages: z.array(
@@ -69,7 +70,7 @@ const slotsBody = z.object({
 });
 const errorBody = z.object({ error: z.object({ code: z.string() }) });
 
-async function get(api: PublicApi, path: string): Promise<CustomerResult<unknown>> {
+export async function get(api: PublicApi, path: string): Promise<CustomerResult<unknown>> {
   if (!api.baseUrl) return { ok: false, error: 'NETWORK', detail: APP_URL_MISSING };
   try {
     const res = await api.fetch(`${api.baseUrl}${path}`);
@@ -115,8 +116,7 @@ export async function fetchPhotographerPage(
       regions: p.regions ?? [],
       styles: p.styles ?? [],
       categories: p.categories ?? [],
-      // Chưa có đánh giá thật (bước F): không bịa số.
-      rating: { score: null, count: 0 },
+      rating: mapRating(p.rating),
       coverUrl: p.coverImageUrl,
       avatarUrl: p.avatarImageUrl,
       sampleCount: p.sampleCount ?? 0,

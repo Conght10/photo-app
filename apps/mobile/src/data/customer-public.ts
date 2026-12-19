@@ -9,7 +9,7 @@ import {
   type PublicMedia,
 } from '@shotbook/shared';
 import type { z } from 'zod';
-import { NETWORK, parseRpcResult } from './customer-mappers';
+import { mapRating, NETWORK, parseRpcResult } from './customer-mappers';
 import type { CustomerResult, PhotographerPage, SlotsQuery, SlotsResult } from './customer-types';
 
 /**
@@ -69,8 +69,7 @@ export async function fetchPhotographerPage(
       regions: p.regions ?? [],
       styles: p.styles ?? [],
       categories: p.categories ?? [],
-      // Chưa có đánh giá thật (bước F): không bịa số.
-      rating: { score: null, count: 0 },
+      rating: mapRating(p.rating),
       coverUrl: pageUrl(r, p.cover, 'w1080'),
       avatarUrl: pageUrl(r, p.avatar, 'w480'),
       sampleCount: p.sampleCount ?? 0,

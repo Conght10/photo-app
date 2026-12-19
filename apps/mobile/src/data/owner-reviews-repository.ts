@@ -1,10 +1,20 @@
 import { dataSource } from '@/lib/env';
-import { failure, type MediaResult } from './media-result';
+import { supabase } from '@/lib/supabase';
 import { createMockOwnerReviewsRepository } from './owner-reviews-mock';
-import type { OwnerReviewsRepository, ReviewSnapshot } from './owner-reviews-types';
-const mock = createMockOwnerReviewsRepository(); const unimplemented = <T>(): MediaResult<T> => failure('NETWORK', 'NOT_IMPLEMENTED');
-export const createSupabaseOwnerReviewsRepository = (): OwnerReviewsRepository => ({ list: async () => unimplemented<ReviewSnapshot>(), reply: async () => unimplemented(), report: async () => unimplemented() });
-let override: OwnerReviewsRepository | null = null; let live: OwnerReviewsRepository | null = null;
-export const ownerReviewsRepo = (): OwnerReviewsRepository => { if (override) return override; if (dataSource !== 'supabase') return mock.repo; live ??= createSupabaseOwnerReviewsRepository(); return live; };
-export const setOwnerReviewsRepository = (repo: OwnerReviewsRepository): void => { override = repo; }; export const ownerReviewsMock = mock;
+import { createSupabaseOwnerReviewsRepository } from './owner-reviews-supabase';
+import type { OwnerReviewsRepository } from './owner-reviews-types';
 
+const mock = createMockOwnerReviewsRepository();
+let override: OwnerReviewsRepository | null = null;
+let live: OwnerReviewsRepository | null = null;
+
+export { createSupabaseOwnerReviewsRepository };
+/** Mock hoặc Supabase theo EXPO_PUBLIC_DATA_SOURCE (như các repository khác). */
+export const ownerReviewsRepo = (): OwnerReviewsRepository => {
+  if (override) return override;
+  if (dataSource !== 'supabase') return mock.repo;
+  live ??= createSupabaseOwnerReviewsRepository(supabase());
+  return live;
+};
+export const setOwnerReviewsRepository = (repo: OwnerReviewsRepository): void => { override = repo; };
+export const ownerReviewsMock = mock;

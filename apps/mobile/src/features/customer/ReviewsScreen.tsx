@@ -71,7 +71,7 @@ export function ReviewsScreen({ slug }: { slug: string }) {
               ) : null}
               <ReviewList
                 items={[...page.items, ...(more?.items ?? [])]}
-                onReport={(r) => report.ask({ type: 'review', reviewId: r.id })}
+                onReport={(r) => r.id && report.ask({ type: 'review', reviewId: r.id })}
               />
               {cursor ? (
                 <Button

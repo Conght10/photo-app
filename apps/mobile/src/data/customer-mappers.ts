@@ -1,5 +1,6 @@
 import { customerFailureEnvelopeSchema, parseIncludes } from '@shotbook/shared';
 import type {
+  customerBookingDetailSchema,
   customerBookingPaymentResultSchema,
   customerCreateBookingResultSchema,
   customerGetBookingResultSchema,
@@ -8,6 +9,7 @@ import type {
 } from '@shotbook/shared';
 import type { z } from 'zod';
 import type {
+  BookingReview,
   CustomerBooking,
   CustomerBookingEvent,
   CustomerBookingListItem,
@@ -17,6 +19,12 @@ import type {
   CustomerMe,
   CustomerResult,
 } from './customer-types';
+
+/** `rating {count, avg?}` của server (avg chỉ khi count ≥ 3, BR-67) → UI `{score, count}`; vắng = chưa có đánh giá. */
+export const mapRating = (r: { count: number; avg?: number | undefined } | undefined) => ({
+  score: r?.avg ?? null,
+  count: r?.count ?? 0,
+});
 
 /** Mã server UI hiểu được; mọi mã khác (INTERNAL, NOT_ELIGIBLE…) → NETWORK ("thử lại sau"). */
 const KNOWN: ReadonlySet<string> = new Set<string>([
@@ -31,6 +39,9 @@ const KNOWN: ReadonlySet<string> = new Set<string>([
   'INVALID_TRANSITION',
   'RATE_LIMITED',
   'ALREADY_EXISTS',
+  'WINDOW_CLOSED',
+  'NOT_ELIGIBLE',
+  'LIMIT_REACHED',
 ]);
 
 export const NETWORK: CustomerFailure & { ok: false } = { ok: false, error: 'NETWORK' };
@@ -54,6 +65,7 @@ export function failureOf(data: unknown): CustomerFailure & { ok: false } {
     ...(e.scope ? { scope: e.scope } : {}),
     ...(e.existingBookingId ? { existingBookingId: e.existingBookingId } : {}),
     ...(e.retryAfterSec !== undefined ? { retryAfterSec: e.retryAfterSec } : {}),
+    ...(e.codes && e.codes.length > 0 ? { codes: e.codes } : {}),
   };
 }
 
@@ -71,6 +83,23 @@ export function parseRpcResult<S extends z.ZodType, T>(
 }
 
 // ---------------------------------------------------------------- hồ sơ
+type DetailReview = NonNullable<z.infer<typeof customerBookingDetailSchema>['review']>;
+
+/** `canEdit` theo dữ liệu server: còn hạn sửa (`editableUntil` so với `serverNow`), thợ chưa trả lời, chưa bị ẩn. */
+function mapReview(r: DetailReview, serverNow: string): BookingReview {
+  return {
+    rating: r.rating,
+    body: r.body ?? null,
+    status: r.status,
+    editableUntil: r.editableUntil,
+    ownerReplied: r.ownerReply !== undefined,
+    canEdit:
+      r.ownerReply === undefined &&
+      r.status !== 'hidden' &&
+      Date.parse(serverNow) <= Date.parse(r.editableUntil),
+  };
+}
+
 type MeRpc = z.infer<typeof customerGetMeResultSchema>;
 
 /** `email` không có trong RPC: lấy từ phiên đăng nhập (Supabase Auth). */
@@ -181,6 +210,8 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
       events: [],
       canReview: false,
       reviewed: false,
+      canMarkShoot: false,
+      review: null,
     };
   }
   const b = r.booking;
@@ -221,8 +252,10 @@ export function mapBooking(r: GetBookingRpc, nowIso: string): CustomerBooking {
     },
     ...(b.refundSummary ? { refundSummary: b.refundSummary } : {}),
     events,
-    // Đánh giá làm ở bước F: RPC chưa trả `canReview`/`reviewed` cho chi tiết.
+    // `canReview` không có trong chi tiết: repository bổ sung từ `customer_get_review_context` khi cần.
     canReview: false,
-    reviewed: false,
+    reviewed: b.review !== undefined,
+    canMarkShoot: b.canMarkShoot ?? false,
+    review: b.review ? mapReview(b.review, b.serverNow) : null,
   };
 }

@@ -59,6 +59,7 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         b.status = 'expired';
         b.depositCode = null;
       }
+      social.decorate(b);
     }
   };
   const needProfile = (): CustomerFailure | null =>
@@ -230,6 +231,8 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         events: [{ at: now().toISOString(), kind: 'held' }],
         canReview: false,
         reviewed: false,
+        canMarkShoot: false,
+        review: null,
       });
       return ok({ bookingId: id, status, holdExpiresAt, serverNow: now().toISOString() });
     },
@@ -320,6 +323,8 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
     deviceCount: () => devices.size,
     /** Test: chèn đánh giá của khách khác cho một thợ. */
     seedReviews: social.seed,
+    /** Test: thợ trả lời một đánh giá. */
+    replyToReview: social.replyAsOwner,
     reset() {
       social.reset();
       profile = null;

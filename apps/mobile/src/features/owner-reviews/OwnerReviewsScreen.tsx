@@ -15,6 +15,13 @@ import { useToast } from '@/ui/Toast';
 import { color, spacing, text } from '@/ui/tokens';
 import { ownerReviewStrings as s } from '@/features/settings/owner-reviews-strings';
 
+const replyErrorText = ({ error, detail }: { error: string; detail?: string | undefined }): string =>
+  error === 'ALREADY_EXISTS' ? s.replyExists
+    : error === 'VALIDATION' && detail === 'CONTENT_REJECTED' ? s.replyRejected
+    : error === 'RATE_LIMITED' ? s.rateLimited
+    : error === 'NOT_FOUND' ? s.notFound
+    : s.failed;
+
 const empty: ReviewSnapshot = { items: [], count: 0, average: null };
 
 export function OwnerReviewsScreen() {
@@ -32,13 +39,13 @@ export function OwnerReviewsScreen() {
   const sendReply = async () => {
     if (!replyItem) return;
     const result = await ownerReviewsRepo().reply(replyItem.id, reply);
-    if (!result.ok) { Alert.alert(s.alertTitle, s.failed); return; }
+    if (!result.ok) { setConfirm(false); Alert.alert(s.alertTitle, replyErrorText(result)); return; }
     setConfirm(false); setReplyItem(null); setReply(''); toast.show(s.replySent); await load();
   };
   const sendReport = async () => {
     if (!reportItem || !reason) return;
     const result = await ownerReviewsRepo().report(reportItem.id, reason);
-    if (!result.ok) { Alert.alert(s.alertTitle, s.failed); return; }
+    if (!result.ok) { Alert.alert(s.alertTitle, result.error === 'ALREADY_EXISTS' ? s.reportExists : replyErrorText(result)); return; }
     setReportItem(null); setReason(null); toast.show(s.reportSent); await load();
   };
 
@@ -48,7 +55,8 @@ export function OwnerReviewsScreen() {
     <RatingSummary count={snapshot.count} score={snapshot.count >= 3 ? snapshot.average : null} />
     <FilterChips accessibilityLabel={s.title} options={[{ value: 'all', label: s.all(snapshot.items.length) }, { value: 'unanswered', label: s.unanswered(unanswered) }]} value={[filter]} onChange={([next]) => setFilter(next ?? 'all')} />
     {items.length === 0 ? <Banner tone="neutral" text={filter === 'all' ? s.empty : s.emptyUnanswered} /> : items.map((item) => <View style={styles.card} key={item.id}>
-      <ReviewCard authorName={item.authorName} shotAt={item.shotAt} rating={item.rating} body={item.body} reply={item.reply ?? undefined} />
+      {item.status !== 'published' ? <Text style={text.caption}>{item.status === 'held' ? s.held : s.hidden}</Text> : null}
+      <ReviewCard authorName={item.authorName} shootMonth={item.shootMonth} rating={item.rating} body={item.body} reply={item.reply ?? undefined} />
       <View style={styles.actions}>
         {!item.reply && item.status === 'published' ? <Button label={s.reply} variant="ghost" compact onPress={() => { setReplyItem(item); setReply(''); }} /> : null}
         <Button label={s.report} variant="ghost" compact onPress={() => { setReportItem(item); setReason(null); }} />

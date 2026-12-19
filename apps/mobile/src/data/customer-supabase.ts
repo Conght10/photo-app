@@ -27,7 +27,7 @@ import {
 } from './customer-mappers';
 import type { PublicReads } from './customer-public';
 import { createPublicSource } from './customer-public-source';
-import { socialNotImplemented } from './customer-social-stub';
+import { createSupabaseSocial } from './customer-supabase-social';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -100,14 +100,16 @@ export function createSupabaseCustomerRepository(
     now,
   };
 
+  const web = {
+    baseUrl:
+      opts.webBaseUrl === undefined ? (process.env.EXPO_PUBLIC_APP_URL ?? null) : opts.webBaseUrl,
+    fetch: opts.fetch ?? ((url) => fetch(url)),
+  };
+
   const publicSource = createPublicSource({
     hasSession: async () => (await sessionUser()).id !== null,
     rpc: reads,
-    web: {
-      baseUrl:
-        opts.webBaseUrl === undefined ? (process.env.EXPO_PUBLIC_APP_URL ?? null) : opts.webBaseUrl,
-      fetch: opts.fetch ?? ((url) => fetch(url)),
-    },
+    web,
     isSelf: async (s) => {
       // Thợ xem trang của chính mình: RLS cho thợ đọc `profiles` của mình (khách thường: 0 dòng).
       try {
@@ -117,6 +119,12 @@ export function createSupabaseCustomerRepository(
         return false;
       }
     },
+  });
+
+  const social = createSupabaseSocial({
+    call,
+    web,
+    mediaUrl: reads.mediaUrl,
   });
 
   const getMe = async (): Promise<CustomerResult<CustomerMe>> => {
@@ -132,7 +140,7 @@ export function createSupabaseCustomerRepository(
     call(fn, args, (d) => parseRpcResult(d, customerOkResultSchema, () => undefined));
 
   return {
-    ...socialNotImplemented,
+    ...social,
     async ensureProfile(input) {
       const v = customerEnsureProfileSchema.safeParse(input);
       if (!v.success) return validationOf(v.error);
@@ -190,7 +198,13 @@ export function createSupabaseCustomerRepository(
       return getMe();
     },
 
-    getPhotographerPage: publicSource.getPhotographerPage,
+    async getPhotographerPage(slug) {
+      const page = await publicSource.getPhotographerPage(slug);
+      if (!page.ok || (await sessionUser()).id === null) return page;
+      // Đã đăng nhập: tô tim theo `customer_get_saved_ids` (lỗi → coi như chưa lưu, không chặn trang).
+      const ids = await social.getSavedIds();
+      return { ok: true, value: { ...page.value, saved: ids.ok && ids.value.includes(page.value.slug) } };
+    },
 
     getSlots: publicSource.getSlots,
 
@@ -272,11 +286,13 @@ export function createSupabaseCustomerRepository(
     async getBooking(bookingId) {
       const v = bookingIdSchema.safeParse({ bookingId });
       if (!v.success) return { ok: false, error: 'NOT_FOUND' };
-      return call('customer_get_booking', { p_booking_id: bookingId }, (d) =>
-        parseRpcResult(d, customerGetBookingResultSchema, (r) =>
-          mapBooking(r, now().toISOString()),
-        ),
+      const r = await call('customer_get_booking', { p_booking_id: bookingId }, (d) =>
+        parseRpcResult(d, customerGetBookingResultSchema, (x) => mapBooking(x, now().toISOString())),
       );
+      // Chi tiết không có `canReview`: hỏi server (`review_eligible`) khi chưa đánh giá và buổi chụp đã qua.
+      if (!r.ok || r.value.review || Date.parse(r.value.endsAt) > Date.parse(r.value.serverNow)) return r;
+      const ctx = await social.getReviewContext(bookingId);
+      return ctx.ok && ctx.value.eligible ? { ok: true, value: { ...r.value, canReview: true } } : r;
     },
 
     async registerDevice(token, platform) {

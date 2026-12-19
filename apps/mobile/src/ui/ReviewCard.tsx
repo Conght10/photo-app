@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { toLocalDate } from '@/lib/datetime';
 import { Avatar } from './Avatar';
 import { customerStrings } from './customer-strings';
 import { StarIcon } from './icons';
@@ -12,8 +11,8 @@ const BODY_LINES = 6;
 type Props = {
   /** Tên rút gọn ("Lan P."). */
   authorName: string;
-  /** Thời điểm buổi chụp (ISO); chỉ hiện tháng/năm theo Asia/Ho_Chi_Minh. */
-  shotAt: string;
+  /** Tháng chụp `YYYY-MM` do server trả; vắng thì không hiện dòng tháng. */
+  shootMonth?: string | null | undefined;
   /** Số sao nguyên 1–5. */
   rating: number;
   body: string;
@@ -22,19 +21,19 @@ type Props = {
 };
 
 /** Thẻ đánh giá (docs/20 §2.33): avatar + tên + tháng chụp · sao · nội dung ≤ 6 dòng + "Xem thêm" · trả lời của thợ. */
-export function ReviewCard({ authorName, shotAt, rating, body, reply }: Props) {
+export function ReviewCard({ authorName, shootMonth, rating, body, reply }: Props) {
   const s = customerStrings.review;
   const solid = useReduceTransparency();
   const [expanded, setExpanded] = useState(false);
   const [truncated, setTruncated] = useState(false);
-  const [year, month] = toLocalDate(shotAt).split('-');
+  const [year, month] = (shootMonth ?? '').split('-');
   return (
     <View style={[solid ? surface.cardSolid : surface.card, styles.card]}>
       <View style={styles.header}>
         <Avatar name={authorName} size={32} />
         <View style={styles.headerText}>
           <Text style={text.rowPrimary}>{authorName}</Text>
-          <Text style={text.caption}>{s.shotMonth(Number(month), Number(year))}</Text>
+          {month && year ? <Text style={text.caption}>{s.shotMonth(Number(month), Number(year))}</Text> : null}
         </View>
       </View>
       <View

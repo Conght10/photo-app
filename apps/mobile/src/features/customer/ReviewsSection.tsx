@@ -36,7 +36,7 @@ export function ReviewsSection({ slug, name }: { slug: string; name: string }) {
             <RatingSummary score={visibleScore(state.data.rating)} count={state.data.rating.count} />
             <ReviewList
               items={state.data.items}
-              onReport={(r) => report.ask({ type: 'review', reviewId: r.id })}
+              onReport={(r) => r.id && report.ask({ type: 'review', reviewId: r.id })}
             />
             {state.data.rating.count > state.data.items.length ? (
               <Button

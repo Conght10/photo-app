@@ -29,6 +29,10 @@ export type CustomerError =
   | 'INVALID_TRANSITION'
   | 'RATE_LIMITED'
   | 'ALREADY_EXISTS'
+  /** Đánh giá (docs/28 §5.3): quá hạn viết/sửa; chưa đủ điều kiện (kèm `codes`); quá 200 thợ đã lưu. */
+  | 'WINDOW_CLOSED'
+  | 'NOT_ELIGIBLE'
+  | 'LIMIT_REACHED'
   | 'NETWORK';
 
 export type CustomerFailure = {
@@ -41,6 +45,8 @@ export type CustomerFailure = {
   existingBookingId?: string;
   /** Chỉ với RATE_LIMITED. */
   retryAfterSec?: number;
+  /** Chỉ với NOT_ELIGIBLE: mã lý do server (`ReviewIneligibleReason`). */
+  codes?: string[];
 };
 
 export type CustomerResult<T> = { ok: true; value: T } | ({ ok: false } & CustomerFailure);
@@ -227,8 +233,19 @@ export type CustomerBooking = {
   events: CustomerBookingEvent[];
   canReview: boolean;
   reviewed: boolean;
-  /** Khách đã bấm "Đã chụp xong" (customer_mark_shoot_happened); vắng/null = chưa. */
-  shootMarkedAt?: string | null;
+  /** Server cho phép bấm "Đã chụp xong" (`customer_get_booking.canMarkShoot`). */
+  canMarkShoot: boolean;
+  /** Đánh giá của khách cho lịch này; `canEdit` do server quyết (7 ngày, thợ chưa trả lời). */
+  review: BookingReview | null;
+};
+
+export type BookingReview = {
+  rating: number;
+  body: string | null;
+  status: 'published' | 'held' | 'hidden';
+  editableUntil: string;
+  ownerReplied: boolean;
+  canEdit: boolean;
 };
 
 // ---------------------------------------------------------------- repository

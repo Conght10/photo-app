@@ -3,7 +3,7 @@ import type { CustomerResult } from './customer-types';
 
 /**
  * Lưu thợ · đánh giá · báo cáo phía khách (docs/28 §2.10–2.11, §2.13, §5.3). Hình dạng bám sát RPC `customer_*` /
- * `public_get_reviews` (camelCase); định nghĩa cục bộ ở app cho tới khi `packages/shared` có schema tương ứng.
+ * `public_get_reviews` (camelCase). Quyền viết/sửa đánh giá do server quyết (app không tính cửa sổ thời gian).
  */
 
 export type ReviewRating = { score: number | null; count: number };
@@ -20,18 +20,18 @@ export type SavedPhotographer = {
   /** Giá gói rẻ nhất đang nhận (đồng); null = chưa có gói. */
   fromPriceVnd: number | null;
   rating: ReviewRating;
-  savedAt: string;
 };
 
 export type SavedPage = { items: SavedPhotographer[]; nextCursor: string | null };
 
 // ---------------------------------------------------------------- đánh giá (K2, K2b, K9)
 export type PublicReview = {
-  id: string;
-  /** Tên rút gọn ("Lan P."). */
-  authorName: string;
-  /** Thời điểm buổi chụp (ISO). */
-  shotAt: string;
+  /** `public_get_reviews` chưa trả id: vắng thì không báo cáo được đánh giá này. */
+  id: string | null;
+  /** Tên hiển thị do server chốt lúc viết (`author_display`, vd. "Lan P."). App không tự rút gọn. */
+  authorDisplay: string;
+  /** Tháng chụp `YYYY-MM` (server); null nếu không có. */
+  shootMonth: string | null;
   rating: number;
   body: string;
   reply: string | null;
@@ -40,25 +40,48 @@ export type PublicReview = {
 export type PublicReviewsPage = {
   items: PublicReview[];
   nextCursor: string | null;
-  /** `score` null khi < 3 đánh giá (docs/27). */
+  /** `score` chỉ có khi server trả `avg` (count >= 3, BR-67). */
   rating: ReviewRating;
 };
 
-/** Vì sao khách chưa viết được: UI chỉ hiện lý do, server quyết định (BR review). */
-export type ReviewIneligibleReason = 'not_completed' | 'window_closed';
+/** Vì sao khách chưa viết được (docs/28 §2.11): server quyết định, app chỉ ánh xạ ra câu tiếng Việt. */
+export const REVIEW_INELIGIBLE_REASONS = [
+  'NOT_COMPLETED',
+  'NOT_APP_BOOKING',
+  'SELF_REVIEW',
+  'NOT_CONFIRMED',
+  'WINDOW_CLOSED',
+  'ALREADY_REVIEWED',
+  'ACCOUNT_INACTIVE',
+  'RECENT_REVIEW',
+] as const;
+export type ReviewIneligibleReason = (typeof REVIEW_INELIGIBLE_REASONS)[number];
 
+/** Mã lạ từ server (thêm sau này) → null; UI dùng câu chung. */
+export const asIneligibleReason = (v: string | undefined | null): ReviewIneligibleReason | null =>
+  REVIEW_INELIGIBLE_REASONS.find((r) => r === v) ?? null;
+
+/** `customer_get_review_context` + thông tin lịch (từ `customer_get_booking`) để dựng tiêu đề K9. */
 export type ReviewContext = {
   bookingId: string;
   photographer: { slug: string; displayName: string };
   packageName: string;
-  /** Thời điểm buổi chụp (ISO). */
+  /** Giờ bắt đầu buổi chụp (ISO). */
   shotAt: string;
-  /** Hạn viết/sửa đánh giá (ISO). */
-  windowEndsAt: string;
   eligible: boolean;
-  ineligibleReason: ReviewIneligibleReason | null;
-  /** Đã có đánh giá: mở form ở chế độ sửa. */
-  existing: { id: string; rating: number; body: string; canEdit: boolean } | null;
+  reason: ReviewIneligibleReason | null;
+  /** Hạn viết (ISO) khi `eligible`. */
+  deadline: string | null;
+  /** Đã có đánh giá: form ở chế độ sửa; `canEdit` (7 ngày + thợ chưa trả lời) do server quyết. */
+  existing: {
+    id: string;
+    rating: number;
+    body: string;
+    status: 'published' | 'held' | 'hidden';
+    editableUntil: string;
+    canEdit: boolean;
+    ownerReplied: boolean;
+  } | null;
 };
 
 export type SubmitReviewInput = { bookingId: string; rating: number; body: string };
@@ -69,7 +92,21 @@ export type ReportTarget =
   | { type: 'photographer'; slug: string }
   | { type: 'review'; reviewId: string };
 
-export type ReportInput = { target: ReportTarget; reason: ReportReason; detail: string };
+/** Lý do báo cáo một đánh giá (`customer_report` kiểu `review`, docs/28 §2.13). */
+export const REVIEW_REPORT_REASONS = [
+  'fake_review',
+  'harassment',
+  'wrong_info',
+  'spam',
+  'inappropriate',
+  'coerced_review',
+  'other',
+] as const;
+export type ReviewReportReason = (typeof REVIEW_REPORT_REASONS)[number];
+
+export type ReportInput =
+  | { target: { type: 'photographer'; slug: string }; reason: ReportReason; detail: string }
+  | { target: { type: 'review'; reviewId: string }; reason: ReviewReportReason; detail: string };
 
 export interface CustomerSocialRepository {
   /** `customer_save_photographer(p_slug)` — idempotent. NOT_FOUND / FORBIDDEN (thợ tự lưu mình). */
@@ -79,7 +116,7 @@ export interface CustomerSocialRepository {
   /** `customer_list_saved(p_cursor, p_limit ≤ 20)`. */
   listSaved(input?: { cursor?: string | null; limit?: number }): Promise<CustomerResult<SavedPage>>;
 
-  /** `public_get_reviews(p_slug, p_cursor, p_limit)`. NOT_FOUND khi hồ sơ không còn. */
+  /** `public_get_reviews` (qua API web `GET /api/public/profile/:slug/reviews`). NOT_FOUND khi hồ sơ không còn. */
   getReviews(input: {
     slug: string;
     cursor?: string | null;
@@ -87,13 +124,13 @@ export interface CustomerSocialRepository {
   }): Promise<CustomerResult<PublicReviewsPage>>;
   /** `customer_get_review_context(p_booking_id)`. */
   getReviewContext(bookingId: string): Promise<CustomerResult<ReviewContext>>;
-  /** `customer_submit_review`. ALREADY_EXISTS khi đã đánh giá; INVALID_TRANSITION chưa đủ điều kiện. */
+  /** `customer_submit_review`. NOT_ELIGIBLE (`codes`), WINDOW_CLOSED, ALREADY_EXISTS, FORBIDDEN (tài khoản bị hạn chế). */
   submitReview(input: SubmitReviewInput): Promise<CustomerResult<{ reviewId: string }>>;
-  /** `customer_update_review`. FORBIDDEN (`detail: 'WINDOW_CLOSED'`) khi quá hạn sửa. */
+  /** `customer_update_review`. WINDOW_CLOSED khi quá 7 ngày / thợ đã trả lời / bị ẩn. */
   updateReview(input: UpdateReviewInput): Promise<CustomerResult<undefined>>;
-  /** `customer_mark_shoot_happened(p_booking_id)` — mở quyền viết đánh giá, không đổi `status`. */
-  markShootHappened(bookingId: string): Promise<CustomerResult<{ canReview: boolean }>>;
+  /** `customer_mark_shoot_happened(p_booking_id)` — mở quyền viết đánh giá, không đổi `status`. TOO_SOON (`retryAfterSec`), WINDOW_CLOSED. */
+  markShootHappened(bookingId: string): Promise<CustomerResult<{ reviewDeadline: string }>>;
 
-  /** `customer_report(p_target_type, p_target, p_reason, p_detail)`. RATE_LIMITED khi gửi quá nhiều. */
+  /** `customer_report(p_target_type, p_slug, p_target_id, p_reason, p_detail)`. RATE_LIMITED; ALREADY_EXISTS khi đã báo. */
   report(input: ReportInput): Promise<CustomerResult<undefined>>;
 }

@@ -9,14 +9,22 @@ import { verificationViewOf } from '@/data/verification-view';
 import { pickPhotos } from '@/features/portfolio/prepare-photo';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
-import { ContentStatusChip } from '@/ui/ContentStatusChip';
+import { ContentStatusChip, type ContentStatus } from '@/ui/ContentStatusChip';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { Screen } from '@/ui/Screen';
-import { Tag } from '@/ui/Tag';
 import { color, radius, spacing, text } from '@/ui/tokens';
 import { verificationStrings as s } from '@/features/settings/verification-strings';
 
-const initial: Verification = { id: null, status: 'not_started', rejectCode: null, declaredName: '', docFrontPath: null, selfiePath: null, verificationCode: null, codeExpiresAt: null, transferClaimedAt: null };
+/** Trạng thái màn → chip nội dung (docs/20 §2.42); mã hết hạn khi hồ sơ còn `draft` cũng hiện "Hồ sơ hết hạn". */
+const CHIP: Record<ReturnType<typeof verificationViewOf>['state'], ContentStatus> = {
+  unstarted: 'not_started', draft: 'draft', pending: 'pending', verified: 'verified', resubmit: 'resubmit', expired: 'expired',
+};
+
+/** Câu lỗi theo mã server (`codes[0]` / `detail`) → chuỗi; không có → câu chung. */
+const failText = (r: { error: string; detail?: string | undefined; codes?: string[] | undefined; }): string =>
+  r.detail === 'NOT_IMPLEMENTED' ? s.notImplemented : s.errors[r.codes?.[0] ?? r.detail ?? r.error] ?? s.failed;
+
+const initial: Verification = { id: null, status: 'not_started', rejectCode: null, declaredName: '', docFrontPath: null, selfiePath: null, verificationCode: null, codeExpiresAt: null, transferClaimed: false };
 
 export function VerificationScreen() {
   const profile = useProfile();
@@ -30,19 +38,20 @@ export function VerificationScreen() {
   useEffect(() => { void load(); }, []);
   const act = async (run: () => Promise<MediaResult<unknown>>) => {
     setBusy(true); const result = await run(); setBusy(false);
-    if (!result.ok) { Alert.alert(s.alertTitle, result.detail === 'NOT_IMPLEMENTED' ? s.notImplemented : s.failed); return false; }
+    if (!result.ok) { Alert.alert(s.alertTitle, failText(result)); return false; }
     await load(); return true;
   };
   const begin = async () => { if (await act(() => verificationRepo().start())) setStep(1); };
   const upload = async (kind: 'doc_front' | 'selfie') => {
     const [asset] = await pickPhotos({ multiple: false, limit: 1 }); const id = item.id;
     if (!asset || !id) return;
-    const result = await verificationRepo().uploadDocument(kind, asset.uri);
-    if (!result.ok) { Alert.alert(s.alertTitle, s.failed); return; }
+    setBusy(true); const result = await verificationRepo().uploadDocument(id, kind, asset); setBusy(false);
+    if (!result.ok) { Alert.alert(s.alertTitle, result.error === 'ALREADY_EXISTS' ? s.alreadyUploaded : failText(result)); return; }
     if (kind === 'doc_front') setDocUri(asset.uri); else setSelfieUri(asset.uri);
     await load();
   };
-  const expired = Boolean(item.codeExpiresAt && Date.parse(item.codeExpiresAt) <= Date.now());
+  // Server chỉ trả mã/hạn khi còn hiệu lực: draft mà không có hạn = mã đã hết.
+  const expired = item.status === 'draft' && (item.codeExpiresAt ? Date.parse(item.codeExpiresAt) <= Date.now() : true);
   const send = async () => { const id = item.id; if (!id) return; if (await act(() => verificationRepo().submit(id, name))) setStep(0); };
   const cancel = () => Alert.alert(s.exitTitle, s.exitBody, [
     { text: s.stay, style: 'cancel' },
@@ -53,9 +62,7 @@ export function VerificationScreen() {
   return <Screen back eyebrow={s.eyebrow} title={s.title} subtitle={s.intro}>
     {step === 0 ? <View style={styles.stack}>
       {item.status === 'not_started' ? <><Text style={text.sectionLabel}>{s.step(0)}</Text><ProgressBar variant="step" percent={33} accessibilityLabel={s.title} /></> : null}
-      {view.state === 'pending' || view.state === 'verified' || view.state === 'resubmit'
-        ? <ContentStatusChip status={view.state === 'verified' ? 'verified' : view.state === 'pending' ? 'pending' : 'resubmit'} />
-        : <Tag label={s.status[view.state]} />}
+      <ContentStatusChip status={expired ? 'expired' : CHIP[view.state]} />
       {item.status === 'pending' ? <Banner tone="info" text={s.pending} /> : null}
       {item.status === 'approved' ? <Banner tone="neutral" text={s.approved} /> : null}
       {item.status === 'rejected' ? <Banner tone="warning" text={s.rejected(item.rejectCode ? s.reasons[item.rejectCode] ?? s.unknownReason : s.unknownReason)} /> : null}
@@ -66,7 +73,7 @@ export function VerificationScreen() {
       {view.action && !(item.status === 'draft' && expired) && (item.status === 'draft' || Boolean(profile.bank)) ? <Button label={item.status === 'draft' ? s.continue : s.start} onPress={() => item.status === 'draft' ? setStep(item.docFrontPath ? 2 : 1) : void begin()} /> : null}
       {item.status === 'draft' && expired ? <Banner tone="danger" text={s.expiredCode} /> : null}
       {item.status === 'draft' && !expired && item.verificationCode ? <Banner tone="info" text={s.code(item.verificationCode) + '. ' + s.codeExpiry} /> : null}
-      {item.status === 'pending' && !item.transferClaimedAt ? <View style={styles.panel}><Text style={text.body}>{s.transferHint}</Text><Button label={s.transfer} variant="secondary" onPress={() => { const id = item.id; if (id) void act(() => verificationRepo().markTransfer(id)); }} /></View> : null}
+      {item.status === 'pending' && !item.transferClaimed ? <View style={styles.panel}><Text style={text.body}>{s.transferHint}</Text><Button label={s.transfer} variant="secondary" onPress={() => { const id = item.id; if (id) void act(() => verificationRepo().markTransfer(id)); }} /></View> : null}
       {item.status === 'draft' ? <Button label={s.cancel} variant="dangerText" onPress={cancel} /> : null}
     </View> : <View style={styles.stack}>
       <Text style={text.sectionLabel}>{s.step(step)}</Text>

@@ -1,10 +1,15 @@
 // UI: K11 — báo cáo (T7, Sheet). Mở từ K2 / K2b / K8; chưa đăng nhập → K4 reason=report.
 import { REPORT_REASONS, type ReportReason } from '@shotbook/shared';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { customerRepo } from '@/data/customer-repository';
-import type { ReportTarget } from '@/data/customer-social-types';
+import {
+  REVIEW_REPORT_REASONS,
+  type ReportInput,
+  type ReportTarget,
+  type ReviewReportReason,
+} from '@/data/customer-social-types';
 import { runGated } from '@/lib/sign-in-gate';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
@@ -31,12 +36,13 @@ export function ReportSheet({
   onClose: () => void;
 }) {
   const toast = useToast();
-  const [reason, setReason] = useState<ReportReason | null>(null);
+  const [reason, setReason] = useState<ReportReason | ReviewReportReason | null>(null);
   const [detail, setDetail] = useState('');
   const [reasonError, setReasonError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => setReason(null), [target?.type]);
   const close = () => {
     setReason(null);
     setDetail('');
@@ -50,7 +56,12 @@ export function ReportSheet({
     setReasonError(false);
     setError(null);
     setBusy(true);
-    const r = await customerRepo().report({ target, reason, detail: detail.trim() });
+    const input = {
+      target,
+      reason,
+      detail: detail.trim(),
+    } as ReportInput; // lý do chọn từ danh sách đúng loại đích (options bên dưới)
+    const r = await customerRepo().report(input);
     setBusy(false);
     if (!r.ok) return setError(reportErrorText(r));
     toast.show(s.sent);
@@ -64,14 +75,18 @@ export function ReportSheet({
           tone="info"
           text={target?.type === 'review' ? s.introReview : s.introPhotographer(targetName ?? '')}
         />
-        <Choice
+        <Choice<ReportReason | ReviewReportReason>
           label={s.reasonLabel}
           value={reason}
           onChange={(v) => {
             setReason(v);
             setReasonError(false);
           }}
-          options={REPORT_REASONS.map((value) => ({ value, label: s.reasons[value] }))}
+          options={
+            target?.type === 'review'
+              ? REVIEW_REPORT_REASONS.map((value) => ({ value, label: s.reviewReasons[value] }))
+              : REPORT_REASONS.map((value) => ({ value, label: s.reasons[value] }))
+          }
         />
         {reasonError ? <Banner tone="danger" text={s.reasonRequired} /> : null}
         <TextField

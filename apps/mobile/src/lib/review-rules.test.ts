@@ -1,11 +1,5 @@
 import type { CustomerBooking } from '@/data/customer-types';
-import {
-  canMarkShoot,
-  checkReview,
-  reviewEntry,
-  shortAuthorName,
-  visibleScore,
-} from './review-rules';
+import { checkReview, reviewEntry, visibleScore } from './review-rules';
 import { runGated } from './sign-in-gate';
 
 const b = (over: Partial<CustomerBooking>): CustomerBooking =>
@@ -15,11 +9,10 @@ const b = (over: Partial<CustomerBooking>): CustomerBooking =>
     endsAt: '2026-12-21T03:00:00.000Z',
     canReview: false,
     reviewed: false,
-    shootMarkedAt: null,
+    canMarkShoot: false,
+    review: null,
     ...over,
   }) as CustomerBooking;
-
-const AFTER = new Date('2026-12-22T00:00:00.000Z');
 
 describe('visibleScore', () => {
   it('hides the score under 3 reviews', () => {
@@ -29,16 +22,16 @@ describe('visibleScore', () => {
   });
 });
 
-describe('reviewEntry', () => {
-  it('offers "mark shoot" only after the shoot ended', () => {
-    expect(reviewEntry(b({}), new Date('2026-12-21T02:00:00.000Z'))).toBeNull();
-    expect(reviewEntry(b({}), AFTER)).toBe('mark_shoot');
-    expect(canMarkShoot(b({ status: 'awaiting_deposit' }), AFTER)).toBe(false);
+describe('reviewEntry (reads server flags only, no client-side window)', () => {
+  it('offers "mark shoot" only when the server says canMarkShoot', () => {
+    expect(reviewEntry(b({}))).toBeNull();
+    expect(reviewEntry(b({ canMarkShoot: true }))).toBe('mark_shoot');
   });
-  it('write once marked, edit once reviewed, nothing after the 30-day window', () => {
-    expect(reviewEntry(b({ canReview: true }), AFTER)).toBe('write');
-    expect(reviewEntry(b({ canReview: true, reviewed: true }), AFTER)).toBe('edit');
-    expect(reviewEntry(b({ canReview: true }), new Date('2027-03-01T00:00:00.000Z'))).toBeNull();
+  it('write when canReview, edit only while review.canEdit', () => {
+    expect(reviewEntry(b({ canReview: true }))).toBe('write');
+    const review = { rating: 5, body: null, status: 'published', editableUntil: 'x', ownerReplied: false } as const;
+    expect(reviewEntry(b({ reviewed: true, review: { ...review, canEdit: true } }))).toBe('edit');
+    expect(reviewEntry(b({ reviewed: true, review: { ...review, canEdit: false, ownerReplied: true } }))).toBeNull();
   });
 });
 
@@ -47,14 +40,6 @@ describe('checkReview', () => {
     expect(checkReview({ rating: null, body: '' })).toMatchObject({ ok: false, errors: { rating: true } });
     expect(checkReview({ rating: 5, body: 'x'.repeat(1001) })).toMatchObject({ ok: false, errors: { body: true } });
     expect(checkReview({ rating: 4, body: ' ổn ' })).toEqual({ ok: true, value: { rating: 4, body: 'ổn' } });
-  });
-});
-
-describe('shortAuthorName', () => {
-  it('shortens to given name + family initial', () => {
-    expect(shortAuthorName('Trần Thu Lan')).toBe('Lan T.');
-    expect(shortAuthorName('Lan')).toBe('Lan');
-    expect(shortAuthorName('')).toBe('');
   });
 });
 

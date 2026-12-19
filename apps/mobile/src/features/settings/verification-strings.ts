@@ -10,6 +10,13 @@ export const verificationStrings = {
   expiredCode: 'Mã xác minh đã hết hạn. Huỷ hồ sơ này và bắt đầu lại để nhận mã mới.', expired: 'Hồ sơ đã hết hạn. Bạn có thể bắt đầu lại.',
   revoked: 'Xác minh đã hết hiệu lực. Gửi hồ sơ mới để xác minh lại.', noBank: 'Thêm tài khoản nhận cọc trước nhé.',
   saved: 'Ảnh đã tải lên (bản mô phỏng).', failed: 'Chưa hoàn tất được. Thử lại nhé.', alertTitle: 'Thông báo',
+  alreadyUploaded: 'Ảnh này đã tải lên rồi. Muốn đổi ảnh, hãy huỷ hồ sơ đang làm và bắt đầu lại.',
+  errors: {
+    BANK_SET: 'Thêm tài khoản nhận cọc trước khi xác minh.', CODE_EXPIRED: 'Mã xác minh đã hết hạn. Huỷ hồ sơ rồi bắt đầu lại.',
+    FILE_FRONT: 'Chưa có ảnh giấy tờ. Tải ảnh rồi gửi lại.', FILE_SELFIE: 'Chưa có ảnh chân dung. Tải ảnh rồi gửi lại.',
+    LIMIT_REACHED: 'Bạn đã nộp 3 lần trong 7 ngày. Thử lại sau nhé.', ALREADY_EXISTS: 'Bạn đang có một hồ sơ xác minh rồi.',
+    FILE_TOO_LARGE: 'Ảnh quá lớn (tối đa 5 MB). Chọn ảnh khác nhé.', IMAGE_UNREADABLE: 'Không đọc được ảnh này. Chọn ảnh khác nhé.',
+  } as Record<string, string>,
   notImplemented: 'Tính năng sẽ sẵn sàng khi dịch vụ được kết nối.', exitTitle: 'Thoát xác minh?', exitBody: 'Ảnh và mã của hồ sơ đang làm sẽ hết hiệu lực.', stay: 'Ở lại', exit: 'Thoát', unknownReason: 'Thông tin chưa khớp',
   code: (code: string) => 'Mã xác minh: ' + code, codeExpiry: 'Mã có hiệu lực 24 giờ. Dùng trong ảnh selfie và nội dung chuyển khoản thử.',
   transferHint: 'Chỉ chuyển từ chính tài khoản nhận cọc. Đây là bước xác minh, không phải thanh toán booking.',
