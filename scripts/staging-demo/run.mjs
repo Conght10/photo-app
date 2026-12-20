@@ -74,7 +74,6 @@ async function api(method, path, body, extra = {}) {
 
 // ------------------------------------------------------------------ dữ liệu demo
 const BIO = 'Hồ sơ mẫu để thử nghiệm, không phải thợ thật.';
-const PW = (d) => d; // [weekday(0=CN), start, end]
 const WEEK = (wk, we) => [
   ...[1, 2, 3, 4, 5].flatMap((d) => wk.map(([s, e]) => [d, s, e])),
   ...we.flatMap(([s, e]) => [6, 0].map((d) => [d, s, e])),

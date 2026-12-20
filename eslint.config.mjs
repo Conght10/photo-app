@@ -68,4 +68,12 @@ export default tseslint.config(
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  {
+    // Script dòng lệnh chạy bằng Node (scripts/**): in tiến trình ra console là việc chính của chúng.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly', fetch: 'readonly', Buffer: 'readonly', URL: 'readonly' },
+    },
+    rules: { 'no-console': 'off' },
+  },
 );
