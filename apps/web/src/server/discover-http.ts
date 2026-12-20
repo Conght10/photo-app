@@ -34,6 +34,16 @@ export async function discoverRoute<T>(
   run: (deps: ReturnType<typeof publicDeps>, params: URLSearchParams) => Promise<ApiResult<T>>,
 ): Promise<Response> {
   if (!discoveryEnabled(process.env)) return respond(fail('NOT_FOUND'), request, 0);
+  return cachedPublicRoute(request, limits, sMaxAge, run);
+}
+
+/** Như `discoverRoute` nhưng KHÔNG sau cờ discovery (danh mục, ảnh mẫu của hồ sơ công khai). */
+export async function cachedPublicRoute<T>(
+  request: Request,
+  limits: RateLimitName[],
+  sMaxAge: number,
+  run: (deps: ReturnType<typeof publicDeps>, params: URLSearchParams) => Promise<ApiResult<T>>,
+): Promise<Response> {
   try {
     const deps = publicDeps();
     const ip = clientIp(request.headers);

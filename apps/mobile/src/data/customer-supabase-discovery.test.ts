@@ -187,8 +187,45 @@ describe('createSupabaseDiscovery › deletion + export (K10)', () => {
     const lim = setup({ customer_export_my_data: { ok: false, error: 'RATE_LIMITED', retryAfterSec: 3600 } });
     expect(await lim.repo.exportMyData()).toMatchObject({ ok: false, error: 'RATE_LIMITED', retryAfterSec: 3600 });
   });
-  it('catalog/media stay NOT_IMPLEMENTED (no app RPC)', async () => {
-    const { repo } = setup({});
-    expect(await repo.getCatalog()).toMatchObject({ ok: false, error: 'NOT_IMPLEMENTED' });
+  it('getCatalog goi /api/public/catalog (ca khi da dang nhap) va map photoUrl null', async () => {
+    const { repo, urls, calls } = setup(
+      {},
+      { session: true, web: { '/api/public/catalog': { regions: [{ id: 1, slug: 'ha-noi', name: 'Hà Nội' }], categories: [{ id: 2, slug: 'cap-doi', name: 'Cặp đôi', iconKey: null }], styles: [{ id: 3, slug: 'phim', name: 'Phim' }] } } },
+    );
+    const r = await repo.getCatalog();
+    expect(r).toEqual({ ok: true, value: { regions: [{ id: 1, name: 'Hà Nội' }], categories: [{ id: 2, slug: 'cap-doi', name: 'Cặp đôi', photoUrl: null }], styles: [{ id: 3, slug: 'phim', name: 'Phim' }] } });
+    expect(urls).toEqual(['https://app.test/api/public/catalog']);
+    expect(calls).toHaveLength(0);
+    expect(await setup({}).repo.getCatalog()).toMatchObject({ ok: false, error: 'NETWORK' });
+    expect(await setup({}, { web: { '/api/public/catalog': { regions: 'x' } } }).repo.getCatalog()).toMatchObject({ ok: false, error: 'NETWORK' });
+  });
+  const mediaWeb = {
+    '/media': { items: [{ id: MEDIA, url: 'https://cdn.test/a/w1080.webp', thumbUrl: 'https://cdn.test/a/w480.webp', categoryId: 2, width: 1000, height: 1500 }], nextCursor: 24 },
+    '/api/public/profile/nguyen-an': { kind: 'profile', profile: { categories: [{ id: 2, name: 'Cặp đôi' }, { id: 1, name: 'Chân dung' }] } },
+  };
+  it('getMedia map cursor/category, categories lay tu ho so va nho theo slug', async () => {
+    const { repo, urls } = setup({}, { web: mediaWeb });
+    const r = await repo.getMedia({ slug: 'nguyen-an', categoryId: 2, cursor: '24' });
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        items: [{ id: MEDIA, url: 'https://cdn.test/a/w1080.webp', thumbUrl: 'https://cdn.test/a/w480.webp', categoryId: 2, width: 1000, height: 1500 }],
+        nextCursor: '24',
+        categories: [{ id: 2, name: 'Cặp đôi' }, { id: 1, name: 'Chân dung' }],
+      },
+    });
+    expect(urls[0]).toBe('https://app.test/api/public/profile/nguyen-an/media?cursor=24&category=2');
+    await repo.getMedia({ slug: 'nguyen-an' });
+    expect(urls.filter((u) => u.endsWith('/profile/nguyen-an'))).toHaveLength(1);
+  });
+  it('getMedia: trang cuoi, slug/tham so sai, 404 va loi ho so khong chan anh', async () => {
+    const last = setup({}, { web: { '/media': { items: [], nextCursor: null } } });
+    expect(await last.repo.getMedia({ slug: 'nguyen-an' })).toEqual({ ok: true, value: { items: [], nextCursor: null, categories: [] } });
+    const { repo, urls } = setup({}, { web: mediaWeb });
+    expect(await repo.getMedia({ slug: 'Bad Slug' })).toMatchObject({ ok: false, error: 'NOT_FOUND' });
+    expect(await repo.getMedia({ slug: 'nguyen-an', cursor: 'abc' })).toMatchObject({ ok: false, error: 'VALIDATION' });
+    expect(await repo.getMedia({ slug: 'nguyen-an', limit: 25 })).toMatchObject({ ok: false, error: 'VALIDATION' });
+    expect(urls).toHaveLength(0);
+    expect(await setup({}).repo.getMedia({ slug: 'nguyen-an' })).toMatchObject({ ok: false });
   });
 });

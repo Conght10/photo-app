@@ -158,21 +158,37 @@ export async function getProfile(
 const publicMediaPageSchema = z.object({
   ok: z.literal(true),
   items: z.array(publicMediaSchema),
-  nextCursor: z.number().int().nonnegative().nullable(),
+  nextCursor: z.number().int().nonnegative().nullable().optional(),
 });
 
-export async function getPublicMedia(deps: PublicDeps, slug: string, cursor: number) {
-  if (!slugSchema.safeParse(slug).success || !Number.isInteger(cursor) || cursor < 0)
+export async function getPublicMedia(
+  deps: PublicDeps,
+  slug: string,
+  cursor: number,
+  categoryId: number | null = null,
+) {
+  if (
+    !slugSchema.safeParse(slug).success ||
+    !Number.isInteger(cursor) ||
+    cursor < 0 ||
+    (categoryId !== null && !(Number.isInteger(categoryId) && categoryId > 0 && categoryId < 32768))
+  )
     return fail('VALIDATION');
-  const raw = await deps.rpc('public_get_media', { p_slug: slug, p_cursor: cursor, p_limit: 24 });
+  const raw = await deps.rpc('public_get_media', {
+    p_slug: slug,
+    p_cursor: cursor,
+    p_limit: 24,
+    ...(categoryId !== null ? { p_category_id: categoryId } : {}),
+  });
   const parsed = publicMediaPageSchema.safeParse(raw);
   if (!parsed.success) return fail(rpcFailure(raw));
   return ok({
     items: parsed.data.items.map((media) => ({
       ...media,
       url: publicMediaUrl(deps.storagePublicUrl, media.id, pickDerivedWidth(1080)),
+      thumbUrl: publicMediaUrl(deps.storagePublicUrl, media.id, pickDerivedWidth(480)),
     })),
-    nextCursor: parsed.data.nextCursor,
+    nextCursor: parsed.data.nextCursor ?? null,
   });
 }
 

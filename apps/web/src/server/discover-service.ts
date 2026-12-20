@@ -137,6 +137,24 @@ export type DiscoverView = {
   error: boolean;
 };
 
+/** `GET /api/public/catalog`: vùng, thể loại, phong cách đang bật (`public_list_catalog`). Lỗi → INTERNAL. */
+const fullCatalogSchema = z.object({
+  ok: z.literal(true),
+  regions: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+  categories: z.array(
+    z.object({ id: z.number().int(), slug: z.string(), name: z.string(), iconKey: z.string().nullable().optional() }),
+  ),
+  styles: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+});
+
+export async function getPublicCatalog(deps: PublicDeps) {
+  const raw = await deps.rpc('public_list_catalog', {});
+  const parsed = fullCatalogSchema.safeParse(raw);
+  if (!parsed.success) return fail('INTERNAL');
+  const { regions, categories, styles } = parsed.data;
+  return ok({ regions, categories, styles });
+}
+
 export async function getDiscoverCatalog(deps: PublicDeps): Promise<DiscoverCatalog | null> {
   const parsed = catalogSchema.safeParse(await deps.rpc('public_list_catalog', {}));
   return parsed.success ? parsed.data : null;
