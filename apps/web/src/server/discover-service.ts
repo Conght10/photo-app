@@ -1,5 +1,8 @@
 import {
   discoveryBusyBatchResultSchema,
+  pickDerivedWidth,
+  publicMediaUrl,
+  type DiscoveryCard,
   discoveryHomeResultSchema,
   discoverySearchQuerySchema,
   discoverySearchResultSchema,
@@ -110,4 +113,67 @@ export async function busyBatch(
   });
   const parsed = discoveryBusyBatchResultSchema.safeParse(raw);
   return parsed.success ? ok(parsed.data) : fail(rpcFailure(raw));
+}
+
+// ---------------------------------------------------------------- trang /discover (docs/25 K1/K1a)
+const catalogSchema = z.object({
+  ok: z.literal(true),
+  regions: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+  categories: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+});
+export type DiscoverCatalog = z.infer<typeof catalogSchema>;
+
+/** Thẻ đã gắn URL ảnh bìa (bản w480) để trang chỉ việc hiển thị. */
+export type DiscoverCardView = DiscoveryCard & { coverUrl: string | null };
+export type DiscoverGroupView = { kind: 'weekend' | 'category'; name?: string; items: DiscoverCardView[] };
+export type DiscoverView = {
+  catalog: DiscoverCatalog | null;
+  /** `home` = chưa chọn khu vực/từ khoá → nhóm gợi ý; `search` = kết quả lọc. */
+  mode: 'home' | 'search';
+  groups: DiscoverGroupView[];
+  cards: DiscoverCardView[];
+  hasMore: boolean;
+  /** true khi RPC lỗi: trang hiện câu lỗi + "Thử lại", KHÔNG bịa danh sách. */
+  error: boolean;
+};
+
+export async function getDiscoverCatalog(deps: PublicDeps): Promise<DiscoverCatalog | null> {
+  const parsed = catalogSchema.safeParse(await deps.rpc('public_list_catalog', {}));
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Dữ liệu cho trang `/discover`: gọi thẳng các hàm service ở trên (cùng validate + RPC với route `/api/public/discover/*`).
+ * Lỗi bất kỳ → `error: true` với danh sách rỗng (không dữ liệu mẫu, CLAUDE.md §3).
+ */
+export async function loadDiscoverView(
+  deps: PublicDeps,
+  input: Record<string, string | undefined>,
+): Promise<DiscoverView> {
+  const withCover = (card: DiscoveryCard): DiscoverCardView => ({
+    ...card,
+    coverUrl: card.cover ? publicMediaUrl(deps.storagePublicUrl, card.cover.mediaId, pickDerivedWidth(480)) : null,
+  });
+  const empty: DiscoverView = { catalog: null, mode: 'home', groups: [], cards: [], hasMore: false, error: false };
+  try {
+    const catalog = await getDiscoverCatalog(deps);
+    const params = new URLSearchParams();
+    for (const key of ['q', 'region', 'cat', 'sort']) {
+      const v = input[key]?.trim();
+      if (v) params.set(key, v);
+    }
+    if (!params.has('q') && !params.has('region')) {
+      const home = await discoverHome(deps, new URLSearchParams());
+      if (!home.ok) return { ...empty, catalog, error: true };
+      const groups = home.data.groups
+        .map((g) => ({ kind: g.kind, ...(g.name ? { name: g.name } : {}), items: g.items.map(withCover) }))
+        .filter((g) => g.items.length > 0);
+      return { ...empty, catalog, groups, error: catalog === null };
+    }
+    const res = await searchPhotographers(deps, params);
+    if (!res.ok) return { ...empty, catalog, mode: 'search', error: true };
+    return { ...empty, catalog, mode: 'search', cards: res.data.items.map(withCover), hasMore: res.data.hasMore };
+  } catch {
+    return { ...empty, error: true };
+  }
 }

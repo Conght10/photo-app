@@ -4,7 +4,8 @@ import { formatIncludesLines, formatVnd, parseIncludes } from '@shotbook/shared'
 import { loadProfile, loadReviews } from '../../src/server/queries';
 import { profileStrings as s } from '../../src/strings/profile';
 import { ProfilePhoto } from '../../src/components/ProfilePhoto';
-import { formatShootMonth, ratingView } from '../../src/lib/rating';
+import { ReviewsSection } from '../../src/components/ReviewsSection';
+import { ratingView } from '../../src/lib/rating';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -228,39 +229,7 @@ export default async function PhotographerPage({ params }: Params) {
         </section>
 
         {reviews && reviews.items.length > 0 ? (
-          <section aria-labelledby="reviews-heading" className="mt-6 space-y-3 px-3">
-            <h2 id="reviews-heading" className="text-section-label">
-              {s.reviewsHeading}
-            </h2>
-            <ul className="space-y-3">
-              {reviews.items.map((review, index) => (
-                <li key={`${review.authorDisplay}-${index}`} className="card-soft p-4">
-                  <p className="text-sm font-medium text-neutral-600">
-                    <span className="font-bold text-neutral-900">{review.authorDisplay}</span>
-                    {formatShootMonth(review.shootMonth) ? (
-                      <> · {s.shootMonth(formatShootMonth(review.shootMonth) ?? '')}</>
-                    ) : null}
-                  </p>
-                  <p className="mt-1 font-bold tabular-nums" aria-label={`${review.rating} trên 5 sao`}>
-                    {'★'.repeat(review.rating)}
-                    <span aria-hidden="true" className="text-neutral-600">
-                      {'★'.repeat(5 - review.rating)}
-                    </span>
-                  </p>
-                  {review.body ? (
-                    <p className="mt-2 whitespace-pre-line text-base leading-[22px]">{review.body}</p>
-                  ) : null}
-                  {review.ownerReply ? (
-                    <div className="mt-3 rounded-xl bg-secondary p-3">
-                      <p className="text-xs font-bold text-neutral-600">{s.ownerReply}</p>
-                      <p className="mt-1 whitespace-pre-line text-sm font-medium">{review.ownerReply}</p>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm font-medium text-neutral-600">{s.reviewsNote}</p>
-          </section>
+          <ReviewsSection slug={slug} initialItems={reviews.items} initialCursor={reviews.nextCursor} />
         ) : null}
 
         <details className="card-soft mx-3 mt-6 p-4">

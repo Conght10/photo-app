@@ -33,5 +33,10 @@ export const profileStrings = {
   shootMonth: (month: string) => `Chụp tháng ${month}`,
   ownerReply: 'Thợ trả lời',
   reviewsNote: 'Chỉ khách đã chụp xong qua Shotbook mới viết được đánh giá.',
+  moreReviews: 'Xem thêm đánh giá',
+  reviewsLoading: 'Đang tải…',
+  reviewsRetry: 'Thử lại',
+  reviewsError: 'Chưa tải được thêm đánh giá. Kiểm tra kết nối rồi thử lại nhé.',
+  starsLabel: (n: number) => `${n} trên 5 sao`,
   backToProfile: 'Quay lại hồ sơ',
 } as const;

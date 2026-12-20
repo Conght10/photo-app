@@ -68,6 +68,9 @@ export const profileRpcSchema = z.object({
     timezone: z.string(),
     cancelPolicy: z.string().nullable(),
     acceptsDeposit: z.boolean(),
+    // Chờ backend (P6c): public_get_profile chưa trả; thiếu khoá = bản RPC cũ. Giờ giữ lịch + báo trước tối thiểu.
+    holdHours: z.number().int().optional(),
+    minNoticeHours: z.number().int().optional(),
     tagline: z.string().optional(),
     yearsExperience: z.number().int().optional(),
     verified: z.boolean().optional(),
@@ -179,6 +182,9 @@ const busyRpcSchema = z.object({
   timeZone: z.string(),
   bufferMin: z.number().int(),
   minNoticeHours: z.number().int(),
+  // Chờ backend (P6c): public_get_busy chưa trả holdHours/daysOff; thiếu khoá = bản RPC cũ.
+  holdHours: z.number().int().optional(),
+  daysOff: z.array(z.string()).optional(),
   rules: z.array(
     z.object({ weekday: z.number().int(), startTime: z.string(), endTime: z.string() }),
   ),
@@ -189,6 +195,11 @@ const busyRpcSchema = z.object({
 export type SlotsResult = {
   timeZone: string;
   packageId: string;
+  /** Giờ giữ lịch chờ cọc; thiếu = backend chưa trả (lấy từ hồ sơ nếu có). */
+  holdHours?: number;
+  minNoticeHours: number;
+  /** Ngày nghỉ (không làm việc / nghỉ cả ngày), khác ngày kín lịch; thiếu = backend chưa trả. */
+  daysOff?: string[];
   days: { date: LocalDate; slots: string[] }[];
 };
 
@@ -210,7 +221,15 @@ export async function getSlots(
   const from: LocalDate = diffDays(today, q.data.from) < 0 ? today : q.data.from;
   const last = addDays(today, MAX_DAYS_AHEAD);
   const to: LocalDate = diffDays(last, q.data.to) > 0 ? last : q.data.to;
-  if (diffDays(from, to) < 0) return ok({ timeZone: timezone, packageId: pkg.id, days: [] });
+  if (diffDays(from, to) < 0) {
+    return ok({
+      timeZone: timezone,
+      packageId: pkg.id,
+      ...(profile.data.profile.holdHours !== undefined ? { holdHours: profile.data.profile.holdHours } : {}),
+      minNoticeHours: profile.data.profile.minNoticeHours ?? 0,
+      days: [],
+    });
+  }
 
   const raw = await deps.rpc('public_get_busy', {
     p_slug: q.data.slug,
@@ -239,7 +258,15 @@ export async function getSlots(
     date,
     slots: slots[date] ?? [],
   }));
-  return ok({ timeZone: busy.data.timeZone, packageId: pkg.id, days });
+  const holdHours = busy.data.holdHours ?? profile.data.profile.holdHours;
+  return ok({
+    timeZone: busy.data.timeZone,
+    packageId: pkg.id,
+    ...(holdHours !== undefined ? { holdHours } : {}),
+    minNoticeHours: busy.data.minNoticeHours,
+    ...(busy.data.daysOff ? { daysOff: busy.data.daysOff } : {}),
+    days,
+  });
 }
 
 // ---------------------------------------------------------------- đặt lịch (W3, BF-02)
