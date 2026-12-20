@@ -32,6 +32,7 @@ export const paymentStrings = {
     awaiting_deposit: 'Vui lòng chuyển khoản tiền cọc để giữ lịch.',
     // Gói không cần cọc (BF-02): chờ thợ duyệt, khách chưa chuyển gì.
     pending_confirmation: 'Thợ sẽ xem và xác nhận lịch của bạn.',
+    pendingApproval: 'Thợ đang xem yêu cầu. Khi thợ xác nhận, trang này sẽ hiện thông tin chuyển cọc.',
     confirmed: 'Lịch đã được xác nhận.',
     expired: 'Hết thời gian giữ lịch. Nếu bạn đã chuyển khoản, hãy liên hệ thợ.',
     cancelled: 'Lịch đã bị huỷ.',

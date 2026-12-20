@@ -222,6 +222,7 @@ export default async function PhotographerPage({ params }: Params) {
                   ? `${s.deposit} ${item.depositPercent}% (${formatVnd(item.depositVnd)})`
                   : s.noDeposit}
               </p>
+              {item.requiresApproval ? <p className="text-sm font-medium text-neutral-600">{s.requiresApproval}</p> : null}
             </Link>
           ))}
         </section>

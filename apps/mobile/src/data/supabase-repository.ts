@@ -88,6 +88,7 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           appUrl: appUrl(),
           pushEnabled: countOf(devices) > 0,
         }),
+        discovery: { enabled: false, isListed: false, state: 'off', blockedReasons: [] },
         bookings: (must(bookings) as BookingRow[])
           .map(toOwnerBooking)
           .filter((b): b is OwnerBooking => b !== null),
@@ -224,6 +225,19 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         return { ok: false, error: 'NETWORK' };
       }
     },
+
+    async setTrustedDirect(enabled) {
+      try {
+        const session = await db.auth.getSession();
+        const uid = session.data.session?.user.id;
+        if (!uid) return { ok: false, error: 'NETWORK' };
+        const res = await db.from('profiles').update({ allow_trusted_direct: enabled }).eq('id', uid).select('id');
+        return res.error ? { ok: false, error: 'NETWORK' } : res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
+      } catch { return { ok: false, error: 'NETWORK' }; }
+    },
+    async getDiscoveryStatus() { return { ok: false, error: 'NETWORK' }; },
+    async setDiscovery() { return { ok: false, error: 'NETWORK' }; },
+    async approveBooking() { return { ok: false, error: 'NETWORK' }; },
 
     async archivePackage(id) {
       try {

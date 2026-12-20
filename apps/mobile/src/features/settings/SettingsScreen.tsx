@@ -7,6 +7,7 @@ import { ModeRow } from '@/features/customer/ModeRow';
 import { appUrl, customerModeEnabled } from '@/lib/env';
 import { formatHoldTime, DEFAULT_HOLD_HOURS } from '@/lib/datetime';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
+import { ChecklistRow } from '@/ui/ChecklistRow';
 import { ListGroup, ListRow } from '@/ui/ListRow';
 import { Screen } from '@/ui/Screen';
 import { useToast } from '@/ui/Toast';
@@ -46,6 +47,7 @@ export function SettingsScreen() {
         <ListRow label={rv.title} onPress={() => router.push('/owner-reviews')} />
       </ListGroup>
       <ListGroup title={s.groupBookingPage}>
+        <ChecklistRow label={s.discovery} done={false} onPress={() => router.push('/discovery')} />
         <ListRow label={s.share} onPress={() => router.push('/share')} />
         <ListRow
           label={slugStrings.rowLabel}
@@ -55,6 +57,7 @@ export function SettingsScreen() {
         <ListRow label={s.packages} onPress={() => router.push('/owner-packages')} />
         <ListRow label={s.availability} onPress={() => router.push('/owner-availability')} />
         <ListRow label={s.bookingRules} value={s.bookingRulesValue(formatHoldTime(DEFAULT_HOLD_HOURS))} />
+        <ListRow label={s.trustedDirect} value={s.trustedDirectHint} switchValue={profile.allowTrustedDirect !== false} onSwitchChange={(enabled) => void ownerStore.setTrustedDirect(enabled).then((r) => { if (!r.ok) toast.show(s.notifyPrefError); })} />
       </ListGroup>
       <ListGroup title={s.groupMoney}>
         <ListRow

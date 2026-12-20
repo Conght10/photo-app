@@ -12,7 +12,7 @@ import { BookingForm } from './BookingForm';
 export type BookingFlowProps = {
   slug: string;
   packageId: string;
-  pkg: { name: string; durationMin: number; priceVnd: number; depositVnd: number };
+  pkg: { name: string; durationMin: number; priceVnd: number; depositVnd: number; requiresApproval?: boolean };
   days: { date: LocalDate; slots: string[] }[];
   turnstile: { siteKey: string; nonce: string };
 };

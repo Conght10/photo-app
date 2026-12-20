@@ -95,6 +95,7 @@ export const profileRpcSchema = z.object({
       durationMin: z.number().int(),
       depositPercent: z.number().int(),
       depositVnd: z.number().int(),
+      requiresApproval: z.boolean().optional(),
       // Thêm ở bước B (docs/28 §2.5): đọc bằng parseIncludes; thiếu khoá = gói chưa ghi "gồm gì".
       includes: z.unknown().optional(),
     }),

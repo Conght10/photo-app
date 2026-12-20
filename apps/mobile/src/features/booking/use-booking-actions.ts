@@ -111,8 +111,21 @@ export function useBookingActions(booking: OwnerBooking, appUrl: string, whenAbs
         setDepositOpen(true);
         return;
       case 'approve':
-        if (await change('confirmed')) toast.show(s.done.approved);
+      {
+        setBusy(true);
+        setError(null);
+        const approved = await ownerStore.approveBooking(booking.id);
+        setBusy(false);
+        if (!approved.ok) { setError(commonStrings.repoErrors[approved.error]); return; }
+        // A7: lịch web cần gửi lại link /b/<token> (token cũ) để khách chuyển cọc; lịch app khách tự thấy trong app.
+        if (booking.source === 'web' && booking.depositVnd > 0) {
+          toast.show(s.approvedLinkToast);
+          try { await Share.share({ message: `${appUrl}/b/${booking.publicToken}` }); } catch { /* share sheet closed */ }
+        } else {
+          toast.show(s.done.approved);
+        }
         return;
+      }
       case 'complete':
         if (await change('completed')) toast.show(s.done.completed);
         return;

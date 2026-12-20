@@ -8,6 +8,7 @@ import {
 import { formatDuration } from '@/lib/datetime';
 import { LivePreview } from '@/ui/LivePreview';
 import { PackageCard } from '@/ui/PackageCard';
+import { Body } from '@/ui/Text';
 import { ownerSettingsStrings as s } from './owner-strings';
 import type { PackageFields } from './owner-validation';
 
@@ -49,6 +50,7 @@ export function PackagePreview({ fields }: { fields: PackageFields }) {
         depositLabel={deposit}
         selectLabel={s.previewSelect}
       />
+      {fields.requiresApproval && percent !== 0 ? <Body muted>{s.approvalPreview}</Body> : null}
     </LivePreview>
   );
 }

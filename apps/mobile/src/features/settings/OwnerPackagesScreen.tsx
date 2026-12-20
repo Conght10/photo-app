@@ -34,6 +34,7 @@ const blank: PackageFields = {
   extras: '',
   description: '',
   active: true,
+  requiresApproval: false,
 };
 const digits = (value: string) => value.replace(/\D/g, '');
 const asInt = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
@@ -90,6 +91,7 @@ export function OwnerPackagesScreen() {
             extras: (item.includes?.extras ?? []).join('\n'),
             description: item.description ?? '',
             active: item.active !== false,
+            requiresApproval: item.requiresApproval === true,
           }
         : blank,
     );

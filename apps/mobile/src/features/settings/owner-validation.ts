@@ -22,6 +22,7 @@ export type PackageFields = {
   /** "Mô tả cho khách" (tuỳ chọn, ≤ 500 ký tự) và công tắc "Đang nhận đặt" (thiếu = bật). */
   description?: string;
   active?: boolean;
+  requiresApproval?: boolean;
 };
 export type PackageErrors = Partial<Record<keyof PackageFields, string>>;
 
@@ -87,6 +88,7 @@ export function validatePackage(fields: PackageFields) {
           includes,
           description,
           active: fields.active ?? true,
+          requiresApproval: depositPercent > 0 && (fields.requiresApproval ?? false),
         },
       };
 }

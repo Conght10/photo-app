@@ -16,6 +16,7 @@ export type OwnerProfile = {
   /** Tuỳ chọn push (docs/28 §2.16): nhắc lịch ngày mai, có đánh giá mới. Mặc định bật. */
   notifyTomorrow: boolean;
   notifyNewReviews: boolean;
+  allowTrustedDirect?: boolean;
 };
 
 export type OwnerClient = { id: string; name: string; phone: string; privateNote: string | null };
@@ -32,6 +33,7 @@ export type OwnerPackage = {
   description?: string;
   /** Đang nhận đặt (packages.active); thiếu = true. false = khách không thấy gói. */
   active?: boolean;
+  requiresApproval?: boolean;
 };
 
 /** Thể loại chụp (`shoot_categories`, chỉ hàng active). */
@@ -45,6 +47,7 @@ export type OwnerData = {
   bookings: OwnerBooking[];
   clients: OwnerClient[];
   packages: OwnerPackage[];
+  discovery: { enabled: boolean; isListed: boolean; state: 'live' | 'paused' | 'off' | 'suspended'; blockedReasons: string[] };
   availability: AvailabilityRule[];
   /** Ngày nghỉ (LocalDate "YYYY-MM-DD"). */
   timeOffDays: Set<string>;
@@ -80,6 +83,7 @@ export type PackageInput = {
   includes?: PackageIncludes;
   description?: string;
   active?: boolean;
+  requiresApproval?: boolean;
 };
 
 export type ClientUpdateInput = { id: string; name: string; phone: string; note: string | null };
@@ -103,6 +107,10 @@ export interface OwnerRepository {
   listCategories(): Promise<Result<ShootCategory[]>>;
   /** Bật/tắt push nhắc ngày mai / đánh giá mới (ghi thẳng cột profiles.notify_*, docs/28 §2.16). */
   setNotifyPrefs(prefs: { notifyTomorrow?: boolean; notifyNewReviews?: boolean }): Promise<Result>;
+  setTrustedDirect(enabled: boolean): Promise<Result>;
+  getDiscoveryStatus(): Promise<Result<OwnerData['discovery']>>;
+  setDiscovery(enabled: boolean): Promise<Result<OwnerData['discovery']>>;
+  approveBooking(id: string): Promise<Result>;
   /** Ẩn gói (active=false); booking cũ giữ nguyên snapshot tên/giá. */
   archivePackage(id: string): Promise<Result>;
   /** Thay toàn bộ giờ rảnh theo tuần. Mỗi ngày tối đa vài khoảng, end > start, không chồng nhau. */

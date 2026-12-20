@@ -39,6 +39,7 @@ export function toOwnerBooking(r: BookingRow): OwnerBooking | null {
     paidVnd: paidVnd(r.payments),
     depositCode: r.deposit_code,
     publicToken: r.public_token,
+    source: r.source === 'web' ? 'web' : r.source === 'app' ? 'app' : 'manual',
     status: r.status,
     holdExpiresAt: r.hold_expires_at,
     claimedPaidAt: r.client_claimed_paid_at,
@@ -67,6 +68,7 @@ export function toOwnerProfile(
     plan: r.plan === 'pro' ? 'pro' : 'free',
     notifyTomorrow: r.notify_tomorrow,
     notifyNewReviews: r.notify_new_reviews,
+    allowTrustedDirect: r.allow_trusted_direct ?? true,
   };
 }
 

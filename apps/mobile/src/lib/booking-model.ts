@@ -17,6 +17,7 @@ export type OwnerBooking = {
   depositCode: string;
   /** Token trang khách /b/<token> — chủ lịch được xem để gửi lại link (BF-04). */
   publicToken: string;
+  source?: 'web' | 'app' | 'manual';
   status: BookingStatus;
   holdExpiresAt: string | null;
   claimedPaidAt: string | null;

@@ -25,7 +25,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
   const { token } = await params;
   const booking = await loadBooking(token);
   const d = booking.details;
-  const payment = d?.payment ?? null;
+  const payment = booking.status === 'awaiting_deposit' ? d?.payment ?? null : null;
   const claimed = d?.clientClaimedPaid ?? false;
   const statusText =
     booking.status === 'awaiting_deposit' && claimed
@@ -64,7 +64,9 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
 
           {/* Không bao giờ nói "đã thanh toán" trước khi thợ xác nhận (CLAUDE.md §3). */}
           <p className="text-sm font-medium text-neutral-600" aria-live="polite">
-            {statusText}
+            {booking.status === 'pending_confirmation' && (d?.depositVnd ?? 0) > 0
+              ? s.status.pendingApproval
+              : statusText}
           </p>
 
           {payment && d && qrSvg ? (
