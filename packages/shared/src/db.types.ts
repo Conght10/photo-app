@@ -329,14 +329,14 @@ isOneToOne: false
                   ]
                 },"packages": {
                   Row: {
-                    "active": boolean,"category_id": number | null,"created_at": string,"delivery_days": number | null,"deposit_percent": number,"description": string | null,"duration_min": number,"extras": (string)[],"id": string,"inclusions_complete": boolean | null,"location_count": number | null,"name": string,"owner_id": string,"photo_count": number | null,"price_vnd": number,"sort_order": number,"updated_at": string
+                    "active": boolean,"category_id": number | null,"created_at": string,"delivery_days": number | null,"deposit_percent": number,"description": string | null,"duration_min": number,"extras": (string)[],"id": string,"inclusions_complete": boolean | null,"location_count": number | null,"name": string,"owner_id": string,"photo_count": number | null,"price_vnd": number,"requires_approval": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min": number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name": string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd": number,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min": number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name": string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd": number,"requires_approval"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min"?: number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name"?: string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd"?: number,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"category_id"?: number | null,"created_at"?: string,"delivery_days"?: number | null,"deposit_percent"?: number,"description"?: string | null,"duration_min"?: number,"extras"?: (string)[],"id"?: string,"inclusions_complete"?: never,"location_count"?: number | null,"name"?: string,"owner_id"?: string,"photo_count"?: number | null,"price_vnd"?: number,"requires_approval"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {

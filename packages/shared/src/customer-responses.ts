@@ -247,6 +247,8 @@ export const customerPhotographerPageResultSchema = z.union([
         depositPercent: z.number().int(),
         depositVnd: z.number().int(),
         includes: z.unknown().optional(),
+        // Bước L (BR-80): true chỉ khi gói bật duyệt tay và cọc > 0.
+        requiresApproval: z.boolean().optional(),
       }),
     ),
   }),

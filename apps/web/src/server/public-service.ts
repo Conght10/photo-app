@@ -97,6 +97,8 @@ export const profileRpcSchema = z.object({
       depositVnd: z.number().int(),
       // Thêm ở bước B (docs/28 §2.5): đọc bằng parseIncludes; thiếu khoá = gói chưa ghi "gồm gì".
       includes: z.unknown().optional(),
+      // Bước L (BR-80): true chỉ khi gói bật duyệt tay và cọc > 0; thiếu khoá = bản cũ.
+      requiresApproval: z.boolean().optional(),
     }),
   ),
   portfolio: z.array(publicMediaSchema).optional(),
