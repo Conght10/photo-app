@@ -8,16 +8,18 @@ import {
   discoveryHomeResultSchema,
   discoverySearchResultSchema,
   epochToLocalDate,
+  slugSchema,
   type Database,
   type DiscoveryBusyBatchResult,
   type LocalDate,
 } from '@shotbook/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { NETWORK, parseRpcResult } from './customer-mappers';
 import { get, type PublicApi } from './customer-public-web';
 import type {
   CustomerDiscoveryRepository,
   DiscoveryCard,
+  MediaPage,
   SearchCursor,
   SearchRequest,
 } from './customer-discovery-types';
@@ -46,17 +48,60 @@ const TZ = 'Asia/Ho_Chi_Minh';
 const BUSY_DAYS = 7;
 const BUSY_BATCH_MAX = 20;
 const invalid: CustomerResult<never> = { ok: false, error: 'VALIDATION' };
+const MEDIA_PAGE_MAX = 24;
+
+/** `GET /api/public/catalog` (cùng `public_list_catalog`; RPC chỉ cấp service_role nên cả guest lẫn đã đăng nhập đi qua web). */
+const catalogBody = z.object({
+  regions: z.array(z.object({ id: z.number().int(), name: z.string() })),
+  categories: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+  styles: z.array(z.object({ id: z.number().int(), slug: z.string(), name: z.string() })),
+});
+/** `GET /api/public/profile/:slug/media`. */
+const mediaBody = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      url: z.string(),
+      thumbUrl: z.string(),
+      categoryId: z.number().int().nullable().optional(),
+      width: z.number().int().nullable().optional(),
+      height: z.number().int().nullable().optional(),
+    }),
+  ),
+  nextCursor: z.number().int().nonnegative().nullable().optional(),
+});
+const profileCategoriesBody = z.union([
+  z.object({ kind: z.literal('redirect') }),
+  z.object({
+    kind: z.literal('profile'),
+    profile: z.object({
+      categories: z.array(z.object({ id: z.number().int(), name: z.string() })).optional(),
+    }),
+  }),
+]);
 
 type ServerCard = z.infer<typeof discoverySearchResultSchema>['items'][number];
 
 /**
  * Khám phá · xoá/xuất dữ liệu qua RPC `customer_*` (migration 20261220000002/06). `freeDates` = ngày CÓ giờ trống thật
  * trong 7 ngày tới, tính bằng `computeSlots` trên `customer_get_busy_batch` (BR-02), không tin `nextFreeDate`.
- * `getCatalog`/`getMedia` chưa có RPC cho app (chỉ `service_role`/Route web) → `NOT_IMPLEMENTED` đến khi web có route.
+ * `getCatalog`/`getMedia`: RPC `public_*` chỉ cấp `service_role` và chưa có `customer_*` tương đương → mọi khách (cả đã đăng nhập)
+ * gọi route web `/api/public/catalog` và `/api/public/profile/:slug/media` (cursor = vị trí bắt đầu, dạng chuỗi).
  */
 export function createSupabaseDiscovery(d: DiscoveryDeps): CustomerDiscoveryRepository {
-  const notImplemented = <T>(): Promise<CustomerResult<T>> =>
-    Promise.resolve({ ok: false, error: 'NOT_IMPLEMENTED' });
+  /** Thể loại của thợ (chip lọc ảnh): lấy từ hồ sơ công khai, nhớ theo slug để đổi bộ lọc không gọi lại. */
+  const categoriesCache = new Map<string, MediaPage['categories']>();
+  async function photographerCategories(slug: string): Promise<MediaPage['categories']> {
+    const hit = categoriesCache.get(slug);
+    if (hit) return hit;
+    const raw = await get(d.web, `/api/public/profile/${encodeURIComponent(slug)}`);
+    if (!raw.ok) return [];
+    const p = profileCategoriesBody.safeParse(raw.value);
+    if (!p.success || p.data.kind !== 'profile') return [];
+    const list = (p.data.profile.categories ?? []).map((c) => ({ id: c.id, name: c.name }));
+    categoriesCache.set(slug, list);
+    return list;
+  }
 
   async function rawBusy(
     slugs: string[],
@@ -167,8 +212,53 @@ export function createSupabaseDiscovery(d: DiscoveryDeps): CustomerDiscoveryRepo
   });
 
   return {
-    getCatalog: () => notImplemented(),
-    getMedia: () => notImplemented(),
+    async getCatalog() {
+      const raw = await get(d.web, '/api/public/catalog');
+      if (!raw.ok) return raw;
+      const p = catalogBody.safeParse(raw.value);
+      if (!p.success) return NETWORK;
+      return {
+        ok: true,
+        value: {
+          regions: p.data.regions,
+          categories: p.data.categories.map((c) => ({ ...c, photoUrl: null })),
+          styles: p.data.styles,
+        },
+      };
+    },
+
+    async getMedia({ slug, categoryId, cursor, limit = MEDIA_PAGE_MAX }) {
+      if (!slugSchema.safeParse(slug).success) return { ok: false, error: 'NOT_FOUND' };
+      const start = cursor ? Number(cursor) : 0;
+      if (!Number.isInteger(start) || start < 0) return invalid;
+      if (!Number.isInteger(limit) || limit < 1 || limit > MEDIA_PAGE_MAX) return invalid;
+      const qs = new URLSearchParams();
+      if (start > 0) qs.set('cursor', String(start));
+      if (categoryId) qs.set('category', String(categoryId));
+      const q = qs.toString();
+      const [raw, categories] = await Promise.all([
+        get(d.web, `/api/public/profile/${encodeURIComponent(slug)}/media${q ? `?${q}` : ''}`),
+        photographerCategories(slug),
+      ]);
+      if (!raw.ok) return raw;
+      const p = mediaBody.safeParse(raw.value);
+      if (!p.success) return NETWORK;
+      return {
+        ok: true,
+        value: {
+          items: p.data.items.map((m) => ({
+            id: m.id,
+            url: m.url,
+            thumbUrl: m.thumbUrl,
+            categoryId: m.categoryId ?? null,
+            width: m.width ?? null,
+            height: m.height ?? null,
+          })),
+          nextCursor: p.data.nextCursor == null ? null : String(p.data.nextCursor),
+          categories,
+        },
+      };
+    },
 
     async searchPhotographers(request) {
       const p = searchParams(request);
