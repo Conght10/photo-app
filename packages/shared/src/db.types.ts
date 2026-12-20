@@ -71,6 +71,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"availability_days": {
+                  Row: {
+                    "day": string,"first_free_at": string,"max_free_block_min": number,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"first_free_at": string,"max_free_block_min": number,"owner_id": string
+                  }
+                  Update: {
+                    "day"?: string,"first_free_at"?: string,"max_free_block_min"?: number,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "availability_days_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"availability_dirty": {
+                  Row: {
+                    "marked_at": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "marked_at"?: string,"owner_id": string
+                  }
+                  Update: {
+                    "marked_at"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "availability_dirty_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"availability_rules": {
                   Row: {
                     "end_time": string,"id": string,"owner_id": string,"start_time": string,"weekday": number
@@ -869,6 +909,9 @@ isOneToOne: false
 "customer_create_booking":
 { Args: { "p_client_request_id"?: string,"p_contact": Json,"p_entry"?: string,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_starts_at": string }; Returns: Json
                            },
+"customer_discover_home":
+{ Args: { "p_region_id"?: number }; Returns: Json
+                           },
 "customer_ensure_profile":
 { Args: { "p_device_hash"?: string,"p_display_name": string,"p_phone": string,"p_terms_version": string }; Returns: Json
                            },
@@ -880,6 +923,9 @@ isOneToOne: false
                            },
 "customer_get_booking_payment":
 { Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_get_busy_batch":
+{ Args: { "p_from": string,"p_slugs": (string)[],"p_to": string }; Returns: Json
                            },
 "customer_get_deletion_preview":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -925,6 +971,9 @@ isOneToOne: false
                            },
 "customer_save_photographer":
 { Args: { "p_slug": string }; Returns: Json
+                           },
+"customer_search_photographers":
+{ Args: { "p_budget_max"?: number,"p_budget_min"?: number,"p_category_ids"?: (number)[],"p_cursor"?: Json,"p_date"?: string,"p_limit"?: number,"p_query"?: string,"p_region_id"?: number,"p_sort"?: string,"p_with_count"?: boolean }; Returns: Json
                            },
 "customer_submit_review":
 { Args: { "p_author_display"?: string,"p_body"?: string,"p_booking_id": string,"p_rating": number }; Returns: Json
@@ -982,6 +1031,14 @@ isOneToOne: false
                            },
 "internal_delete_customer":
 { Args: { "p_actor": string,"p_actor_id": string,"p_keep_reviews": boolean,"p_reason": string,"p_uid": string }; Returns: undefined
+                           },
+"internal_discover_candidates":
+{ Args: { "p_bmax": number,"p_bmin": number,"p_cats": (number)[],"p_date": string,"p_like": string,"p_region": number,"p_seed": string,"p_sort": string }; Returns: {
+              "h": string,"k1": number,"kd": string,"owner_id": string,"price": number
+            }[]
+                           },
+"internal_discovery_item":
+{ Args: { "p_owner": string }; Returns: Json
                            },
 "internal_edge_post":
 { Args: { "p_secret_name": string,"p_url_name": string }; Returns: boolean
@@ -1064,6 +1121,9 @@ isOneToOne: false
 "is_public_source":
 { Args: { "p_source": string }; Returns: boolean
                            },
+"mark_availability_dirty":
+{ Args: { "p_owner": string }; Returns: undefined
+                           },
 "owner_appeal_action":
 { Args: { "p_action_id": number,"p_body": string }; Returns: Json
                            },
@@ -1102,6 +1162,9 @@ isOneToOne: false
                            },
 "owner_get_booking_trust":
 { Args: { "p_booking_ids": (string)[] }; Returns: Json
+                           },
+"owner_get_discovery_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "owner_get_verification":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1151,6 +1214,9 @@ isOneToOne: false
 "owner_set_cover":
 { Args: { "p_media_id": string }; Returns: Json
                            },
+"owner_set_discovery":
+{ Args: { "p_enabled": boolean }; Returns: Json
+                           },
 "owner_set_media_hidden":
 { Args: { "p_hidden": boolean,"p_media_id": string }; Returns: Json
                            },
@@ -1181,11 +1247,17 @@ isOneToOne: false
 "public_create_booking":
 { Args: { "p_client": Json,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_starts_at": string }; Returns: Json
                            },
+"public_discover_home":
+{ Args: { "p_region_id"?: number }; Returns: Json
+                           },
 "public_get_booking":
 { Args: { "p_token": string }; Returns: Json
                            },
 "public_get_busy":
 { Args: { "p_from": string,"p_slug": string,"p_to": string }; Returns: Json
+                           },
+"public_get_busy_batch":
+{ Args: { "p_from": string,"p_slugs": (string)[],"p_to": string }; Returns: Json
                            },
 "public_get_media":
 { Args: { "p_category_id"?: number,"p_cursor"?: number,"p_limit"?: number,"p_slug": string }; Returns: Json
@@ -1204,6 +1276,9 @@ isOneToOne: false
                            },
 "public_report_profile":
 { Args: { "p_contact": string,"p_detail": string,"p_reason": string,"p_slug": string }; Returns: Json
+                           },
+"public_search_photographers":
+{ Args: { "p_budget_max"?: number,"p_budget_min"?: number,"p_category_ids"?: (number)[],"p_cursor"?: Json,"p_date"?: string,"p_limit"?: number,"p_query"?: string,"p_region_id"?: number,"p_sort"?: string,"p_with_count"?: boolean }; Returns: Json
                            },
 "recently_authenticated":
 { Args: { "p_minutes"?: number }; Returns: boolean
@@ -1302,6 +1377,18 @@ isOneToOne: false
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
 "system_recompute_ratings":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_refresh_availability":
+{ Args: { "p_owner": string }; Returns: number
+                           },
+"system_refresh_dirty_availability":
+{ Args: { "p_limit"?: number }; Returns: number
+                           },
+"system_refresh_listed_availability":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_refresh_listings":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_scan_review_risk":

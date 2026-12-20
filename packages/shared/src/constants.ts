@@ -45,3 +45,13 @@ export const CUSTOMER_REPORT_DAILY_LIMIT = 10;
 export const CUSTOMER_REVIEW_DAILY_LIMIT = 10;
 /** Xác minh tài khoản nhận cọc: thời hạn xác minh lại sau khi đổi tên chủ tài khoản (ngày). */
 export const VERIFICATION_RECHECK_DAYS = 14;
+
+/** Khám phá (docs/28 §4.2, BR-74): phiên bản cách xếp hạng; khớp khoá `rankingVersion` do `public_search_photographers` trả về. */
+export const RANKING_VERSION = 'a6-v1';
+/** Điều khoản hai phía hiện hành: `profiles.terms_version >= ` giá trị này mới đạt `TERMS_ACCEPTED` (docs/28 §2.6.1; khớp `discovery_blockers`). */
+export const TERMS_TWO_SIDED_VERSION = '2026-12';
+/** Khám phá: trần phân trang (10 trang × 20 = 200) và trần tổng số (docs/28 §4.2, §4.6). */
+export const DISCOVERY_MAX_PAGES = 10;
+export const DISCOVERY_COUNT_CAP = 200;
+/** Khám phá: số ảnh mẫu tối thiểu (không tính bìa) để được hiện (docs/28 §2.6.1). */
+export const DISCOVERY_MIN_SAMPLES = 6;
