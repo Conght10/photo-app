@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "shotbook-web",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "shotbook-web" }],
+  // Biến KHÔNG bí mật, đọc lúc chạy. NEXT_PUBLIC_* được nhúng lúc BUILD (xem DEPLOY.md), giá trị ở đây chỉ để đồng bộ.
+  // Bí mật (SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY, RATE_LIMIT_HMAC_KEY) đặt bằng `wrangler secret put`.
+  "vars": {
+    "SUPABASE_URL": "https://lqvkwiitnlbqdopwilbq.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable__9xtGlDw8qejaGSj1hyHPQ_JRb-svZZ",
+    "NEXT_PUBLIC_APP_URL": "https://shotbook-web.shotbook-uat.workers.dev",
+    "OPS_HOST": "shotbook-ops.shotbook-uat.workers.dev",
+    "PUBLIC_DISCOVERY_ENABLED": "false",
+    "NEXT_PUBLIC_SENTRY_ENVIRONMENT": "staging",
+  },
+  "env": {
+    // Worker thứ hai: CÙNG bản build, chỉ khác host. Proxy phân biệt web vận hành bằng header Host == OPS_HOST.
+    "ops": {
+      "name": "shotbook-ops",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "shotbook-ops" }],
+      "vars": {
+        "SUPABASE_URL": "https://lqvkwiitnlbqdopwilbq.supabase.co",
+        "SUPABASE_ANON_KEY": "sb_publishable__9xtGlDw8qejaGSj1hyHPQ_JRb-svZZ",
+        "NEXT_PUBLIC_APP_URL": "https://shotbook-web.shotbook-uat.workers.dev",
+        "OPS_HOST": "shotbook-ops.shotbook-uat.workers.dev",
+        "PUBLIC_DISCOVERY_ENABLED": "false",
+        "NEXT_PUBLIC_SENTRY_ENVIRONMENT": "staging",
+      },
+    },
+  },
+}

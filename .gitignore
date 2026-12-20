@@ -34,3 +34,8 @@ docs/
 
 # Agent worktrees
 .claude/worktrees/
+
+# Cloudflare (OpenNext)
+.open-next/
+.wrangler/
+.dev.vars
