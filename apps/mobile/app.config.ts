@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { bookingLinkConfig } from './src/lib/booking-link-config';
 
 /**
  * Mở rộng app.json bằng giá trị phụ thuộc môi trường lúc build (EAS). Không có biến nào → cấu hình
@@ -6,12 +7,15 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  *
  * - GOOGLE_SERVICES_JSON: đường dẫn file google-services.json (EAS file secret/env kiểu file). Không commit
  *   file này (docs/16 §5.3). Cần cho FCM trên bản Android thật; để trống khi build mock.
+ * - EXPO_PUBLIC_APP_URL (https): bật App Links/Universal Links cho `/b/<token>` (intent filter Android + associatedDomains iOS).
+ *   Chưa xác minh được tới khi domain host `assetlinks.json` / `apple-app-site-association` (chờ staging).
  * - SENTRY_AUTH_TOKEN (+ SENTRY_ORG, SENTRY_PROJECT): bật config plugin của Sentry để tải source map lúc build.
  *   Không có token → không thêm plugin. DSN nằm ở EXPO_PUBLIC_SENTRY_DSN (đọc lúc chạy, xem src/lib/sentry.ts).
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
   const sentryToken = process.env.SENTRY_AUTH_TOKEN;
+  const link = bookingLinkConfig(process.env.EXPO_PUBLIC_APP_URL);
   const plugins = [...(config.plugins ?? [])];
   if (sentryToken) {
     plugins.push([
@@ -26,8 +30,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: config.name ?? 'Shotbook',
     slug: config.slug ?? 'shotbook',
+    ios: {
+      ...config.ios,
+      ...(link ? { associatedDomains: link.associatedDomains } : {}),
+    },
     android: {
       ...config.android,
+      ...(link ? { intentFilters: link.intentFilters } : {}),
       ...(googleServicesFile ? { googleServicesFile } : {}),
     },
     plugins,

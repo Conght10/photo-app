@@ -74,6 +74,7 @@ export default function RootLayout() {
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="(customer)" />
           <Stack.Screen name="auth/callback" />
+          <Stack.Screen name="b/[token]" />
           <Stack.Screen name="setup" />
           <Stack.Screen name="booking/[id]" />
           <Stack.Screen name="booking/new" options={{ presentation: 'modal' }} />

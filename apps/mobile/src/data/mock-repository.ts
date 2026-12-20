@@ -32,7 +32,7 @@ export function initialMockData(): OwnerData {
     bookings: mockBookings.map((b) => ({ ...b })),
     clients: mockClients.map((c) => ({ ...c })),
     packages: mockPackages.map((p) => ({ ...p })),
-    discovery: { enabled: false, isListed: false, state: 'off', blockedReasons: ['PROFILE_INCOMPLETE', 'SAMPLES_MIN'] },
+    discovery: { enabled: false, isListed: false, state: 'off', blockedReasons: ['COVER_APPROVED', 'SAMPLES_MIN'] },
     availability: [...mockAvailability],
     timeOffDays: new Set(mockTimeOffDays),
     events: [...mockEvents],
@@ -93,7 +93,7 @@ export function createMockRepository(seed: () => OwnerData = initialMockData) {
       const booking = db.bookings.find((item) => item.id === id);
       if (!booking || booking.status !== 'pending_confirmation') return fail('INVALID_TRANSITION');
       patchBooking(id, { status: booking.depositVnd > 0 ? 'awaiting_deposit' : 'confirmed' });
-      db = { ...db, events: [...db.events, { id: newId('e'), bookingId: id, at: new Date().toISOString(), kind: 'confirmed' }] };
+      db = { ...db, events: [...db.events, { id: newId('e'), bookingId: id, at: new Date().toISOString(), kind: booking.depositVnd > 0 ? 'awaiting_deposit' : 'confirmed' }] };
       return ok;
     },
     async listCategories() {

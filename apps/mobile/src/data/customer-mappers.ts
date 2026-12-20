@@ -42,6 +42,8 @@ const KNOWN: ReadonlySet<string> = new Set<string>([
   'WINDOW_CLOSED',
   'NOT_ELIGIBLE',
   'LIMIT_REACHED',
+  'REAUTH_REQUIRED',
+  'ACTIVE_BOOKINGS',
 ]);
 
 export const NETWORK: CustomerFailure & { ok: false } = { ok: false, error: 'NETWORK' };

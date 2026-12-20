@@ -178,6 +178,8 @@ export function useBookings(): QueryState<OwnerBooking[]> & { retry: () => void 
 }
 
 export const useProfile = () => useStore((s) => s.data?.profile ?? PLACEHOLDER_PROFILE);
+/** Trạng thái Khám phá (M9): `null` trước khi tải xong. */
+export const useDiscovery = () => useStore((s) => s.data?.discovery ?? null);
 export const useClients = () => useStore((s) => s.data?.clients ?? EMPTY_CLIENTS);
 export const usePackages = () => useStore((s) => s.data?.packages ?? EMPTY_PACKAGES);
 export const useAvailability = () => useStore((s) => s.data?.availability ?? EMPTY_RULES);

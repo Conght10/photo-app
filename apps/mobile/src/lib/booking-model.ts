@@ -34,5 +34,8 @@ export type BookingEvent = {
     | 'cancelled'
     | 'rescheduled'
     | 'completed'
-    | 'expired';
+    | 'expired'
+    /** Thợ duyệt lịch chờ duyệt → chờ cọc (BR-81; server ghi event = trạng thái đích). */
+    | 'awaiting_deposit'
+    | 'approval_expired';
 };

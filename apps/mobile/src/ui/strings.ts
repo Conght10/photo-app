@@ -74,5 +74,6 @@ export const commonStrings = {
     CLIENT_HAS_ACTIVE_BOOKING:
       'Khách này còn lịch chưa kết thúc. Hoàn thành hoặc huỷ các lịch đó trước khi xoá.',
     REAUTH_REQUIRED: 'Nhập mã gửi qua email để xác nhận đây là bạn.',
+    FORBIDDEN: 'Tài khoản của bạn đang bị giới hạn nên chưa làm được việc này.',
   },
 } as const;

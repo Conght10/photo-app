@@ -1,4 +1,11 @@
-import { OCCUPYING_STATUSES, cleanExtras, type Database, type Json } from '@shotbook/shared';
+import {
+  OCCUPYING_STATUSES,
+  cleanExtras,
+  ownerDiscoveryStatusSchema,
+  ownerSetDiscoveryResultSchema,
+  type Database,
+  type Json,
+} from '@shotbook/shared';
 import { appUrl } from '@/lib/env';
 import type { OwnerBooking } from '@/lib/booking-model';
 import type { Db } from '@/lib/supabase';
@@ -8,6 +15,7 @@ import {
   toAvailabilityRule,
   toBookingEvent,
   toOwnerBooking,
+  toOwnerDiscovery,
   toOwnerProfile,
   type BookingRow,
 } from './mappers';
@@ -15,6 +23,7 @@ import {
   DEFAULT_AVAILABILITY,
   TERMS_VERSION,
   type OwnerData,
+  type OwnerDiscovery,
   type OwnerRepository,
   type Result,
 } from './types';
@@ -51,6 +60,14 @@ function countOf(res: { count: number | null; error: unknown }): number {
   return res.count ?? 0;
 }
 
+const OFF: OwnerDiscovery = { enabled: false, isListed: false, state: 'off', blockedReasons: [] };
+
+function discoveryOf(r: Result<Record<string, Json | undefined>>): OwnerDiscovery {
+  if (!r.ok) return OFF;
+  const p = ownerDiscoveryStatusSchema.safeParse(r.value);
+  return p.success ? toOwnerDiscovery(p.data) : OFF;
+}
+
 export function createSupabaseRepository(db: Db): OwnerRepository {
   return {
     async load(): Promise<OwnerData | null> {
@@ -59,7 +76,7 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       if (own.error) throw new Error('load failed');
       const profile = own.data;
       if (!profile) return null;
-      const [bookings, clients, packages, rules, timeOff, events, devices] = await Promise.all([
+      const [bookings, clients, packages, rules, timeOff, events, devices, discovery] = await Promise.all([
         db
           .from('bookings')
           .select('*, payments(kind, amount_vnd)')
@@ -70,7 +87,7 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         db
           .from('packages')
           .select(
-            'id, name, price_vnd, duration_min, deposit_percent, category_id, photo_count, location_count, delivery_days, extras, description, active',
+            'id, name, price_vnd, duration_min, deposit_percent, category_id, photo_count, location_count, delivery_days, extras, description, active, requires_approval',
           )
           .order('sort_order')
           .order('created_at'),
@@ -82,13 +99,15 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           .order('created_at', { ascending: false })
           .limit(EVENT_LIMIT),
         db.from('device_tokens').select('id', { count: 'exact', head: true }),
+        // Lỗi/không đọc được → coi như tắt, không chặn tải app (M9 chỉ là một hàng).
+        rpc(db, 'owner_get_discovery_status', {}),
       ]);
       return {
         profile: toOwnerProfile(profile, {
           appUrl: appUrl(),
           pushEnabled: countOf(devices) > 0,
         }),
-        discovery: { enabled: false, isListed: false, state: 'off', blockedReasons: [] },
+        discovery: discoveryOf(discovery),
         bookings: (must(bookings) as BookingRow[])
           .map(toOwnerBooking)
           .filter((b): b is OwnerBooking => b !== null),
@@ -106,6 +125,7 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           depositPercent: p.deposit_percent,
           description: p.description ?? '',
           active: p.active,
+          requiresApproval: p.requires_approval,
           includes: {
             categoryId: p.category_id,
             photoCount: p.photo_count,
@@ -168,7 +188,7 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
       }
     },
 
-    async savePackage({ id, name, priceVnd, durationMin, depositPercent, includes, description, active }) {
+    async savePackage({ id, name, priceVnd, durationMin, depositPercent, includes, description, active, requiresApproval }) {
       try {
         const row = {
           name,
@@ -177,6 +197,8 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
           deposit_percent: depositPercent,
           ...(description === undefined ? {} : { description: description.trim() || null }),
           ...(active === undefined ? {} : { active }),
+          // Gói cọc 0% bỏ qua cờ (BR-16): không lưu true để khỏi gây hiểu nhầm.
+          ...(requiresApproval === undefined ? {} : { requires_approval: depositPercent > 0 && requiresApproval }),
           ...(includes
             ? {
                 category_id: includes.categoryId,
@@ -235,9 +257,23 @@ export function createSupabaseRepository(db: Db): OwnerRepository {
         return res.error ? { ok: false, error: 'NETWORK' } : res.data.length ? { ok: true, value: undefined } : { ok: false, error: 'NOT_FOUND' };
       } catch { return { ok: false, error: 'NETWORK' }; }
     },
-    async getDiscoveryStatus() { return { ok: false, error: 'NETWORK' }; },
-    async setDiscovery() { return { ok: false, error: 'NETWORK' }; },
-    async approveBooking() { return { ok: false, error: 'NETWORK' }; },
+    async getDiscoveryStatus() {
+      const r = await rpc(db, 'owner_get_discovery_status', {});
+      if (!r.ok) return r;
+      const p = ownerDiscoveryStatusSchema.safeParse(r.value);
+      return p.success ? { ok: true, value: toOwnerDiscovery(p.data) } : { ok: false, error: 'NETWORK' };
+    },
+    async setDiscovery(enabled) {
+      const set = await rpc(db, 'owner_set_discovery', { p_enabled: enabled });
+      if (!set.ok) return set;
+      if (!ownerSetDiscoveryResultSchema.safeParse(set.value).success) return { ok: false, error: 'NETWORK' };
+      // Kết quả set không có danh sách điều kiện → đọc lại trạng thái đầy đủ.
+      return this.getDiscoveryStatus();
+    },
+    /** BR-81: duyệt = chuyển `pending_confirmation` → `awaiting_deposit` (giữ chỗ tính từ lúc duyệt). Từ chối = `setBookingStatus(..., 'cancelled')`. */
+    async approveBooking(id) {
+      return done(await rpc(db, 'owner_set_booking_status', { p_booking_id: id, p_to: 'awaiting_deposit' }));
+    },
 
     async archivePackage(id) {
       try {

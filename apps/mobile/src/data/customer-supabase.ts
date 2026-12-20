@@ -26,7 +26,7 @@ import {
   parseRpcResult,
 } from './customer-mappers';
 import type { PublicReads } from './customer-public';
-import { supabaseDiscoveryStubs } from './customer-supabase-discovery';
+import { createSupabaseDiscovery } from './customer-supabase-discovery';
 import { createPublicSource } from './customer-public-source';
 import { createSupabaseSocial } from './customer-supabase-social';
 import type {
@@ -129,6 +129,15 @@ export function createSupabaseCustomerRepository(
     mediaUrl: reads.mediaUrl,
   });
 
+  const discovery = createSupabaseDiscovery({
+    call,
+    web,
+    hasSession: async () => (await sessionUser()).id !== null,
+    mediaUrl: reads.mediaUrl,
+    getSavedIds: () => social.getSavedIds(),
+    now,
+  });
+
   const getMe = async (): Promise<CustomerResult<CustomerMe>> => {
     const r = await call('customer_get_me', {}, (d) =>
       parseRpcResult(d, customerGetMeResultSchema, (v) => v),
@@ -143,7 +152,7 @@ export function createSupabaseCustomerRepository(
 
   return {
     ...social,
-    ...supabaseDiscoveryStubs,
+    ...discovery,
     async ensureProfile(input) {
       const v = customerEnsureProfileSchema.safeParse(input);
       if (!v.success) return validationOf(v.error);
