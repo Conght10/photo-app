@@ -350,6 +350,42 @@ describe('getProfile / getSlots', () => {
     });
   });
 
+  it('P6c: slots trả holdHours/minNoticeHours/daysOff khi RPC có; thiếu thì bỏ khoá, giữ holdHours của hồ sơ', async () => {
+    const busyBase = { ok: true, timeZone: 'Asia/Ho_Chi_Minh', bufferMin: 0, minNoticeHours: 12, rules: [], timeOff: [], busy: [] };
+    const q = { slug: 'nguyen-an', packageId: PKG, from: '2026-12-10', to: '2026-12-12' };
+    const full = makeDeps({
+      public_get_profile: () => profileRpc,
+      public_get_busy: () => ({ ...busyBase, holdHours: 6, daysOff: ['2026-12-11'] }),
+    });
+    const a = await getSlots(full.deps, q);
+    if (!a.ok) throw new Error(a.code);
+    expect(a.data).toMatchObject({ holdHours: 6, minNoticeHours: 12, daysOff: ['2026-12-11'] });
+
+    const old = makeDeps({ public_get_profile: () => profileRpc, public_get_busy: () => busyBase });
+    const b = await getSlots(old.deps, q);
+    if (!b.ok) throw new Error(b.code);
+    expect(b.data.minNoticeHours).toBe(12);
+    expect('daysOff' in b.data).toBe(false);
+    expect('holdHours' in b.data).toBe(false);
+
+    const fromProfile = makeDeps({
+      public_get_profile: () => ({ ...profileRpc, profile: { ...profileRpc.profile, holdHours: 4, minNoticeHours: 12 } }),
+      public_get_busy: () => busyBase,
+    });
+    const c = await getSlots(fromProfile.deps, q);
+    if (!c.ok) throw new Error(c.code);
+    expect(c.data.holdHours).toBe(4);
+  });
+
+  it('P6c: hồ sơ giữ holdHours/minNoticeHours khi RPC có', async () => {
+    const { deps } = makeDeps({
+      public_get_profile: () => ({ ...profileRpc, profile: { ...profileRpc.profile, holdHours: 6, minNoticeHours: 24 } }),
+    });
+    const r = await getProfile(deps, 'nguyen-an');
+    if (!r.ok || r.data.kind !== 'profile') throw new Error('x');
+    expect(r.data.profile).toMatchObject({ holdHours: 6, minNoticeHours: 24 });
+  });
+
   it('an unknown package is NOT_FOUND', async () => {
     const { deps } = makeDeps({ public_get_profile: () => profileRpc });
     expect(

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { busyBatch, discoverHome, discoveryEnabled, parseSearchParams, searchPhotographers } from './discover-service';
+import { busyBatch, discoverHome, discoveryEnabled, loadDiscoverView, parseSearchParams, searchPhotographers } from './discover-service';
 import type { Rpc } from './postgrest';
 import type { PublicDeps } from './public-service';
 
@@ -68,5 +68,44 @@ describe('discover service (docs/28 §4.2)', () => {
     expect(ok.ok && ok.data.items[0]?.minDurationMin).toBe(60);
     expect(await busyBatch(b.d, new URLSearchParams('slugs=&from=2026-12-21T00:00:00Z&to=2026-12-25T00:00:00Z'))).toEqual({ ok: false, code: 'VALIDATION' });
     expect(await busyBatch(b.d, new URLSearchParams('slugs=Bad_Slug&from=2026-12-21T00:00:00Z&to=2026-12-25T00:00:00Z'))).toEqual({ ok: false, code: 'VALIDATION' });
+  });
+
+  describe('loadDiscoverView (trang /discover)', () => {
+    const catalog = { ok: true, regions: [{ id: 1, slug: 'ha-noi', name: 'Hà Nội' }], categories: [{ id: 2, slug: 'chan-dung', name: 'Chân dung' }] };
+    const mediaId = '00000000-0000-4000-8000-000000000009';
+
+    it('không chọn khu vực/từ khoá → nhóm gợi ý, ẩn nhóm rỗng, gắn URL ảnh bìa', async () => {
+      const { d, rpc } = deps((fn) =>
+        fn === 'public_list_catalog'
+          ? catalog
+          : { ok: true, rankingVersion: 'a6-v1', groups: [{ kind: 'weekend', items: [{ ...card, cover: { mediaId } }] }, { kind: 'category', name: 'X', items: [] }] },
+      );
+      const v = await loadDiscoverView(d, {});
+      expect(v.mode).toBe('home');
+      expect(v.error).toBe(false);
+      expect(v.groups).toHaveLength(1);
+      expect(v.groups[0]?.items[0]?.coverUrl).toContain(mediaId);
+      expect(rpc).toHaveBeenCalledWith('public_discover_home', { p_region_id: null });
+    });
+
+    it('có khu vực → tìm kiếm; rỗng là rỗng, không bịa thợ', async () => {
+      const { d, rpc } = deps((fn) => (fn === 'public_list_catalog' ? catalog : { ok: true, items: [], hasMore: false, rankingVersion: 'a6-v1' }));
+      const v = await loadDiscoverView(d, { region: '1', cat: '2', sort: 'price_asc' });
+      expect(v).toMatchObject({ mode: 'search', cards: [], error: false, hasMore: false });
+      expect(rpc).toHaveBeenCalledWith('public_search_photographers', expect.objectContaining({ p_region_id: 1, p_category_ids: [2], p_sort: 'price_asc' }));
+    });
+
+    it('RPC lỗi hoặc ném lỗi → error=true, danh sách rỗng', async () => {
+      const bad = deps((fn) => (fn === 'public_list_catalog' ? catalog : { ok: false, error: 'INTERNAL' }));
+      expect(await loadDiscoverView(bad.d, { region: '1' })).toMatchObject({ error: true, cards: [] });
+      const boom = deps(() => { throw new Error('db'); });
+      expect(await loadDiscoverView(boom.d, { region: '1' })).toMatchObject({ error: true, cards: [], groups: [] });
+    });
+
+    it('tham số lạ (khu vực không phải số) → error, không gọi search', async () => {
+      const { d, rpc } = deps(() => catalog);
+      expect((await loadDiscoverView(d, { region: 'abc' })).error).toBe(true);
+      expect(rpc).not.toHaveBeenCalledWith('public_search_photographers', expect.anything());
+    });
   });
 });
