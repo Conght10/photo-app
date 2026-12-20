@@ -127,7 +127,7 @@ export function DiscoverScreen() {
               <CategoryTile
                 key={c.id}
                 label={c.name}
-                photo={{ uri: c.photoUrl ?? '' }}
+                photo={c.photoUrl ? { uri: c.photoUrl } : null}
                 selected={filters.categoryIds.includes(c.id)}
                 onPress={() =>
                   setFilters((f) => ({ ...f, categoryIds: toggleCategory(f.categoryIds, c.id) }))

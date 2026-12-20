@@ -4,14 +4,16 @@ import { color, radius, spacing, text } from './tokens';
 
 type Props = {
   label: string;
-  photo: PhotoSource;
+  /** `null` = thể loại chưa có ảnh → ô nền `secondary` (xám lá), không ảnh. */
+  photo: PhotoSource | null;
   selected?: boolean;
   onPress?: () => void;
 };
 
 /**
  * Ô thể loại có ảnh (docs/20 §2.28): ảnh vuông bo 16, nhãn dưới ảnh (1 dòng), không chữ trên ảnh.
- * Chọn = viền accent 2px quanh ảnh + nhãn accent. Ô lấp đầy chiều ngang của cột chứa nó (4 cột/hàng, khe 12 do nơi gọi).
+ * Chọn = viền accent 2px quanh ảnh + nhãn accent. Ô rộng cố định `TILE_WIDTH` (4 ô/hàng trên máy 390, khe 12 do nơi gọi),
+ * nên đặt được cả trong hàng cuộn ngang.
  */
 export function CategoryTile({ label, photo, selected = false, onPress }: Props) {
   return (
@@ -23,7 +25,7 @@ export function CategoryTile({ label, photo, selected = false, onPress }: Props)
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <View style={[styles.frame, selected && styles.frameSelected]}>
-        <PhotoImage source={photo} style={styles.photo} />
+        {photo ? <PhotoImage source={photo} style={styles.photo} /> : <View style={styles.empty} />}
       </View>
       <Text numberOfLines={1} style={[text.chip, selected && styles.labelSelected]}>
         {label}
@@ -32,8 +34,10 @@ export function CategoryTile({ label, photo, selected = false, onPress }: Props)
   );
 }
 
+export const TILE_WIDTH = 80;
+
 const styles = StyleSheet.create({
-  tile: { gap: spacing[2], alignItems: 'center' },
+  tile: { width: TILE_WIDTH, gap: spacing[2], alignItems: 'center' },
   pressed: { opacity: 0.7 },
   frame: {
     width: '100%',
@@ -45,5 +49,6 @@ const styles = StyleSheet.create({
   },
   frameSelected: { borderColor: color.accent },
   photo: { flex: 1 },
+  empty: { flex: 1, backgroundColor: color.secondary },
   labelSelected: { color: color.accent },
 });
