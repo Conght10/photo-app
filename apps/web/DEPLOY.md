@@ -35,6 +35,7 @@ Lưu ý: secret chỉ đặt được sau khi Worker tồn tại; nếu báo ch�
 
 ## Lệnh
 - `pnpm --filter @shotbook/web cf:preview`: build + chạy thử local bằng workerd (đọc `.dev.vars` để ghi đè biến/secret local; `.dev.vars` đã gitignore, ví dụ `OPS_HOST=ops.localhost:8787`).
+- Từ Windows: `bash scripts/cf-deploy-docker.sh [--secrets]` (build + deploy trong Docker, đã dùng cho staging 2026-12-20).
 - `pnpm --filter @shotbook/web deploy:staging`: build bằng `.env.staging` rồi `wrangler deploy` cho `shotbook-web` và `shotbook-ops`.
 - Kiểm tra không deploy: `pnpm exec wrangler deploy --dry-run [--env ops]` (sau khi build).
 
