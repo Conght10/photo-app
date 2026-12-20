@@ -755,8 +755,14 @@ isOneToOne: false
 "admin_decide_verification":
 { Args: { "p_actor": string,"p_bank_check": Json,"p_decision": string,"p_name_matches_bank": boolean,"p_reason": string,"p_reject_code": string,"p_verification_id": string,"p_verified_name": string }; Returns: Json
                            },
+"admin_delete_customer":
+{ Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
+                           },
 "admin_export_booking_evidence":
 { Args: { "p_actor": string,"p_booking_id": string,"p_reason": string,"p_requester_kind": string }; Returns: Json
+                           },
+"admin_export_customer_data":
+{ Args: { "p_actor": string,"p_customer": string,"p_reason": string }; Returns: Json
                            },
 "admin_export_owner_data":
 { Args: { "p_actor": string,"p_owner": string,"p_reason": string }; Returns: Json
@@ -866,11 +872,17 @@ isOneToOne: false
 "customer_ensure_profile":
 { Args: { "p_device_hash"?: string,"p_display_name": string,"p_phone": string,"p_terms_version": string }; Returns: Json
                            },
+"customer_export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "customer_get_booking":
 { Args: { "p_booking_id": string }; Returns: Json
                            },
 "customer_get_booking_payment":
 { Args: { "p_booking_id": string }; Returns: Json
+                           },
+"customer_get_deletion_preview":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "customer_get_me":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -908,6 +920,9 @@ isOneToOne: false
 "customer_report":
 { Args: { "p_detail"?: string,"p_reason"?: string,"p_slug"?: string,"p_target_id"?: string,"p_target_type": string }; Returns: Json
                            },
+"customer_request_account_deletion":
+{ Args: { "p_keep_reviews"?: boolean }; Returns: Json
+                           },
 "customer_save_photographer":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -935,6 +950,9 @@ isOneToOne: false
 "gen_public_token":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"internal_anonymize_customer_data":
+{ Args: { "p_ids": (string)[] }; Returns: number
+                           },
 "internal_appeal_action":
 { Args: { "p_action_id": number,"p_body": string,"p_role": string,"p_uid": string }; Returns: Json
                            },
@@ -961,6 +979,9 @@ isOneToOne: false
                            },
 "internal_create_booking":
 { Args: { "p_client": Json,"p_client_request_id"?: string,"p_customer_id": string,"p_entry"?: string,"p_location": string,"p_note": string,"p_package_id": string,"p_privacy_version": string,"p_slug": string,"p_source": string,"p_starts_at": string }; Returns: Json
+                           },
+"internal_delete_customer":
+{ Args: { "p_actor": string,"p_actor_id": string,"p_keep_reviews": boolean,"p_reason": string,"p_uid": string }; Returns: undefined
                            },
 "internal_edge_post":
 { Args: { "p_secret_name": string,"p_url_name": string }; Returns: boolean
@@ -1208,6 +1229,9 @@ isOneToOne: false
 "system_anonymize":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"system_anonymize_customers":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "system_claim_media_jobs":
 { Args: { "p_limit"?: number }; Returns: Json
                            },
@@ -1260,6 +1284,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_hard_delete":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"system_hard_delete_customers":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "system_list_media_gc":

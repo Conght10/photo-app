@@ -171,7 +171,7 @@ select is((select count(*)::int from public.bookings where owner_id = '00000000-
 select is((select count(*)::int from public.subscriptions where owner_id is null and reference = 'PRO A'), 1,
   'payment records kept but detached from the deleted account');
 
-select is((select count(*)::int from cron.job where jobname like 'shotbook-%'), 17, 'all 17 system jobs scheduled in pg_cron (8 jobs + notify + media + media-gc + 2 verification + 3 review + expire-actions)');
+select is((select count(*)::int from cron.job where jobname like 'shotbook-%'), 19, 'all 19 system jobs scheduled in pg_cron (8 jobs + notify + media + media-gc + 2 verification + 3 review + expire-actions + 2 customer lifecycle)');
 
 select * from finish();
 rollback;
