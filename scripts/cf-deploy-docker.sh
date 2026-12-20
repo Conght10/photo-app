@@ -31,4 +31,5 @@ if [ "$SECRETS" = "--secrets" ]; then
 fi
 rm -f /work/.env.staging
 SH
-MSYS_NO_PATHCONV=1 docker run --rm -v "$TMP:/in" -v "$WCFG:/root/.config/.wrangler/config" node:22-bookworm bash /in/run.sh
+winpath() { command -v cygpath >/dev/null && cygpath -m "$1" || echo "$1"; }
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(winpath "$TMP"):/in" -v "$(winpath "$WCFG"):/root/.config/.wrangler/config" node:22-bookworm bash /in/run.sh
