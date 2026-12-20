@@ -1,7 +1,7 @@
 /** Trang giới thiệu cho thợ chụp ảnh. Chỉ nói điều app đang làm (CLAUDE.md: không bịa số liệu, không hứa tính năng chưa có). */
 export const landingContent = {
   brand: 'Shotbook',
-  eyebrow: 'Dành cho nhiếp ảnh gia tự do',
+  eyebrow: 'Dành cho thợ chụp ảnh tự do',
   title: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
   subtitle:
     'Gửi một đường dẫn cá nhân. Khách chọn giờ trống và giữ chỗ bằng cọc VietQR chuyển thẳng vào tài khoản của bạn.',
@@ -44,6 +44,6 @@ export const landingContent = {
   meta: {
     title: 'Shotbook — nhận đặt lịch chụp ảnh qua một link',
     description:
-      'Link đặt lịch cá nhân cho nhiếp ảnh gia: khách chọn giờ trống, giữ chỗ bằng cọc VietQR chuyển thẳng cho bạn, bạn xác nhận bằng tay.',
+      'Link đặt lịch cá nhân cho thợ chụp ảnh: khách chọn giờ trống, giữ chỗ bằng cọc VietQR chuyển thẳng cho bạn, bạn xác nhận bằng tay.',
   },
 } as const;

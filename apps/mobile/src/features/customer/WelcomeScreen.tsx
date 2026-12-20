@@ -73,7 +73,6 @@ export function WelcomeScreen() {
             router.push('/login');
           }}
         />
-        <Text style={styles.caption}>{s.changeLater}</Text>
       </View>
     </Screen>
   );
@@ -96,5 +95,4 @@ const styles = StyleSheet.create({
   itemText: { flex: 1, gap: 2 },
   itemBody: { ...text.secondary },
   choices: { gap: spacing[3] },
-  caption: { ...text.caption },
 });

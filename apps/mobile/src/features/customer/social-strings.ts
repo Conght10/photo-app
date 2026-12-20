@@ -16,7 +16,7 @@ export const socialStrings = {
   saved: {
     empty: 'Bạn chưa lưu thợ nào. Chạm hình trái tim ở trang thợ để lưu lại xem sau.',
     explore: 'Khám phá thợ',
-    categoryFallback: 'Nhiếp ảnh gia',
+    categoryFallback: 'Thợ chụp ảnh',
     areaFallback: 'Chưa cập nhật khu vực',
   },
   reviews: {

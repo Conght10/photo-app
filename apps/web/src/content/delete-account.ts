@@ -2,7 +2,7 @@
 export const deleteAccountContent = {
   title: 'Xoá tài khoản Shotbook',
   intro:
-    'Trang này dành cho nhiếp ảnh gia có tài khoản Shotbook muốn xoá tài khoản và dữ liệu liên quan. Cách nhanh nhất là xoá ngay trong ứng dụng.',
+    'Trang này dành cho thợ chụp ảnh có tài khoản Shotbook muốn xoá tài khoản và dữ liệu liên quan. Cách nhanh nhất là xoá ngay trong ứng dụng.',
   inApp: {
     heading: 'Cách 1: Xoá trong ứng dụng',
     steps: [
@@ -66,6 +66,6 @@ export const deleteAccountContent = {
   },
   customers: {
     heading: 'Bạn là khách đã đặt lịch?',
-    body: 'Dữ liệu của khách do nhiếp ảnh gia bạn đặt lịch quản lý. Hãy liên hệ họ để xem, sửa hoặc xoá; nếu không liên hệ được, gửi yêu cầu tới email ở trên, chúng tôi sẽ chuyển cho nhiếp ảnh gia và hỗ trợ xoá.',
+    body: 'Dữ liệu của khách do thợ chụp ảnh bạn đặt lịch quản lý. Hãy liên hệ họ để xem, sửa hoặc xoá; nếu không liên hệ được, gửi yêu cầu tới email ở trên, chúng tôi sẽ chuyển cho thợ chụp ảnh và hỗ trợ xoá.',
   },
 } as const;

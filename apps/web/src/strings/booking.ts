@@ -27,7 +27,7 @@ export const bookingStrings = {
   note: 'Ghi chú cho thợ',
   required: 'bắt buộc',
   sensitive: 'Không nhập thông tin nhạy cảm (CCCD, mật khẩu, số thẻ).',
-  privacy: 'Tôi đồng ý để nhiếp ảnh gia và Shotbook xử lý thông tin này để đặt lịch.',
+  privacy: 'Tôi đồng ý để thợ chụp ảnh và Shotbook xử lý thông tin này để đặt lịch.',
   privacyLink: 'Chính sách riêng tư',
   captcha: 'Khu vực xác minh Turnstile',
   total: 'Tổng',

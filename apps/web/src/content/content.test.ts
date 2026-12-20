@@ -32,7 +32,7 @@ describe('static content', () => {
 
   it('keeps landing copy free of invented claims', () => {
     const text = JSON.stringify(landingContent);
-    expect(text).not.toMatch(/\d+\s*(thợ|nhiếp ảnh gia) (tin dùng|đang dùng)|miễn phí|★/i);
+    expect(text).not.toMatch(/\d+\s*(thợ|thợ chụp ảnh) (tin dùng|đang dùng)|miễn phí|★/i);
   });
 
   it('delete page documents the in-app path and re-authentication', () => {

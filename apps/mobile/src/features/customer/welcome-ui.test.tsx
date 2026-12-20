@@ -44,7 +44,7 @@ describe('K0 WelcomeScreen', () => {
     await fireEvent.press(screen.getByText('Tìm thợ chụp ảnh'));
     expect(getAppMode()).toBe('customer');
     expect(router.push).toHaveBeenCalledWith('/discover');
-    await fireEvent.press(screen.getByText('Tôi là nhiếp ảnh gia'));
+    await fireEvent.press(screen.getByText('Tôi là thợ chụp ảnh'));
     expect(getAppMode()).toBe('owner');
     expect(router.push).toHaveBeenCalledWith('/login');
     expect(router.replace).not.toHaveBeenCalled();

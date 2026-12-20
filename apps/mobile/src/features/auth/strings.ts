@@ -10,7 +10,7 @@ export const authStrings = {
   /** Dưới ô email (M1 khi bật cờ khách, và K4). */
   sharedAccountNote:
     'Một tài khoản dùng được cho cả khách và thợ. Đổi chế độ trong Tài khoản / Hồ sơ.',
-  eyebrow: 'Dành cho nhiếp ảnh gia tự do',
+  eyebrow: 'Dành cho thợ chụp ảnh tự do',
   heroTitle: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
   heroBody: 'Gửi một link, khách tự chọn giờ và giữ chỗ bằng VietQR.',
   preview: {
