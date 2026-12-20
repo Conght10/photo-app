@@ -94,11 +94,11 @@ select is(public.customer_get_photographer_page('photographer-t25b') ->> 'error'
 select is(public.customer_get_photographer_page('no-such-slug') ->> 'error', 'NOT_FOUND', 'unknown slug -> NOT_FOUND');
 select is(public.customer_get_photographer_page(repeat('x', 61)) ->> 'error', 'VALIDATION', 'slug too long -> VALIDATION');
 reset role;
--- cùng độ lộ ra như public_get_profile (trừ hai khoá thêm)
+-- cùng độ lộ ra như public_get_profile (P6c: public_get_profile đã trả sẵn holdHours/minNoticeHours)
 select is(
-  (public.customer_get_photographer_page('photographer-t25a') - 'ok') #- '{profile,holdHours}' #- '{profile,minNoticeHours}',
+  public.customer_get_photographer_page('photographer-t25a') - 'ok',
   public.public_get_profile('photographer-t25a') - 'ok',
-  'page = public_get_profile + holdHours/minNoticeHours only');
+  'page = public_get_profile (both carry holdHours/minNoticeHours)');
 select is(public.public_get_profile('photographer-t25a') ->> 'ok', 'true', 'baseline public_get_profile ok');
 -- slug cũ → redirect giữ nguyên
 insert into public.slug_history (owner_id, old_slug) values (pg_temp.u(250001), 'photographer-t25-old');

@@ -838,10 +838,10 @@ isOneToOne: false
 { Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_only_unflagged"?: boolean,"p_status"?: string,"p_type"?: string }; Returns: Json
                            },
 "admin_list_reports":
-{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_severity"?: string,"p_status"?: string,"p_target_type"?: string }; Returns: Json
+{ Args: { "p_actor": string,"p_cursor": number,"p_limit": number,"p_severity": string,"p_status": string,"p_target_type": string }; Returns: Json
                            },
 "admin_list_verifications":
-{ Args: { "p_actor"?: string,"p_cursor"?: number,"p_limit"?: number,"p_method"?: string,"p_status"?: string }; Returns: Json
+{ Args: { "p_actor": string,"p_cursor": number,"p_limit": number,"p_method": string,"p_status": string }; Returns: Json
                            },
 "admin_region_stats":
 { Args: { "p_actor"?: string }; Returns: Json
@@ -1045,6 +1045,8 @@ isOneToOne: false
                            },
 "internal_effective_status":
 { Args: { "p_hold": string,"p_source": string,"p_status": string }; Returns: string
+                           } |
+{ Args: { "p_approval": string,"p_hold": string,"p_source": string,"p_status": string }; Returns: string
                            },
 "internal_enqueue_customer_notification":
 { Args: { "p_dedupe": string,"p_kind": string,"p_payload": Json,"p_user": string }; Returns: undefined
