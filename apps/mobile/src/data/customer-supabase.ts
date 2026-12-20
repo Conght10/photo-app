@@ -26,6 +26,7 @@ import {
   parseRpcResult,
 } from './customer-mappers';
 import type { PublicReads } from './customer-public';
+import { supabaseDiscoveryStubs } from './customer-supabase-discovery';
 import { createPublicSource } from './customer-public-source';
 import { createSupabaseSocial } from './customer-supabase-social';
 import type {
@@ -142,6 +143,7 @@ export function createSupabaseCustomerRepository(
 
   return {
     ...social,
+    ...supabaseDiscoveryStubs,
     async ensureProfile(input) {
       const v = customerEnsureProfileSchema.safeParse(input);
       if (!v.success) return validationOf(v.error);

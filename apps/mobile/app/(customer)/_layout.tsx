@@ -15,6 +15,10 @@ export default function CustomerLayout() {
       <Stack.Screen name="pay/[bookingId]" />
       <Stack.Screen name="appointments/[id]" />
       <Stack.Screen name="notifications" />
+      <Stack.Screen name="search" />
+      <Stack.Screen name="media/[slug]" />
+      <Stack.Screen name="delete-account" />
+      <Stack.Screen name="export-data" />
     </Stack>
   );
 }

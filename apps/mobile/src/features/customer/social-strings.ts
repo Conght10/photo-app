@@ -1,5 +1,5 @@
 import type { ReportReason } from '@shotbook/shared';
-import type { ReviewReportReason } from '@/data/customer-social-types';
+import type { MediaReportReason, ReviewReportReason } from '@/data/customer-social-types';
 
 /** Chuỗi lưu thợ · đánh giá · báo cáo (docs/25 K2, K2b, K6, K8, K9, K11). Không hứa điều chưa có; không bịa số liệu. */
 export const socialStrings = {
@@ -89,6 +89,12 @@ export const socialStrings = {
     introPhotographer: (name: string) =>
       `Bạn đang báo cáo trang của ${name}. Shotbook xem xét từng báo cáo.`,
     introReview: 'Bạn đang báo cáo một đánh giá. Shotbook xem xét từng báo cáo.',
+    introMedia: 'Bạn đang báo cáo một ảnh mẫu. Shotbook xem xét từng báo cáo.',
+    mediaReasons: {
+      stolen_photo: 'Không phải ảnh của thợ này',
+      inappropriate: 'Nội dung không phù hợp',
+      other: 'Lý do khác',
+    } satisfies Record<MediaReportReason, string>,
     reasonLabel: 'Lý do',
     reasons: {
       scam: 'Lừa đảo (thu cọc rồi không thực hiện)',

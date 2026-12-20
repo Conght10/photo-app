@@ -106,6 +106,14 @@ describe('holdFailureView (docs/28 §5.1 → docs/25 K3)', () => {
 });
 
 describe('holdOutcome (never trust a client guess about the next screen)', () => {
+  it('BR-80: package approval (trusted tier) uses the approval toast; tier wins otherwise', () => {
+    const r = { bookingId: 'b', status: 'pending_confirmation' as const, holdExpiresAt: null };
+    const pkg = holdOutcome(r, 30, { packageApproval: true, tier: false });
+    const tier = holdOutcome(r, 30, { packageApproval: true, tier: true });
+    expect(pkg).toMatchObject({ kind: 'detail' });
+    expect(pkg).not.toEqual(tier);
+  });
+
   it('awaiting_deposit with a hold → K5', () => {
     expect(
       holdOutcome(

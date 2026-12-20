@@ -144,14 +144,17 @@ export type HoldOutcome =
 export function holdOutcome(
   r: { bookingId: string; status: BookingStatus; holdExpiresAt: string | null },
   depositPercent: number,
+  approval: { packageApproval?: boolean; tier?: boolean } = {},
 ): HoldOutcome {
   if (r.status === 'awaiting_deposit' && r.holdExpiresAt)
     return { kind: 'pay', bookingId: r.bookingId };
-  return {
-    kind: 'detail',
-    bookingId: r.bookingId,
-    toast: depositPercent === 0 ? s.requestToast : s.sentToast,
-  };
+  const toast =
+    depositPercent === 0
+      ? s.requestToast
+      : approval.packageApproval && !approval.tier
+        ? s.approvalToast
+        : s.sentToast;
+  return { kind: 'detail', bookingId: r.bookingId, toast };
 }
 
 /** Giờ chọn còn nằm trong danh sách giờ trống của ngày? (đổi gói khác thời lượng → xoá giờ, K3 #2). */

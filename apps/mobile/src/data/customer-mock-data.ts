@@ -88,5 +88,22 @@ export const mockPhotographerPage = (slug: string): PhotographerPage => ({
         extras: [],
       },
     },
+    {
+      id: 'pk-approval',
+      name: 'Chụp kỷ yếu nhóm',
+      description: 'Thợ xem lịch và nhu cầu của nhóm rồi mới nhận cọc.',
+      priceVnd: 3_000_000,
+      durationMin: 120,
+      depositPercent: 30,
+      depositVnd: 900_000,
+      requiresApproval: true,
+      includes: {
+        categoryId: null,
+        photoCount: null,
+        locationCount: null,
+        deliveryDays: null,
+        extras: [],
+      },
+    },
   ],
 });

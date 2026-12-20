@@ -180,7 +180,9 @@ export function createSupabaseSocial(d: SocialDeps): CustomerSocialRepository & 
         'customer_report',
         target.type === 'photographer'
           ? { p_target_type: 'profile', p_slug: target.slug, ...common }
-          : { p_target_type: 'review', p_target_id: target.reviewId, ...common },
+          : target.type === 'media'
+            ? { p_target_type: 'media', p_target_id: target.mediaId, ...common }
+            : { p_target_type: 'review', p_target_id: target.reviewId, ...common },
       );
     },
   };
