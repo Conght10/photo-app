@@ -29,7 +29,7 @@ export const discoveryStrings = {
       'Danh sách xếp theo ngày còn lịch gần nhất, hoặc theo giá nếu bạn chọn sắp xếp theo giá. Shotbook không xếp theo điểm đánh giá.',
     whyClose: 'Đã hiểu',
     freeDays: (days: string) => `Trống ${days}`,
-    cardCategoryNone: 'Nhiếp ảnh',
+    cardCategoryNone: 'Chụp ảnh',
     cardAreaNone: 'Chưa rõ khu vực',
   },
   results: {
