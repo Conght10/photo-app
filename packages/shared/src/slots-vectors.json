@@ -1,0 +1,760 @@
+{
+ "version": 1,
+ "timeZone": "Asia/Ho_Chi_Minh",
+ "durationMin": 60,
+ "note": "Vector chéo P28-33: cùng bộ dùng ở pgTAP supabase/tests/database/36_slots_vectors.test.sql (system_refresh_availability -> availability_days) và vitest slots-vectors.test.ts (computeSlots). dayOffset = số ngày tính từ hôm nay theo múi giờ thợ; rule.dayOffset = thứ trong tuần của (hôm nay + dayOffset), lặp hằng tuần. maxBlockMin chỉ kiểm ở pgTAP.",
+ "vectors": [
+  {
+   "name": "free-week",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [],
+   "expected": {
+    "1": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    },
+    "2": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    },
+    "3": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "single-weekday",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 2,
+     "start": "09:00",
+     "end": "12:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [],
+   "expected": {
+    "1": null,
+    "2": {
+     "first": "09:00",
+     "maxBlockMin": 180
+    },
+    "3": null,
+    "9": {
+     "first": "09:00",
+     "maxBlockMin": 180
+    }
+   }
+  },
+  {
+   "name": "busy-mid-with-buffer",
+   "bufferMin": 30,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "10:00",
+     "end": "11:00",
+     "state": "live"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "08:00",
+     "maxBlockMin": 390
+    },
+    "2": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "busy-morning-buffer",
+   "bufferMin": 30,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "10:00",
+     "state": "live"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "10:30",
+     "maxBlockMin": 450
+    }
+   }
+  },
+  {
+   "name": "busy-fills-day",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00",
+     "state": "live"
+    }
+   ],
+   "expected": {
+    "1": null,
+    "2": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "gap-too-short",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "08:30",
+     "end": "18:00",
+     "state": "live"
+    }
+   ],
+   "expected": {
+    "1": null
+   }
+  },
+  {
+   "name": "time-off-morning",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [
+    {
+     "fromOffset": 2,
+     "from": "00:00",
+     "toOffset": 2,
+     "to": "13:00"
+    }
+   ],
+   "bookings": [],
+   "expected": {
+    "2": {
+     "first": "13:00",
+     "maxBlockMin": 300
+    },
+    "3": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "time-off-whole-day",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [
+    {
+     "fromOffset": 3,
+     "from": "00:00",
+     "toOffset": 4,
+     "to": "00:00"
+    }
+   ],
+   "bookings": [],
+   "expected": {
+    "3": null,
+    "4": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "expired-hold-is-free",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "09:00",
+     "state": "expiredHold"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "expired-approval-is-free",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "10:00",
+     "end": "12:00",
+     "state": "expiredApproval"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "live-approval-is-busy",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "10:00",
+     "state": "livePending"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "10:00",
+     "maxBlockMin": 480
+    }
+   }
+  },
+  {
+   "name": "min-notice-72h",
+   "bufferMin": 0,
+   "minNoticeHours": 72,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [],
+   "expected": {
+    "1": null,
+    "2": null,
+    "4": {
+     "first": "08:00",
+     "maxBlockMin": 600
+    }
+   }
+  },
+  {
+   "name": "two-windows",
+   "bufferMin": 0,
+   "minNoticeHours": 0,
+   "rules": [
+    {
+     "dayOffset": 0,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "08:00",
+     "end": "12:00"
+    },
+    {
+     "dayOffset": 0,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 1,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 2,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 3,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 4,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 5,
+     "start": "14:00",
+     "end": "18:00"
+    },
+    {
+     "dayOffset": 6,
+     "start": "14:00",
+     "end": "18:00"
+    }
+   ],
+   "timeOff": [],
+   "bookings": [
+    {
+     "dayOffset": 1,
+     "start": "09:00",
+     "end": "10:00",
+     "state": "live"
+    }
+   ],
+   "expected": {
+    "1": {
+     "first": "08:00",
+     "maxBlockMin": 240
+    },
+    "2": {
+     "first": "08:00",
+     "maxBlockMin": 240
+    }
+   }
+  }
+ ]
+}
