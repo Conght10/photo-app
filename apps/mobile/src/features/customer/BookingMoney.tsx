@@ -38,10 +38,16 @@ export function BookingMoney({
           <Text style={[text.secondary, { color: color.neutral[600] }]}>{s.noDeposit}</Text>
         )}
       </Card>
-      {m.deposit > 0 && (needsApproval || holdHours !== null) ? (
+      {m.deposit > 0 && (needsApproval || pkg.requiresApproval || holdHours !== null) ? (
         <Banner
           tone="info"
-          text={needsApproval ? s.newTierNotice : s.holdNotice(formatHoldTime(holdHours ?? 0))}
+          text={
+            needsApproval
+              ? s.newTierNotice
+              : pkg.requiresApproval
+                ? s.approvalNotice
+                : s.holdNotice(formatHoldTime(holdHours ?? 0))
+          }
         />
       ) : null}
       <Text style={[text.caption, { color: color.neutral[600] }]}>

@@ -90,7 +90,15 @@ export type UpdateReviewInput = { reviewId: string; rating: number; body: string
 // ---------------------------------------------------------------- báo cáo (K11)
 export type ReportTarget =
   | { type: 'photographer'; slug: string }
-  | { type: 'review'; reviewId: string };
+  | { type: 'review'; reviewId: string }
+  | { type: 'media'; mediaId: string };
+
+/**
+ * Lý do báo cáo một ảnh mẫu (docs/25 K11). `image_rights` cố ý không có: nó cần liên hệ + căn cứ
+ * (`p_contact`/`p_claim_basis`) mà `customer_report` không nhận — khiếu nại bản quyền đi qua `/legal/takedown`.
+ */
+export const MEDIA_REPORT_REASONS = ['stolen_photo', 'inappropriate', 'other'] as const;
+export type MediaReportReason = (typeof MEDIA_REPORT_REASONS)[number];
 
 /** Lý do báo cáo một đánh giá (`customer_report` kiểu `review`, docs/28 §2.13). */
 export const REVIEW_REPORT_REASONS = [
@@ -106,7 +114,8 @@ export type ReviewReportReason = (typeof REVIEW_REPORT_REASONS)[number];
 
 export type ReportInput =
   | { target: { type: 'photographer'; slug: string }; reason: ReportReason; detail: string }
-  | { target: { type: 'review'; reviewId: string }; reason: ReviewReportReason; detail: string };
+  | { target: { type: 'review'; reviewId: string }; reason: ReviewReportReason; detail: string }
+  | { target: { type: 'media'; mediaId: string }; reason: MediaReportReason; detail: string };
 
 export interface CustomerSocialRepository {
   /** `customer_save_photographer(p_slug)` — idempotent. NOT_FOUND / FORBIDDEN (thợ tự lưu mình). */

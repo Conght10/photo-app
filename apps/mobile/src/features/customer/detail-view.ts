@@ -53,7 +53,12 @@ function baseTodo(b: CustomerBooking): DetailTodo {
       };
     case 'pending_confirmation':
       return {
-        text: b.depositVnd > 0 ? d.todoPendingNew : d.todoPending,
+        text:
+          b.depositVnd > 0
+            ? b.approvalKind === 'package'
+              ? d.todoPendingPackage
+              : d.todoPendingNew
+            : d.todoPending,
         warm: false,
         action: null,
       };

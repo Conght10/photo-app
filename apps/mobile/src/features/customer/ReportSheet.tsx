@@ -5,7 +5,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { customerRepo } from '@/data/customer-repository';
 import {
+  MEDIA_REPORT_REASONS,
   REVIEW_REPORT_REASONS,
+  type MediaReportReason,
   type ReportInput,
   type ReportTarget,
   type ReviewReportReason,
@@ -36,7 +38,9 @@ export function ReportSheet({
   onClose: () => void;
 }) {
   const toast = useToast();
-  const [reason, setReason] = useState<ReportReason | ReviewReportReason | null>(null);
+  const [reason, setReason] = useState<ReportReason | ReviewReportReason | MediaReportReason | null>(
+    null,
+  );
   const [detail, setDetail] = useState('');
   const [reasonError, setReasonError] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,9 +77,15 @@ export function ReportSheet({
       <View style={{ gap: spacing[3], paddingBottom: spacing[2] }}>
         <Banner
           tone="info"
-          text={target?.type === 'review' ? s.introReview : s.introPhotographer(targetName ?? '')}
+          text={
+            target?.type === 'review'
+              ? s.introReview
+              : target?.type === 'media'
+                ? s.introMedia
+                : s.introPhotographer(targetName ?? '')
+          }
         />
-        <Choice<ReportReason | ReviewReportReason>
+        <Choice<ReportReason | ReviewReportReason | MediaReportReason>
           label={s.reasonLabel}
           value={reason}
           onChange={(v) => {
@@ -85,7 +95,9 @@ export function ReportSheet({
           options={
             target?.type === 'review'
               ? REVIEW_REPORT_REASONS.map((value) => ({ value, label: s.reviewReasons[value] }))
-              : REPORT_REASONS.map((value) => ({ value, label: s.reasons[value] }))
+              : target?.type === 'media'
+                ? MEDIA_REPORT_REASONS.map((value) => ({ value, label: s.mediaReasons[value] }))
+                : REPORT_REASONS.map((value) => ({ value, label: s.reasons[value] }))
           }
         />
         {reasonError ? <Banner tone="danger" text={s.reasonRequired} /> : null}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Image,
   Modal,
@@ -20,6 +20,8 @@ type Props = {
   maxVisible?: number;
   onViewAll?: () => void;
   accessibilityLabel?: string;
+  /** Nút phụ trong khung xem ảnh (vd. "Báo cáo ảnh"); `close` đóng khung xem. */
+  viewerAction?: (photo: PortfolioPhoto, close: () => void) => ReactNode;
 };
 
 export function PortfolioGrid({
@@ -27,6 +29,7 @@ export function PortfolioGrid({
   maxVisible = 9,
   onViewAll,
   accessibilityLabel = photoStrings.portfolio,
+  viewerAction,
 }: Props) {
   const [index, setIndex] = useState<number | null>(null);
   const { width } = useWindowDimensions();
@@ -114,6 +117,9 @@ export function PortfolioGrid({
               {photoStrings.viewerCount(index ?? 0, photos.length)}
             </Text>
           </View>
+          {current && viewerAction ? (
+            <View style={styles.action}>{viewerAction(current, () => setIndex(null))}</View>
+          ) : null}
         </View>
       </Modal>
     </View>
@@ -127,6 +133,7 @@ const styles = StyleSheet.create({
   viewer: { flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   fullImage: { width: '100%', height: '100%' },
   close: { position: 'absolute', top: 48, left: 16 },
+  action: { position: 'absolute', top: 48, right: 16 },
   counter: {
     position: 'absolute',
     bottom: 36,

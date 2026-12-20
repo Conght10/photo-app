@@ -269,6 +269,8 @@ export function createSocialMock(ctx: SocialMockContext) {
       if (detail.length > 500) return fail('VALIDATION');
       if (target.type === 'photographer') {
         if (!ctx.pageOf(target.slug)) return fail('NOT_FOUND');
+      } else if (target.type === 'media') {
+        if (!target.mediaId.startsWith('mock-media-')) return fail('NOT_FOUND');
       } else if (!reviews.some((r) => r.id === target.reviewId)) return fail('NOT_FOUND');
       if (reports >= MAX_REPORTS) return fail('RATE_LIMITED', { retryAfterSec: 86_400 });
       void reason;
@@ -282,6 +284,8 @@ export function createSocialMock(ctx: SocialMockContext) {
     ratingOf,
     decorate,
     isSaved: (slug: string) => saved.has(slug),
+    savedCount: () => saved.size,
+    ownReviewCount: () => reviews.filter((r) => r.bookingId !== null).length,
     /** Test: chèn đánh giá của khách khác (mock không có đánh giá mẫu). */
     seed(slug: string, items: { rating: number; body?: string }[]) {
       for (const it of items) {

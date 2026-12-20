@@ -44,6 +44,8 @@ export const customerScreenStrings = {
     vietqr: 'Cọc VietQR',
     packagesTitle: 'Gói chụp',
     noPackages: 'Thợ chưa mở gói nào.',
+    approvalNote: 'Thợ xác nhận trước khi bạn chuyển cọc',
+    viewMedia: (n: number) => `Xem ${n} ảnh mẫu`,
     select: 'Chọn',
     selected: 'Đã chọn',
     reviewsTitle: 'Đánh giá',
@@ -129,6 +131,9 @@ export const customerScreenStrings = {
     selfBooking: 'Đây là trang của bạn nên bạn không đặt lịch được.',
     sentToast: 'Đã gửi lịch cho thợ.',
     requestToast: 'Đã gửi yêu cầu',
+    approvalNotice:
+      'Gói này thợ xác nhận trước: thợ xem yêu cầu rồi gửi bạn thông tin chuyển cọc. Yêu cầu tự huỷ nếu thợ chưa xác nhận trong 48 giờ.',
+    approvalToast: 'Đã gửi yêu cầu. Thợ sẽ xác nhận trước khi bạn chuyển cọc.',
   },
   // K4
   signIn: {
@@ -215,6 +220,8 @@ export const customerScreenStrings = {
     todoPending: 'Thợ đang xem yêu cầu của bạn.',
     todoPendingNew:
       'Lần đầu đặt qua Shotbook: thợ sẽ gọi hoặc nhắn để xác nhận, rồi gửi bạn thông tin chuyển cọc.',
+    todoPendingPackage:
+      'Thợ sẽ xác nhận rồi gửi bạn thông tin chuyển cọc. Yêu cầu tự huỷ nếu thợ chưa xác nhận trong 48 giờ.',
     todoConfirmed: 'Thợ đã xác nhận lịch.',
     todoExpired: 'Nếu bạn đã chuyển khoản, hãy liên hệ thợ.',
     todoCancelled: 'Muốn đặt lại, bạn liên hệ thợ hoặc đặt giờ khác.',

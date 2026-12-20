@@ -14,6 +14,7 @@ import { useToast } from '@/ui/Toast';
 import {
   holdFailureView,
   holdOutcome,
+  needsApproval,
   toBookingContact,
   type BookingDraft,
   type ContactCheck,
@@ -78,7 +79,10 @@ export function useBookingHold(args: {
       return;
     }
     bookingDraftStore.clear();
-    const next = holdOutcome(r.value, pkg.depositPercent);
+    const next = holdOutcome(r.value, pkg.depositPercent, {
+      packageApproval: pkg.requiresApproval === true,
+      tier: needsApproval(trust),
+    });
     if (next.kind === 'pay') router.replace(`/pay/${next.bookingId}`);
     else {
       router.replace(`/appointments/${next.bookingId}`);

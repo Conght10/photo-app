@@ -160,6 +160,13 @@ function PageBody({ page, onBack }: { page: PhotographerPage; onBack: () => void
             ) : null}
             {page.packages.some((p) => p.depositVnd > 0) ? <Tag label={s.vietqr} /> : null}
           </View>
+          {page.sampleCount > 0 ? (
+            <Button
+              variant="secondary"
+              label={s.viewMedia(page.sampleCount)}
+              onPress={() => router.push(`/media/${page.slug}`)}
+            />
+          ) : null}
           <View
             onLayout={(e) => (packagesY.current = e.nativeEvent.layout.y)}
             style={styles.section}

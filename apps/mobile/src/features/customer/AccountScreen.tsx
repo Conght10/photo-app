@@ -21,6 +21,7 @@ import { useCustomerAccess } from './use-customer-access';
 import { usePushPermission } from './use-push-permission';
 import { useModeSwitch } from './use-mode-switch';
 import { customerScreenStrings } from './strings';
+import { discoveryStrings } from './discovery-strings';
 
 const a = customerScreenStrings.account;
 
@@ -97,6 +98,17 @@ export function AccountScreen() {
               </ListGroup>
               <ListGroup title={a.groupMode}>
                 <ListRow label={a.toOwner} onPress={() => mode.request('owner')} />
+              </ListGroup>
+              <ListGroup title={discoveryStrings.data.group}>
+                <ListRow
+                  label={discoveryStrings.data.export}
+                  onPress={() => router.push('/export-data')}
+                />
+                <ListRow
+                  label={discoveryStrings.data.delete}
+                  danger
+                  onPress={() => router.push('/delete-account')}
+                />
               </ListGroup>
               <ListGroup>
                 <ListRow label={a.signOut} onPress={() => void signOut()} />

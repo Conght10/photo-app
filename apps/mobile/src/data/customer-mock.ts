@@ -17,6 +17,7 @@ import {
 } from './customer-mock-data';
 import { toDetail, toItem, trustFor, type Stored } from './customer-mock-helpers';
 import { createSocialMock } from './customer-mock-social';
+import { createDiscoveryMock } from './customer-mock-discovery';
 import type {
   CustomerFailure,
   CustomerMe,
@@ -73,8 +74,23 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
     pageOf,
   });
 
+  const discovery = createDiscoveryMock({
+    now,
+    hasProfile: () => profile !== null,
+    isOwner: () => profile?.isOwner ?? false,
+    bookings: () => bookings,
+    isSaved: social.isSaved,
+    savedCount: social.savedCount,
+    reviewCount: social.ownReviewCount,
+    onDeleted: () => {
+      profile = null;
+      bookings = [];
+    },
+  });
+
   const repo: CustomerRepository = {
     ...social.repo,
+    ...discovery.repo,
     async ensureProfile(input) {
       if (!profile) {
         if (input.phone !== null && !/^\+\d{8,15}$/.test(input.phone)) return fail('VALIDATION');
@@ -195,8 +211,10 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
           ...(counted[0] ? { existingBookingId: counted[0].bookingId } : {}),
         });
 
-      const direct = pkg.depositVnd > 0 && !restricted;
+      const packageApproval = pkg.depositVnd > 0 && !restricted && pkg.requiresApproval === true;
+      const direct = pkg.depositVnd > 0 && !restricted && !packageApproval;
       const status: BookingStatus = direct ? 'awaiting_deposit' : 'pending_confirmation';
+      const approvalKind = restricted ? 'trust_tier' : packageApproval ? 'package' : null;
       const holdExpiresAt = direct
         ? new Date(now().getTime() + (page.holdHours ?? 0) * HOUR).toISOString()
         : null;
@@ -208,6 +226,7 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
         clientRequestId: input.clientRequestId,
         trustLevelAtBooking: level,
         status,
+        approvalKind,
         serverNow: now().toISOString(),
         clientClaimedPaid: false,
         claimedPaidAt: null,
@@ -321,12 +340,15 @@ export function createMockCustomerRepository(opts: CustomerMockOptions = {}) {
       }
     },
     deviceCount: () => devices.size,
+    /** Test: điều khiển phần Khám phá/xoá/xuất (xác thực lại, lỗi mạng). */
+    discovery,
     /** Test: chèn đánh giá của khách khác cho một thợ. */
     seedReviews: social.seed,
     /** Test: thợ trả lời một đánh giá. */
     replyToReview: social.replyAsOwner,
     reset() {
       social.reset();
+      discovery.reset();
       profile = null;
       bookings = [];
       devices = new Set();

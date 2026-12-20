@@ -6,6 +6,7 @@ import type {
   SlotsByDate,
   TrustLevel,
 } from '@shotbook/shared';
+import type { CustomerDiscoveryRepository } from './customer-discovery-types';
 import type { CustomerSocialRepository } from './customer-social-types';
 
 // Một nguồn duy nhất ở packages/shared (constants.ts, errors.ts); re-export cho UI hiện có.
@@ -33,6 +34,11 @@ export type CustomerError =
   | 'WINDOW_CLOSED'
   | 'NOT_ELIGIBLE'
   | 'LIMIT_REACHED'
+  /** Xoá tài khoản / xuất dữ liệu (docs/28 §5.3): cần xác thực lại ≤ 10 phút; còn lịch đã xác nhận chưa diễn ra. */
+  | 'REAUTH_REQUIRED'
+  | 'ACTIVE_BOOKINGS'
+  /** Phần Supabase của Khám phá/xoá/xuất chưa nối (P6c). */
+  | 'NOT_IMPLEMENTED'
   | 'NETWORK';
 
 export type CustomerFailure = {
@@ -96,6 +102,11 @@ export type PublicPackage = {
   depositPercent: number;
   depositVnd: number;
   includes: PackageIncludes;
+  /**
+   * Gói duyệt tay (BR-80): thợ xác nhận trước khi khách chuyển cọc. Chỉ có nghĩa khi `depositVnd > 0`;
+   * vắng = không duyệt tay (server/web cũ chưa trả khoá này).
+   */
+  requiresApproval?: boolean;
 };
 
 export type PhotographerPage = {
@@ -237,6 +248,11 @@ export type CustomerBooking = {
   canMarkShoot: boolean;
   /** Đánh giá của khách cho lịch này; `canEdit` do server quyết (7 ngày, thợ chưa trả lời). */
   review: BookingReview | null;
+  /**
+   * Vì sao lịch `pending_confirmation` chờ thợ duyệt: bậc Mới/Hạn chế (BR-75) hay gói duyệt tay (BR-80).
+   * Vắng/null = coi như bậc (chữ cũ). docs/28 chưa có khoá này — xem báo cáo P6.
+   */
+  approvalKind?: 'trust_tier' | 'package' | null;
 };
 
 export type BookingReview = {
@@ -249,7 +265,7 @@ export type BookingReview = {
 };
 
 // ---------------------------------------------------------------- repository
-export interface CustomerRepository extends CustomerSocialRepository {
+export interface CustomerRepository extends CustomerSocialRepository, CustomerDiscoveryRepository {
   /** `customer_ensure_profile` — idempotent; không ghi đè tên đã có. */
   ensureProfile(input: EnsureProfileInput): Promise<CustomerResult<CustomerMe>>;
   /** `customer_get_me` — ACCOUNT_REQUIRED nếu chưa có hồ sơ khách. */
