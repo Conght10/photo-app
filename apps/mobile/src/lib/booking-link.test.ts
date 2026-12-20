@@ -1,4 +1,4 @@
-import { bookingLinkConfig } from './booking-link-config';
+import { bookingLinkConfig } from '../../app.config';
 import { parseBookingToken, webBookingUrl } from './booking-link';
 
 const TOKEN = 'abcDEF123456abcDEF123456abcDEF12';
