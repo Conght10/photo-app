@@ -68,14 +68,14 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" />
-          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
           <Stack.Screen name="login" />
           <Stack.Screen name="welcome" />
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="(customer)" />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="b/[token]" />
-          <Stack.Screen name="setup" />
+          <Stack.Screen name="setup" options={{ gestureEnabled: false }} />
           <Stack.Screen name="booking/[id]" />
           <Stack.Screen name="booking/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="booking/reschedule" />

@@ -11,10 +11,25 @@ export const customerScreenStrings = {
   },
   // K0
   welcome: {
-    eyebrow: 'BẠN ĐẾN ĐỂ LÀM GÌ?',
-    title: 'Chọn một, đổi lúc nào cũng được.',
+    eyebrow: 'ĐẶT LỊCH CHỤP ẢNH',
+    title: 'Tìm thợ hợp ý, chốt lịch nhanh gọn.',
+    body: 'Shotbook kết nối người cần chụp ảnh với thợ chụp ảnh tự do.',
+    sides: [
+      {
+        key: 'customer',
+        title: 'Bạn cần chụp ảnh',
+        body: 'Xem ảnh mẫu, so sánh gói và đặt giờ còn trống.',
+      },
+      {
+        key: 'photographer',
+        title: 'Bạn là thợ chụp ảnh',
+        body: 'Nhận lịch qua một link, quản lý khách và lịch chụp ở một nơi.',
+      },
+    ],
+    choiceTitle: 'BẠN ĐẾN ĐỂ LÀM GÌ?',
     findPhotographer: 'Tìm thợ chụp ảnh',
     iAmPhotographer: 'Tôi là nhiếp ảnh gia',
+    changeLater: 'Đổi lúc nào cũng được trong Tài khoản / Hồ sơ.',
     signIn: 'Đăng nhập',
     brand: 'Shotbook',
   },

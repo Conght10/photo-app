@@ -107,6 +107,7 @@ export function SignInScreen({ reason, returnTo }: { reason: SignInReason; retur
           />
           {routeError ? <ErrorText>{routeError}</ErrorText> : null}
         </Card>
+        <Text style={styles.terms}>{authStrings.sharedAccountNote}</Text>
         <Text style={styles.terms}>{s.terms}</Text>
       </Screen>
     );

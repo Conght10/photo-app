@@ -5,6 +5,11 @@ export const authStrings = {
    * không số liệu, đánh giá hay giá bán chưa chốt (CLAUDE.md §3).
    */
   signIn: 'Đăng nhập',
+  /** M1 → chế độ khách (chỉ khi bật cờ khách). */
+  findPhotographerLink: 'Bạn đang tìm thợ chụp ảnh?',
+  /** Dưới ô email (M1 khi bật cờ khách, và K4). */
+  sharedAccountNote:
+    'Một tài khoản dùng được cho cả khách và thợ. Đổi chế độ trong Tài khoản / Hồ sơ.',
   eyebrow: 'Dành cho nhiếp ảnh gia tự do',
   heroTitle: 'Khách tự đặt lịch, bạn yên tâm cầm máy',
   heroBody: 'Gửi một link, khách tự chọn giờ và giữ chỗ bằng VietQR.',

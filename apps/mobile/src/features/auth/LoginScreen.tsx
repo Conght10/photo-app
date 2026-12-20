@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { auth } from '@/data/auth';
 import { homeRoute } from '@/data/session';
-import { googleAuthEnabled } from '@/lib/env';
+import { customerModeEnabled, googleAuthEnabled } from '@/lib/env';
 import { BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -29,8 +29,11 @@ export function LoginScreen() {
   // Cùng một luồng cho đăng ký/đăng nhập (thông điệp trung tính); đi đâu tiếp do hồ sơ trên server quyết định.
   const goHome = async () => {
     const route = await homeRoute(mode ?? 'signIn');
-    if (route) router.replace(route);
-    else setRouteError(s.loadFailed);
+    if (route) {
+      // Bỏ K0 khỏi stack (K0 đẩy M1 bằng push): đã đăng nhập thì Back không lùi về màn chọn chế độ.
+      if (router.canDismiss()) router.dismissAll();
+      router.replace(route);
+    } else setRouteError(s.loadFailed);
   };
   const otp = useEmailOtp({ onVerified: () => void goHome(), autoSubmit: true });
 
@@ -85,6 +88,7 @@ export function LoginScreen() {
           />
           {routeError ? <ErrorText>{routeError}</ErrorText> : null}
         </Card>
+        {customerModeEnabled ? <Text style={styles.spam}>{s.sharedAccountNote}</Text> : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => setMode(signUp ? 'signIn' : 'signUp')}

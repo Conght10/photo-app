@@ -1,5 +1,8 @@
 // UI: M1 — header → hero → minh hoạ app → 3 lợi ích một dòng → CTA ghim ở chân (một nút chính duy nhất).
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { setAppMode } from '@/data/app-mode-store';
+import { customerModeEnabled } from '@/lib/env';
 import { BOTTOM_BAR_CLEARANCE, BottomBar } from '@/ui/BottomBar';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -8,6 +11,7 @@ import { SectionHeader } from '@/ui/Text';
 import { CalendarIcon, LinkIcon, QrIcon } from '@/ui/icons';
 import { color, radius, spacing, text } from '@/ui/tokens';
 import { AppPreview } from './AppPreview';
+import { Brand } from './Brand';
 import { authStrings as s } from './strings';
 
 const BENEFIT_ICON = { fast: LinkIcon, money: QrIcon, calendar: CalendarIcon } as const;
@@ -30,12 +34,7 @@ export function IntroScreen({
       }
     >
       <View style={styles.top}>
-        <View style={styles.brand}>
-          <View style={styles.mark} aria-hidden>
-            <Text style={styles.markText}>S</Text>
-          </View>
-          <Text style={styles.brandName}>{s.appName}</Text>
-        </View>
+        <Brand name={s.appName} />
         <Button compact variant="ghost" label={s.signIn} onPress={onSignIn} />
       </View>
 
@@ -65,23 +64,24 @@ export function IntroScreen({
           })}
         </Card>
       </View>
+
+      {customerModeEnabled ? (
+        <Button
+          compact
+          variant="ghost"
+          label={s.findPhotographerLink}
+          onPress={() => {
+            setAppMode('customer');
+            router.replace('/discover');
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  mark: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.inner,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.ink,
-  },
-  markText: { ...text.cardTitle, color: color.white },
-  brandName: { ...text.cardTitle },
   hero: { gap: spacing[2] },
   heroBody: { ...text.body, color: color.neutral[600] },
   group: { gap: spacing[3] },

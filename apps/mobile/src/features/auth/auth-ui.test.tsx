@@ -5,7 +5,13 @@ import { LoginScreen } from './LoginScreen';
 import { formatCooldown } from './use-email-otp';
 
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    canDismiss: jest.fn(() => false),
+    dismissAll: jest.fn(),
+  },
 }));
 
 beforeEach(() => jest.useFakeTimers());

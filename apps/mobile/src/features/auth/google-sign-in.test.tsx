@@ -4,7 +4,13 @@ import { auth, resetMockAuth } from '@/data/auth';
 import { LoginScreen } from './LoginScreen';
 
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    canDismiss: jest.fn(() => false),
+    dismissAll: jest.fn(),
+  },
 }));
 jest.mock('@/lib/env', () => ({
   ...jest.requireActual<object>('@/lib/env'),
