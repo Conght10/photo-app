@@ -42,12 +42,24 @@ export type ShootCategory = { id: number; name: string };
 /** weekday 0 = CN; giờ "HH:MM" theo múi giờ của hồ sơ. */
 export type AvailabilityRule = { weekday: number; start: string; end: string };
 
+/** `owner_get_discovery_status` (M9/M14). `checklist` đủ 10 mã §2.6.1 (đạt cả thiếu); vắng = chỉ có `blockedReasons`. */
+export type OwnerDiscovery = {
+  enabled: boolean;
+  isListed: boolean;
+  state: 'live' | 'paused' | 'off' | 'suspended';
+  blockedReasons: string[];
+  checklist?: { code: string; ok: boolean }[];
+  completeness?: { done: number; total: number };
+  approvedSamples?: number;
+  neededSamples?: number;
+};
+
 export type OwnerData = {
   profile: OwnerProfile;
   bookings: OwnerBooking[];
   clients: OwnerClient[];
   packages: OwnerPackage[];
-  discovery: { enabled: boolean; isListed: boolean; state: 'live' | 'paused' | 'off' | 'suspended'; blockedReasons: string[] };
+  discovery: OwnerDiscovery;
   availability: AvailabilityRule[];
   /** Ngày nghỉ (LocalDate "YYYY-MM-DD"). */
   timeOffDays: Set<string>;
@@ -66,6 +78,7 @@ export type RepoError =
   | 'INVALID_TRANSITION'
   | 'VALIDATION'
   | 'NOT_FOUND'
+  | 'FORBIDDEN'
   | 'NETWORK';
 
 export type Result<T = undefined> = { ok: true; value: T } | { ok: false; error: RepoError };
@@ -108,8 +121,8 @@ export interface OwnerRepository {
   /** Bật/tắt push nhắc ngày mai / đánh giá mới (ghi thẳng cột profiles.notify_*, docs/28 §2.16). */
   setNotifyPrefs(prefs: { notifyTomorrow?: boolean; notifyNewReviews?: boolean }): Promise<Result>;
   setTrustedDirect(enabled: boolean): Promise<Result>;
-  getDiscoveryStatus(): Promise<Result<OwnerData['discovery']>>;
-  setDiscovery(enabled: boolean): Promise<Result<OwnerData['discovery']>>;
+  getDiscoveryStatus(): Promise<Result<OwnerDiscovery>>;
+  setDiscovery(enabled: boolean): Promise<Result<OwnerDiscovery>>;
   approveBooking(id: string): Promise<Result>;
   /** Ẩn gói (active=false); booking cũ giữ nguyên snapshot tên/giá. */
   archivePackage(id: string): Promise<Result>;

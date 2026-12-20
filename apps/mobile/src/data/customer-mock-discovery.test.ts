@@ -1,7 +1,6 @@
 import { createMockCustomerRepository } from './customer-mock';
 import { MOCK_SLUG } from './customer-mock-data';
 import { MOCK_ERROR_QUERY } from './customer-mock-discovery';
-import { supabaseDiscoveryStubs } from './customer-supabase-discovery';
 
 const NOW = new Date('2026-12-19T03:00:00.000Z');
 
@@ -136,15 +135,3 @@ describe('BR-80 package needs manual approval', () => {
   });
 });
 
-describe('supabase stubs', () => {
-  it('return NOT_IMPLEMENTED until P6c', async () => {
-    expect(await supabaseDiscoveryStubs.getCatalog()).toMatchObject({
-      ok: false,
-      error: 'NOT_IMPLEMENTED',
-    });
-    expect(await supabaseDiscoveryStubs.exportMyData()).toMatchObject({
-      ok: false,
-      error: 'NOT_IMPLEMENTED',
-    });
-  });
-});

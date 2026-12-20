@@ -101,6 +101,8 @@ export const eventLabel: Record<BookingEvent['kind'], string> = {
   rescheduled: 'Đã dời lịch',
   completed: 'Đã chụp xong',
   expired: 'Hết hạn giữ chỗ',
+  awaiting_deposit: 'Bạn đã duyệt, chờ khách chuyển cọc',
+  approval_expired: 'Hết hạn chờ duyệt',
 };
 
 export const bookingStrings = {

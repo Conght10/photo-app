@@ -2,7 +2,7 @@ import { findBank } from '@shotbook/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { pushDevice } from '@/data/push';
-import { ownerStore, useProfile } from '@/data/store';
+import { ownerStore, useDiscovery, useProfile } from '@/data/store';
 import { ModeRow } from '@/features/customer/ModeRow';
 import { appUrl, customerModeEnabled } from '@/lib/env';
 import { formatHoldTime, DEFAULT_HOLD_HOURS } from '@/lib/datetime';
@@ -22,6 +22,7 @@ import { ownerReviewStrings as rv } from './owner-reviews-strings';
 
 export function SettingsScreen() {
   const profile = useProfile();
+  const discovery = useDiscovery();
   const toast = useToast();
   const bank = profile.bank ? findBank(profile.bank.bin) : undefined;
   const [confirmAll, setConfirmAll] = useState(false);
@@ -47,7 +48,7 @@ export function SettingsScreen() {
         <ListRow label={rv.title} onPress={() => router.push('/owner-reviews')} />
       </ListGroup>
       <ListGroup title={s.groupBookingPage}>
-        <ChecklistRow label={s.discovery} done={false} onPress={() => router.push('/discovery')} />
+        <ChecklistRow label={s.discovery} done={discovery?.isListed === true} onPress={() => router.push('/discovery')} />
         <ListRow label={s.share} onPress={() => router.push('/share')} />
         <ListRow
           label={slugStrings.rowLabel}

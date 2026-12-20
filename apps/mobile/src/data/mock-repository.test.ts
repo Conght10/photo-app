@@ -244,3 +244,33 @@ describe('mock repository: gói gồm gì + tuỳ chọn thông báo (docs/28 §
     expect(data.profile.notifyNewReviews).toBe(true);
   });
 });
+
+describe('mock repository: duyệt tay + Khám phá (BR-80..81, M14)', () => {
+  const pending = (id: string, depositVnd = 450_000) => ({
+    ...(createMockRepository().snapshot().bookings[0] as never as Record<string, unknown>),
+    id,
+    status: 'pending_confirmation',
+    depositVnd,
+  });
+
+  it('BR-81: approve moves pending_confirmation → awaiting_deposit and logs awaiting_deposit (not confirmed)', async () => {
+    const { repo, replace, snapshot } = createMockRepository();
+    replace({ bookings: [pending('pc1') as never], events: [] });
+    expect(await repo.approveBooking('pc1')).toEqual({ ok: true, value: undefined });
+    expect(snapshot().bookings.find((b) => b.id === 'pc1')?.status).toBe('awaiting_deposit');
+    expect(snapshot().events.map((e) => e.kind)).toEqual(['awaiting_deposit']);
+  });
+
+  it('approve only works on pending_confirmation', async () => {
+    const { repo } = createMockRepository();
+    expect(await repo.approveBooking('q4s7v8')).toEqual({ ok: false, error: 'INVALID_TRANSITION' });
+  });
+
+  it('setDiscovery goes live only with no blockers', async () => {
+    const { repo } = createMockRepository();
+    const on = await repo.setDiscovery(true);
+    expect(on).toMatchObject({ ok: true, value: { enabled: true, state: 'paused', isListed: false } });
+    const off = await repo.setDiscovery(false);
+    expect(off).toMatchObject({ ok: true, value: { state: 'off' } });
+  });
+});

@@ -4,10 +4,11 @@ import {
   epochToLocalDate,
   type BookingStatus,
   type Json,
+  type OwnerDiscoveryStatus,
   type Tables,
 } from '@shotbook/shared';
 import type { BookingEvent, OwnerBooking } from '@/lib/booking-model';
-import type { AvailabilityRule, OwnerProfile, RepoError, Result } from './types';
+import type { AvailabilityRule, OwnerDiscovery, OwnerProfile, RepoError, Result } from './types';
 
 /** Đổi hàng DB (snake_case) sang kiểu app — thuần, test được không cần Supabase. */
 
@@ -106,6 +107,8 @@ const EVENT_KINDS: readonly BookingEvent['kind'][] = [
   'rescheduled',
   'completed',
   'expired',
+  'awaiting_deposit',
+  'approval_expired',
 ];
 
 export function toBookingEvent(
@@ -123,6 +126,7 @@ const RPC_ERRORS: readonly RepoError[] = [
   'INVALID_TRANSITION',
   'VALIDATION',
   'NOT_FOUND',
+  'FORBIDDEN',
 ];
 
 /** RPC trả `{ok:true,...}` hoặc `{ok:false,error:'CODE'}` (rpc_error). Mã lạ → VALIDATION. */
@@ -133,4 +137,18 @@ export function parseRpc(data: Json | null): Result<Record<string, Json | undefi
     return { ok: false, error: code ?? 'VALIDATION' };
   }
   return { ok: false, error: 'VALIDATION' };
+}
+
+/** `owner_get_discovery_status` / `owner_set_discovery` (đã qua zod) → `OwnerDiscovery` của app. */
+export function toOwnerDiscovery(s: OwnerDiscoveryStatus): OwnerDiscovery {
+  return {
+    enabled: s.enabled,
+    isListed: s.isListed,
+    state: s.state,
+    blockedReasons: [...s.blockedReasons],
+    checklist: s.checklist.map((c) => ({ code: c.code, ok: c.ok })),
+    completeness: { done: s.completeness.done, total: s.completeness.total },
+    approvedSamples: s.approvedSamples,
+    neededSamples: s.needed.samples,
+  };
 }
