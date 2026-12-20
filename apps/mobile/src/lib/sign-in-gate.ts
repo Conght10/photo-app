@@ -1,4 +1,5 @@
 import type { BookingDraft } from '@/features/customer/booking-form';
+import { persistedBookingDraft } from './booking-draft-storage';
 
 /** Lý do mở K4 (docs/25 §1.4) — quyết tiêu đề màn. */
 export const SIGN_IN_REASONS = [
@@ -45,16 +46,21 @@ export function runGated(
 }
 
 /**
- * Bản nháp K3 giữ ở bộ nhớ tiến trình (chứa SĐT → không ghi đĩa, không log). Xoá khi giữ lịch xong, đăng xuất
- * hoặc thoát K3 có xác nhận. Google OAuth rời app nhưng không giết tiến trình; hết hạn giữ khi app bị đóng (Q2).
+ * Bản nháp K3 đầy đủ (có SĐT) chỉ ở bộ nhớ tiến trình, không ghi đĩa, không log. Riêng gói + giờ + slug (không liên hệ)
+ * được ghi `persistedBookingDraft` để sống qua lần tắt app, hết hạn 24 giờ. Xoá cả hai khi giữ lịch xong, đăng xuất
+ * hoặc thoát K3 có xác nhận.
  */
 let draft: BookingDraft | null = null;
 export const bookingDraftStore = {
   get: (): BookingDraft | null => draft,
   set(next: BookingDraft): void {
     draft = next;
+    void persistedBookingDraft.save(next);
   },
   clear(): void {
     draft = null;
+    void persistedBookingDraft.clear();
   },
+  /** Chỉ phần không liên hệ, sau khi app bị tắt; `null` nếu không có/hết hạn/khác thợ. */
+  restore: (slug: string): Promise<BookingDraft | null> => persistedBookingDraft.restore(slug),
 };

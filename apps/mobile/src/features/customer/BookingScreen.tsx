@@ -7,13 +7,14 @@ import {
   type LocalDate,
 } from '@shotbook/shared';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/data/auth';
 import { useCustomerMe } from '@/data/customer-me-store';
 import { customerRepo } from '@/data/customer-repository';
 import type { PhotographerPage } from '@/data/customer-types';
 import { formatDuration, formatWhen } from '@/lib/datetime';
+import { persistedBookingDraft } from '@/lib/booking-draft-storage';
 import { bookingDraftStore } from '@/lib/sign-in-gate';
 import { Banner } from '@/ui/Banner';
 import { Button } from '@/ui/Button';
@@ -93,17 +94,38 @@ function BookingForm({
     const first = page.packages.find((p) => p.id === initialPackageId) ?? page.packages[0];
     return emptyDraft(page.slug, first?.id ?? null);
   });
+  // Nháp giữ qua lần tắt app (chỉ gói + giờ): nạp một lần nếu khách chưa chạm gì.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (bookingDraftStore.get()?.slug === page.slug) return;
+    let live = true;
+    void bookingDraftStore.restore(page.slug).then((saved) => {
+      if (!live || !saved || touched.current) return;
+      if (saved.packageId && !page.packages.some((p) => p.id === saved.packageId)) return;
+      setDraft((d) => ({ ...d, packageId: saved.packageId ?? d.packageId, date: saved.date, startsAt: saved.startsAt }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [page.slug, page.packages]);
   const [rangeOffset, setRangeOffset] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(draft.note !== '');
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [pickPackage, setPickPackage] = useState(false);
   const update = (patch: Partial<BookingDraft>) => {
+    touched.current = true;
     resetRequest(); // đổi lựa chọn → lần bấm mới là một yêu cầu mới
     setDraft((d) => ({ ...d, ...patch }));
   };
 
   const pkg = page.packages.find((p) => p.id === draft.packageId);
+  const { slug: draftSlug, packageId: draftPackage, date: draftDate, startsAt: draftStart } = draft;
+  useEffect(() => {
+    // Chỉ gói + giờ (không liên hệ) → giữ qua lần tắt app; chọn giờ xong mới ghi.
+    if (draftStart)
+      void persistedBookingDraft.save({ ...emptyDraft(draftSlug, draftPackage), date: draftDate, startsAt: draftStart });
+  }, [draftSlug, draftPackage, draftDate, draftStart]);
   const tz = page.timezone;
   const from: LocalDate = addDays(epochToLocalDate(Date.now(), tz), rangeOffset);
   const slots = useCustomerQuery(
