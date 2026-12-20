@@ -24,6 +24,7 @@ export const mockProfile: OwnerProfile = {
   plan: 'free',
   notifyTomorrow: true,
   notifyNewReviews: true,
+  allowTrustedDirect: true,
 };
 
 /** Thể loại giả (khớp một phần seed `shoot_categories`). */

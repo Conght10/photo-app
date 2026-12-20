@@ -34,6 +34,7 @@ export default async function BookingPage({
         durationMin: item.durationMin,
         priceVnd: item.priceVnd,
         depositVnd: item.depositVnd,
+        requiresApproval: item.requiresApproval === true,
       }}
       days={slots.days}
       turnstile={turnstileProps(nonce)}

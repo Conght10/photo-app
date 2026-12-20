@@ -85,8 +85,8 @@ export const actionLabel: Record<BookingAction, string> = {
   sendPaymentLink: 'Gửi lại link cọc',
   reschedule: 'Dời lịch',
   cancel: 'Huỷ lịch',
-  approve: 'Duyệt lịch',
-  reject: 'Từ chối lịch',
+  approve: 'Duyệt',
+  reject: 'Từ chối',
   sendZaloConfirmation: 'Gửi xác nhận qua Zalo',
   complete: 'Đã chụp xong',
   noShow: 'Khách không đến',
@@ -173,6 +173,7 @@ export const bookingStrings = {
     noShow: 'Đã ghi nhận khách không đến',
     cancelled: 'Đã huỷ lịch',
   },
+  approvedLinkToast: 'Đã duyệt. Gửi link để khách chuyển cọc.',
   /** M6 — xác nhận cọc: nút ở màn → nút trong hộp (2 chạm) */
   depositTitle: 'Bạn đã thấy tiền vào tài khoản chưa?',
   depositBody: (code: string) =>

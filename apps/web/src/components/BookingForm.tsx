@@ -216,7 +216,7 @@ export function BookingForm({
                 {errors.form}
               </p>
             ) : null}
-            <p className="text-sm font-medium text-neutral-600">{s.nextStep}</p>
+            <p className="text-sm font-medium text-neutral-600">{pkg.requiresApproval ? s.requiresApproval : s.nextStep}</p>
           </form>
         </div>
       </main>
@@ -235,7 +235,7 @@ export function BookingForm({
           aria-busy={sending}
           className="inline-flex h-14 shrink-0 items-center rounded-pill bg-ink px-7 font-bold text-white active:bg-inkPressed disabled:opacity-60"
         >
-          {sending ? s.sending : s.submit}
+          {sending ? s.sending : pkg.requiresApproval ? s.request : s.submit}
         </button>
       </BottomBar>
     </>

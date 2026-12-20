@@ -1,0 +1,21 @@
+export const discoveryStrings = {
+  title: 'Hiện trên Khám phá',
+  description: 'Khách có thể tìm thấy hồ sơ và gói chụp của bạn.',
+  enabled: 'Đang hiện trên Khám phá',
+  paused: 'Đã bật nhưng còn thiếu điều kiện',
+  off: 'Đang tắt',
+  locked: 'Hồ sơ đang bị khoá. Bạn chưa thể bật Khám phá.',
+  remaining: (n: number) => `Còn ${n} việc để hiện trên Khám phá`,
+  blockers: {
+    PROFILE_INCOMPLETE: 'Hoàn thiện hồ sơ công khai',
+    SAMPLES_MIN: 'Thêm đủ 6 ảnh mẫu đã duyệt',
+    PACKAGE_ACTIVE: 'Tạo gói đang nhận đặt',
+    PACKAGE_INCLUSIONS: 'Điền thể loại và thông tin gói',
+    BANK_SET: 'Thêm tài khoản nhận cọc',
+    VERIFIED: 'Xác minh danh tính',
+    REGION_SET: 'Chọn khu vực nhận khách',
+    CATEGORY_SET: 'Chọn thể loại chụp',
+    TERMS_ACCEPTED: 'Đồng ý điều khoản hiện hành',
+    NOT_RESTRICTED: 'Tài khoản cần được mở khoá',
+  } as Record<string, string>,
+} as const;

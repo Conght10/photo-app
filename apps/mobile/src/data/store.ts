@@ -91,6 +91,10 @@ export const ownerStore = {
   archivePackage: (id: string) => write((r) => r.archivePackage(id)),
   setNotifyPrefs: (prefs: Parameters<OwnerRepository['setNotifyPrefs']>[0]) =>
     write((r) => r.setNotifyPrefs(prefs)),
+  setTrustedDirect: (enabled: boolean) => write((r) => r.setTrustedDirect(enabled)),
+  getDiscoveryStatus: () => repo().getDiscoveryStatus(),
+  setDiscovery: (enabled: boolean) => write((r) => r.setDiscovery(enabled)),
+  approveBooking: (id: string) => write((r) => r.approveBooking(id)),
   /** Danh mục tĩnh: đọc thẳng, không đổi state của store. */
   listCategories: () => repo().listCategories(),
   setAvailability: (rules: Parameters<OwnerRepository['setAvailability']>[0]) =>
@@ -155,6 +159,7 @@ const PLACEHOLDER_PROFILE: OwnerProfile = {
   plan: 'free',
   notifyTomorrow: true,
   notifyNewReviews: true,
+  allowTrustedDirect: true,
 };
 
 function useStore<T>(select: (s: State) => T): T {

@@ -96,6 +96,9 @@ export function PackageEditor({
           numeric
           {...(depositHint ? { hint: depositHint } : {})}
         />
+        {Number(fields.deposit) > 0 ? (
+          <Switch label={s.requiresApproval} description={s.requiresApprovalHint} value={fields.requiresApproval === true} onValueChange={(value) => setFields({ ...fields, requiresApproval: value })} />
+        ) : null}
       </Card>
       <Card>
         <SectionHeader>{s.groupIncludes}</SectionHeader>

@@ -34,6 +34,8 @@ export const bookingStrings = {
   deposit: 'Cọc giữ lịch',
   depositBar: 'Cọc giữ lịch',
   submit: 'Giữ lịch',
+  request: 'Gửi yêu cầu',
+  requiresApproval: 'Thợ xác nhận trước khi bạn chuyển cọc',
   nextStep: 'Bước tiếp theo: chuyển cọc bằng mã VietQR. Thợ xác nhận khi nhận được tiền.',
   sending: 'Đang giữ lịch…',
   captchaWaiting: 'Đợi phần xác minh bên dưới hoàn tất rồi bấm lại nhé.',
