@@ -2,3 +2,5 @@ pnpm-lock.yaml
 **/next-env.d.ts
 **/.next/
 supabase/.temp/
+**/.open-next/
+**/.wrangler/

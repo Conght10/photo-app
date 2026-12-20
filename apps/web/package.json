@@ -6,7 +6,11 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cf:build": "node --env-file=../../.env.staging node_modules/@opennextjs/cloudflare/dist/cli/index.js build",
+    "cf:build:local": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:staging": "pnpm cf:build && wrangler deploy && wrangler deploy --env ops"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.28.0",
@@ -20,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@types/node": "^22.10.2",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.2",
@@ -28,6 +33,7 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.148.0"
   }
 }
