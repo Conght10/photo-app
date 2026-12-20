@@ -119,7 +119,7 @@ export function FilterSheet({
         <Text style={text.cardTitle}>{s.date}</Text>
         <DayStrip
           days={days}
-          selected={draft.date ?? ('' as LocalDate)}
+          selected={draft.date}
           onSelect={(d) => set({ date: d })}
           a11yLabel={(label) => `${s.dayStripA11y}: ${label}`}
         />

@@ -18,7 +18,8 @@ export function DayStrip({
   a11yLabel,
 }: {
   days: readonly LocalDate[];
-  selected: LocalDate;
+  /** Ngày đang chọn; `null` = chưa chọn (không ô nào được tô). */
+  selected: LocalDate | null;
   onSelect: (day: LocalDate) => void;
   /** Ngày nghỉ của thợ (hiện nhãn "Nghỉ"). */
   isDayOff?: (day: LocalDate) => boolean;
