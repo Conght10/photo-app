@@ -159,6 +159,12 @@ export const customerScreenStrings = {
     defaultName: 'Khách',
   },
   // K5
+  bookingLink: {
+    title: 'Lịch của bạn',
+    body: 'Trang lịch và thông tin chuyển cọc đang mở bằng trình duyệt. Chưa có gì được xác nhận cho tới khi thợ nhận cọc.',
+    open: 'Mở trang lịch',
+    home: 'Về trang chủ',
+  },
   pay: {
     title: 'Chuyển cọc',
     eyebrow: 'CHUYỂN CỌC',
